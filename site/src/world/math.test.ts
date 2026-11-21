@@ -36,7 +36,7 @@ describe('buildRoute / routeAt', () => {
 
   it('stands at hero at the start and at contact at the end', () => {
     expect(routeAt(route, 0)).toEqual({ truckX: 420, stop: 'hero' });
-    expect(routeAt(route, 1)).toEqual({ truckX: 11790, stop: 'contact' });
+    expect(routeAt(route, 1)).toEqual({ truckX: 11180, stop: 'contact' });
   });
 
   it('is between stops and not at a stop in the middle of a travel', () => {

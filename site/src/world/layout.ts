@@ -40,8 +40,22 @@ export interface Layout {
   truck: TruckLayout;
 }
 
-/** Positions of every asset, generated from the layout PSD (assets-build/layout.json). */
-export const layout = raw as unknown as Layout;
+/**
+ * Placement changes made after the PSD export (world px). Kept here so a re-export of
+ * assets-build/layout.json doesn't silently undo them.
+ */
+const OVERRIDES: Record<string, Partial<Placed>> = {
+  // the truck parks just before the city lights; the sign stands 45px ahead of its nose
+  'thank-you-sign-blank': { x: 11709 },
+};
+
+const data = raw as unknown as Layout;
+
+/** Positions of every asset, generated from the layout PSD (assets-build/layout.json) + OVERRIDES. */
+export const layout: Layout = {
+  ...data,
+  layers: data.layers.map((l) => (OVERRIDES[l.id] ? { ...l, ...OVERRIDES[l.id] } : l)),
+};
 
 export const assetUrl = (file: string): string => `/assets/${file}`;
 
