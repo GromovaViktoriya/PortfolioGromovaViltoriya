@@ -30,11 +30,24 @@ describe('WorldLayer', () => {
     expect(tree.style.left).toBe('-137px');
   });
 
+  it('overlaps panorama tiles by 1px so no seam shows between them', () => {
+    const { container } = render(<WorldLayer plane="behind-truck" includePanorama innerRef={createRef()} />);
+    const tiles = [...container.querySelectorAll<HTMLImageElement>('[data-id^="panorama-"]')];
+    expect(tiles[0].style.width).toBe('1570px');
+    expect(tiles[6].style.width).toBe('1570px');
+    expect(tiles[7].style.width).toBe(`${12552 - 7 * 1569}px`);
+  });
+
   it('loads the first two tiles with high priority', () => {
     const { container } = render(<WorldLayer plane="behind-truck" includePanorama innerRef={createRef()} />);
     const tiles = container.querySelectorAll('img');
     expect(tiles[0].getAttribute('fetchpriority')).toBe('high');
     expect(tiles[1].getAttribute('fetchpriority')).toBe('high');
     expect(tiles[2].getAttribute('fetchpriority')).not.toBe('high');
+  });
+
+  it('loads every tile up front instead of lazily (the stage clips them off-screen)', () => {
+    const { container } = render(<WorldLayer plane="behind-truck" includePanorama innerRef={createRef()} />);
+    for (const tile of container.querySelectorAll('[data-id^="panorama-"]')) expect(tile.getAttribute('loading')).not.toBe('lazy');
   });
 });
