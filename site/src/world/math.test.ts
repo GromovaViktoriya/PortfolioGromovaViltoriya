@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { snapPx, worldScale } from './scale';
-import { STOPS, buildRoute, cameraXFor, routeAt } from './route';
+import { STOPS, buildRoute, cameraXFor, routeAt, scrollLengthPx } from './route';
 import { wheelRotationDeg } from './wheel';
 import { tunnelState } from './tunnel';
 
@@ -58,6 +58,13 @@ describe('buildRoute / routeAt', () => {
   });
 });
 
+describe('scrollLengthPx', () => {
+  it('does not depend on the viewport, so a resize keeps the truck at the same stop', () => {
+    const route = buildRoute(STOPS);
+    expect(scrollLengthPx(route)).toBeCloseTo(route.totalUnits * 900, 6);
+  });
+});
+
 describe('cameraXFor', () => {
   it('keeps the truck at 25% of the viewport', () => {
     expect(cameraXFor(1405, 1440, 0.947)).toBeCloseTo(1405 - (0.25 * 1440) / 0.947, 6);
@@ -92,8 +99,9 @@ describe('tunnelState', () => {
   it('hides the hill and lights the headlights inside', () => {
     expect(tunnelState(3200, len)).toEqual({ hillOpacity: 0, headlights: 1 });
   });
-  it('brings the hill back once the truck rear has left the exit arch', () => {
-    expect(tunnelState(4565 + 250, len)).toEqual({ hillOpacity: 1, headlights: 0 });
-    expect(tunnelState(4565 + 125, len).hillOpacity).toBeCloseTo(0.5, 6);
+  it('closes the hill by the time the truck rear leaves the exit arch', () => {
+    expect(tunnelState(4565, len)).toEqual({ hillOpacity: 1, headlights: 0 });
+    expect(tunnelState(4565 - 125, len).hillOpacity).toBeCloseTo(0.5, 6);
+    expect(tunnelState(4565 + 2000, len)).toEqual({ hillOpacity: 1, headlights: 0 });
   });
 });

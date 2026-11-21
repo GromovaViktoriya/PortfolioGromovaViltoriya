@@ -61,3 +61,8 @@ export const cameraXFor = (truckX: number, viewportW: number, s: number, worldW 
   const max = worldW - viewportW / s;
   return Math.min(max, Math.max(0, truckX - (0.25 * viewportW) / s));
 };
+
+/** Scroll px per route unit — fixed, so resizing the window never moves the truck to another stop. */
+export const SCROLL_PX_PER_UNIT = 900;
+
+export const scrollLengthPx = (route: Route): number => route.totalUnits * SCROLL_PX_PER_UNIT;

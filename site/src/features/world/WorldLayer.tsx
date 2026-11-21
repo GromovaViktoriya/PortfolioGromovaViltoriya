@@ -9,17 +9,18 @@ interface Props {
   innerRef: Ref<HTMLDivElement>;
 }
 
-/** One plane of the world (12552×900 world px): optional panorama tiles + the props on that plane. */
+/** One plane of the world (12552×900 world px): optional panorama tiles + the props on that plane.
+ *  Tiles 1–7 are drawn 1px wider so fractional scale never opens a seam between neighbours. */
 export const WorldLayer = ({ plane, includePanorama = false, innerRef }: Props) => (
   <div ref={innerRef} className={css.world} style={{ width: layout.world.width, height: layout.world.height }}>
     {includePanorama &&
       layout.panorama.map((tile, i) => (
         <PlacedImg
           key={tile.file}
-          p={tile}
+          p={i < layout.panorama.length - 1 ? { ...tile, w: tile.w + 1 } : tile}
           data-id={`panorama-${String(i + 1).padStart(2, '0')}`}
-          fetchPriority={i < 2 ? 'high' : 'auto'}
-          loading={i < 2 ? 'eager' : 'lazy'}
+          fetchPriority={i < 2 ? 'high' : 'low'}
+          loading="eager"
         />
       ))}
     {layout.layers

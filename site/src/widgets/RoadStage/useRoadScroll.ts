@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { layout } from '../../world/layout';
-import { STOPS, buildRoute, routeAt, type StopId } from '../../world/route';
+import { STOPS, buildRoute, routeAt, scrollLengthPx, type StopId } from '../../world/route';
 import { wheelRotationDeg } from '../../world/wheel';
 import { tunnelState } from '../../world/tunnel';
 import { stageGeometry } from './geometry';
@@ -57,7 +57,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
           pin: true,
           scrub: 1,
           start: 'top top',
-          end: () => `+=${route.totalUnits * window.innerHeight}`,
+          end: () => `+=${scrollLengthPx(route)}`,
           invalidateOnRefresh: true,
           onRefresh: (self) => {
             state.current.scrollStart = self.start;
