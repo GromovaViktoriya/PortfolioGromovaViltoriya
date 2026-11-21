@@ -1,0 +1,19 @@
+:root {
+  --color-paper: #F7F0E6;
+  --color-cloud: #F5EBDD;
+  --color-ink: #27222D;
+  --color-night: #202238;
+  --color-orange: #F06A4C;
+  --color-sun: #F1D16F;
+  --color-lavender: #B9A9DC;
+  --color-sage: #A8CFC0;
+  --color-coral: #F4A99E;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}

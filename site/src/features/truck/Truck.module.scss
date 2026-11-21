@@ -1,0 +1,16 @@
+.truck {
+  position: absolute;
+  pointer-events: none;
+}
+
+.wheel {
+  transform-origin: 50% 50%;
+}
+
+.headlight {
+  position: absolute;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(241 209 111 / 0.6), rgb(241 209 111 / 0));
+  clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
+  mix-blend-mode: screen;
+}
