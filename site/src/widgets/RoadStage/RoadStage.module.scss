@@ -1,0 +1,19 @@
+.stage {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.track {
+  position: absolute;
+  inset: 0;
+}
+
+.truckLayer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 900px;
+  transform-origin: 0 100%;
+  pointer-events: none;
+}
