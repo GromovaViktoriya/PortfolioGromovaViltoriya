@@ -46,7 +46,7 @@ export interface Layout {
  */
 const OVERRIDES: Record<string, Partial<Placed>> = {
   // the truck parks just before the city lights; the sign stands 45px ahead of its nose
-  'thank-you-sign-blank': { x: 11709 },
+  'thank-you-sign-blank': { x: 11779 },
 };
 
 const data = raw as unknown as Layout;
