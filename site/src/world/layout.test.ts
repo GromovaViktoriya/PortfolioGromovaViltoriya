@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { layout, srcSetOf } from './layout';
+
+describe('layout', () => {
+  it('describes a 12552px world with 8 panorama tiles, all with 2x', () => {
+    expect(layout.world.width).toBe(12552);
+    expect(layout.panorama).toHaveLength(8);
+    for (const tile of layout.panorama) expect(tile.file2x).toBeTruthy();
+  });
+
+  it('draws the truck as one group in a fixed order', () => {
+    expect(layout.truck.order).toEqual([
+      'truck-body', 'driver', 'truck-wheel-rear', 'truck-wheel-front',
+      'truck-cab-overlay', 'cargo', 'truck-cargo-panel', 'cat',
+    ]);
+  });
+
+  it('puts every world layer on one of two planes and has all tunnel pieces', () => {
+    for (const l of layout.layers) expect(['behind-truck', 'front-of-truck']).toContain(l.plane);
+    const ids = layout.layers.map((l) => l.id);
+    for (const id of ['tunnel-hill-cover', 'tunnel-entry-arch-left', 'tunnel-entry-arch-right',
+      'tunnel-exit-arch-left', 'tunnel-exit-arch-right']) expect(ids).toContain(id);
+  });
+});
+
+describe('srcSetOf', () => {
+  const base = { density2x: 2, x: 0, y: 0, w: 1, h: 1 };
+  it('lists 1x and 2x files under /assets', () => {
+    expect(srcSetOf({ ...base, file: 'a.webp', file2x: 'a@2x.webp' })).toBe('/assets/a.webp 1x, /assets/a@2x.webp 2x');
+  });
+  it('lists only 1x when there is no 2x file', () => {
+    expect(srcSetOf({ ...base, file: 'a.webp', file2x: null })).toBe('/assets/a.webp 1x');
+  });
+});
