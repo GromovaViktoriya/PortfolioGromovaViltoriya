@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { Sky } from '../../features/world/Sky';
 import { WorldLayer } from '../../features/world/WorldLayer';
 import { Truck } from '../../features/truck/Truck';
-import { STOPS } from '../../world/route';
-import { stageGeometry } from './geometry';
-import { applyGeometry, type StageRefs } from './applyGeometry';
+import type { StageRefs } from './applyGeometry';
+import { useRoadScroll } from './useRoadScroll';
+import { DebugHud } from './DebugHud';
 import css from './RoadStage.module.scss';
 
 /** Pinned 100svh stage: sky → world behind the truck → truck → world in front of the truck. */
@@ -21,17 +21,12 @@ export const RoadStage = () => {
     headlight: useRef<HTMLDivElement>(null),
   };
 
-  useLayoutEffect(() => {
-    const place = () =>
-      applyGeometry(refs, stageGeometry(STOPS[0].truckX, window.innerWidth, window.innerHeight), window.innerWidth);
-    place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const pinRef = useRef<HTMLElement>(null);
+  const state = useRoadScroll(pinRef, refs);
 
   return (
-    <section className={css.stage} aria-label="Viktoriya's road">
+    <>
+    <section ref={pinRef} className={css.stage} aria-label="Viktoriya's road">
       <Sky />
       <div ref={refs.backTrack} className={css.track}>
         <WorldLayer plane="behind-truck" includePanorama innerRef={refs.backWorld} />
@@ -47,5 +42,7 @@ export const RoadStage = () => {
         <WorldLayer plane="front-of-truck" innerRef={refs.frontWorld} />
       </div>
     </section>
+    <DebugHud state={state} />
+    </>
   );
 };

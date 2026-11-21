@@ -4,10 +4,10 @@ export interface Stop { id: StopId; truckX: number }
 
 /** truckX = world x of the truck-body's left edge while parked at the stop. */
 export const STOPS: Stop[] = [
-  { id: 'hero', truckX: 1405 },
+  { id: 'hero', truckX: 420 },
   { id: 'ritmfit', truckX: 2560 },
-  { id: 'tmdb', truckX: 3200 },
-  { id: 'catch-google', truckX: 3840 },
+  { id: 'tmdb', truckX: 3080 },
+  { id: 'catch-google', truckX: 3600 },
   { id: 'skills', truckX: 6200 },
   { id: 'contact', truckX: 11050 },
 ];
