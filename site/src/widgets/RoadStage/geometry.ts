@@ -1,13 +1,26 @@
 import { layout } from '../../world/layout';
-import { cameraXFor } from '../../world/route';
+import { STOPS, cameraXFor } from '../../world/route';
+import { CITY_LIGHTS } from '../../world/landmarks';
 import { snapPx, worldScale } from '../../world/scale';
 
 const body = layout.truck.parts['truck-body'];
+const contactX = STOPS.find((st) => st.id === 'contact')!.truckX;
+/** Final frame must reach past the city lights; the camera eases toward it over the last stretch. */
+const FINAL_RIGHT = CITY_LIGHTS.x1 + 40;
+const LOOK_AHEAD_RAMP = 800;
+
+const finalCameraX = (truckX: number, viewportW: number, s: number): number => {
+  const worldW = layout.world.width;
+  const base = cameraXFor(truckX, viewportW, s, worldW);
+  const k = Math.min(1, Math.max(0, (truckX - (contactX - LOOK_AHEAD_RAMP)) / LOOK_AHEAD_RAMP));
+  const need = Math.min(worldW - viewportW / s, FINAL_RIGHT - viewportW / s);
+  return base + Math.max(0, need - base) * k;
+};
 
 /** Where everything sits on screen for a given truck position and viewport. */
 export const stageGeometry = (truckX: number, viewportW: number, viewportH: number) => {
   const s = worldScale(viewportH);
-  const cameraX = cameraXFor(truckX, viewportW, s, layout.world.width);
+  const cameraX = finalCameraX(truckX, viewportW, s);
   return {
     s,
     cameraX,

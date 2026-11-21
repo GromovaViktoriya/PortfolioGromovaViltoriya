@@ -9,7 +9,7 @@ export const STOPS: Stop[] = [
   { id: 'tmdb', truckX: 2800 },
   { id: 'catch-google', truckX: 3120 },
   { id: 'skills', truckX: 6200 },
-  { id: 'contact', truckX: 11180 },
+  { id: 'contact', truckX: 11250 },
 ];
 
 /** Scroll budget in "units" (1 unit = one viewport height of scroll). */
