@@ -10,7 +10,8 @@
 .headlight {
   position: absolute;
   pointer-events: none;
-  background: linear-gradient(90deg, rgb(241 209 111 / 0.6), rgb(241 209 111 / 0));
+  background: linear-gradient(90deg, rgb(255 226 140 / 0.85), rgb(241 209 111 / 0.35) 45%, rgb(241 209 111 / 0));
+  filter: blur(2px);
   clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
   mix-blend-mode: screen;
 }
