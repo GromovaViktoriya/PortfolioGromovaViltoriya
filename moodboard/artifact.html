@@ -1,0 +1,124 @@
+<title>Мудборд портфолио</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Pixelify+Sans&family=Manrope:wght@500;700&display=swap">
+<style>
+/* Мудборд: стопка групп, в каждой — колонки-кладка из карточек с жирной обводкой и плоской тенью */
+:root{
+  --bg:#fbf3e8; --card:#ffffff; --ink:#2a2433; --muted:#6c6475; --mark:#d8f65a; --chip:#ffd1ec;
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-pixel:"Pixelify Sans",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1c1922;--card:#28232f;--ink:#f1ecf7;--muted:#b3aabe;--mark:#c9e84a;--chip:#5a3a50;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1922;--card:#28232f;--ink:#f1ecf7;--muted:#b3aabe;--mark:#c9e84a;--chip:#5a3a50;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body)}
+.wrap{max-width:1500px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(34px,5vw,72px);line-height:.95;margin:0;text-wrap:balance}
+h1 mark{background:var(--mark);color:#2a2433;padding:0 .12em;border-radius:.1em}
+.lead{font-size:16px;max-width:65ch;margin:14px 0 0;line-height:1.55;color:var(--muted)}
+.dec{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+.dec span{border:2px solid var(--ink);border-radius:12px;padding:7px 12px;background:var(--card);box-shadow:3px 3px 0 var(--ink);font-family:var(--f-pixel);font-size:14px}
+section{margin-top:46px}
+h2{font-family:var(--f-display);font-weight:800;font-size:clamp(20px,2.4vw,26px);margin:0 0 4px;text-wrap:balance}
+.note{margin:0 0 16px;font-size:14px;color:var(--muted);max-width:65ch}
+.grid{columns:5 200px;column-gap:14px}
+.grid button{display:block;width:100%;break-inside:avoid;margin:0 0 14px;padding:0;background:var(--card);border:2px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:4px 4px 0 var(--ink);color:inherit;cursor:zoom-in;text-align:left;font:inherit;transition:transform .2s}
+.grid button:hover{transform:translate(-2px,-2px) rotate(-.5deg)}
+.grid button:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+.grid img{width:100%;max-width:100%;display:block}
+.grid .c{font-family:var(--f-pixel);font-size:13px;padding:7px 10px;border-top:2px solid var(--ink)}
+.lb{position:fixed;inset:0;z-index:20;background:rgba(20,16,26,.82);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));cursor:zoom-out}
+.lb img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+@media (prefers-reduced-motion: reduce){.grid button{transition:none}}
+</style>
+<div class="wrap">
+<h1>Мудборд <mark>портфолио</mark></h1>
+<p class="lead">Все рефы на одном листе: картинки из Pinterest и сайты-ориентиры. Нажми на карточку, чтобы открыть картинку целиком.</p>
+<div class="dec"><span>светлый тёплый фон</span><span>карточки — ретро-окна</span><span>wow на скролле</span><span>пиксели и наклейки</span></div>
+<section><h2>Сайты-ориентиры</h2><p class="note">Как это должно ощущаться: wow на скролле (ciao), визуальный язык redev и сайты из рефов.</p><div class="grid">
+<button type="button" data-full="img/site-ciao.jpg"><img loading="lazy" src="img/site-ciao.jpg" alt="ciaoenergy — wow-эффект скролла"><div class="c">ciaoenergy — wow-эффект скролла</div></button>
+<button type="button" data-full="img/site-redev.jpg"><img loading="lazy" src="img/site-redev.jpg" alt="redev.by — типографика, выделения"><div class="c">redev.by — типографика, выделения</div></button>
+<button type="button" data-full="img/site-redev2.jpg"><img loading="lazy" src="img/site-redev2.jpg" alt="redev.by — пиксельная уточка-маскот"><div class="c">redev.by — пиксельная уточка-маскот</div></button>
+<button type="button" data-full="img/site-redev-ai1.jpg"><img loading="lazy" src="img/site-redev-ai1.jpg" alt="redev AI-модуль — объект сквозь буквы"><div class="c">redev AI-модуль — объект сквозь буквы</div></button>
+<button type="button" data-full="img/site-redev-ai2.jpg"><img loading="lazy" src="img/site-redev-ai2.jpg" alt="redev AI-модуль — веер тетрадей"><div class="c">redev AI-модуль — веер тетрадей</div></button>
+<button type="button" data-full="img/1b2cfa9b5d2ea174327bc432acf00ca2.jpg"><img loading="lazy" src="img/1b2cfa9b5d2ea174327bc432acf00ca2.jpg" alt="Lumen Cat — кот-маскот студии"><div class="c">Lumen Cat — кот-маскот студии</div></button>
+<button type="button" data-full="img/e8beba33b40e9e660f8c1b41be3fd68d.jpg"><img loading="lazy" src="img/e8beba33b40e9e660f8c1b41be3fd68d.jpg" alt="Портфолио креатора — розовый + лайм"><div class="c">Портфолио креатора — розовый + лайм</div></button>
+<button type="button" data-full="img/aa2b509379deb01397b22bc2393764bf.jpg"><img loading="lazy" src="img/aa2b509379deb01397b22bc2393764bf.jpg" alt="Яркая керамика — типографика и ленты"><div class="c">Яркая керамика — типографика и ленты</div></button>
+<button type="button" data-full="img/3c10dbd3ec3cbdacfd0d2a53d3a0b253.jpg"><img loading="lazy" src="img/3c10dbd3ec3cbdacfd0d2a53d3a0b253.jpg" alt="Creative Kids — пилюли-теги"><div class="c">Creative Kids — пилюли-теги</div></button>
+<button type="button" data-full="img/a97cc0022ea17a3834f312a2e0c10977.jpg"><img loading="lazy" src="img/a97cc0022ea17a3834f312a2e0c10977.jpg" alt="Лонгрид о Сьюзен Кер — пиксельные иконки"><div class="c">Лонгрид о Сьюзен Кер — пиксельные иконки</div></button>
+<button type="button" data-full="img/b56d9bfdb91f4fe3335cd0165774bcd4.jpg"><img loading="lazy" src="img/b56d9bfdb91f4fe3335cd0165774bcd4.jpg" alt="«Люди добрые» — пикселизация 3D"><div class="c">«Люди добрые» — пикселизация 3D</div></button>
+<button type="button" data-full="img/44d14680e662a9787d9673a585464ff4.jpg"><img loading="lazy" src="img/44d14680e662a9787d9673a585464ff4.jpg" alt="Design Book — кот, пастель, ленты"><div class="c">Design Book — кот, пастель, ленты</div></button>
+</div></section>
+<section><h2>Котики</h2><p class="note">Маскот-котик, как уточка у redev: в логотипе, акцентах и камео.</p><div class="grid">
+<button type="button" data-full="img/8ba4b1294ba57ec57a82eecfb016e988.jpg"><img loading="lazy" src="img/8ba4b1294ba57ec57a82eecfb016e988.jpg" alt="Котики"></button>
+<button type="button" data-full="img/5c02eed44416abc83bc12704c8a13e4f.jpg"><img loading="lazy" src="img/5c02eed44416abc83bc12704c8a13e4f.jpg" alt="Котики"></button>
+<button type="button" data-full="img/0bc59b3937afa29c778128db9954fdfb.jpg"><img loading="lazy" src="img/0bc59b3937afa29c778128db9954fdfb.jpg" alt="Котики"></button>
+<button type="button" data-full="img/57ce6fd59a4a86333dacf76f865f03b0.jpg"><img loading="lazy" src="img/57ce6fd59a4a86333dacf76f865f03b0.jpg" alt="Котики"></button>
+<button type="button" data-full="img/october-cat.png"><img loading="lazy" src="img/october-cat.png" alt="Котики"></button>
+<button type="button" data-full="img/00c0ca0598878b7c4d64f511c56d0a8b.jpg"><img loading="lazy" src="img/00c0ca0598878b7c4d64f511c56d0a8b.jpg" alt="Котики"></button>
+<button type="button" data-full="img/0533a6ee8bba6775acdf6dceccfe4595.jpg"><img loading="lazy" src="img/0533a6ee8bba6775acdf6dceccfe4595.jpg" alt="Котики"></button>
+</div></section>
+<section><h2>Ретро-окна и интерфейс</h2><p class="note">Карточки проектов как окна старой ОС: заголовок с кнопками, жирная обводка, плоская тень.</p><div class="grid">
+<button type="button" data-full="img/5afd8ff66209d724d8e978d6b1447689.jpg"><img loading="lazy" src="img/5afd8ff66209d724d8e978d6b1447689.jpg" alt="Ретро-окна и интерфейс"></button>
+<button type="button" data-full="img/51cd85ecabc957510f401d972cc5f754.jpg"><img loading="lazy" src="img/51cd85ecabc957510f401d972cc5f754.jpg" alt="Ретро-окна и интерфейс"></button>
+<button type="button" data-full="img/3528e1544fbb331a92bc9258238ec369.jpg"><img loading="lazy" src="img/3528e1544fbb331a92bc9258238ec369.jpg" alt="Ретро-окна и интерфейс"></button>
+<button type="button" data-full="img/14a1e1cc4d4a31cca576b8c0cafebd95.jpg"><img loading="lazy" src="img/14a1e1cc4d4a31cca576b8c0cafebd95.jpg" alt="Ретро-окна и интерфейс"></button>
+<button type="button" data-full="img/b26c911f1ed1583fd95dd5ee57671768.jpg"><img loading="lazy" src="img/b26c911f1ed1583fd95dd5ee57671768.jpg" alt="Ретро-окна и интерфейс"></button>
+<button type="button" data-full="img/d2ce6a6652bce973a645ed3356a54cdd.jpg"><img loading="lazy" src="img/d2ce6a6652bce973a645ed3356a54cdd.jpg" alt="Ретро-окна и интерфейс"></button>
+<button type="button" data-full="img/3bc431fabd6181a692a8603e71937eb4.jpg"><img loading="lazy" src="img/3bc431fabd6181a692a8603e71937eb4.jpg" alt="Ретро-окна и интерфейс"></button>
+<button type="button" data-full="img/11e7d9a3ff676116583e8aa245e9bce6.jpg"><img loading="lazy" src="img/11e7d9a3ff676116583e8aa245e9bce6.jpg" alt="Ретро-окна и интерфейс"></button>
+</div></section>
+<section><h2>Пиксель-арт</h2><p class="note">Мелкие детали, иконки, 404, переходы.</p><div class="grid">
+<button type="button" data-full="img/379616ac7e69f400c524e8ee7f5233f1.jpg"><img loading="lazy" src="img/379616ac7e69f400c524e8ee7f5233f1.jpg" alt="Пиксель-арт"></button>
+<button type="button" data-full="img/cc2c0bae7ddc00fe9164fe1ef968f99e.gif"><img loading="lazy" src="img/cc2c0bae7ddc00fe9164fe1ef968f99e.gif" alt="Пиксель-арт"></button>
+<button type="button" data-full="img/34f9cf0690382ca79839665ec74ff801.jpg"><img loading="lazy" src="img/34f9cf0690382ca79839665ec74ff801.jpg" alt="Пиксель-арт"></button>
+<button type="button" data-full="img/198b3eadd5a087ff1af1d4fc22883116.jpg"><img loading="lazy" src="img/198b3eadd5a087ff1af1d4fc22883116.jpg" alt="Пиксель-арт"></button>
+<button type="button" data-full="img/ef738b8b3106824279f13605ff00f80d.jpg"><img loading="lazy" src="img/ef738b8b3106824279f13605ff00f80d.jpg" alt="Пиксель-арт"></button>
+</div></section>
+<section><h2>Персонажи и объём</h2><p class="note">Мягкие 3D-формы, маскоты с лицами, игрушечность.</p><div class="grid">
+<button type="button" data-full="img/c1c47881ea4cfce292152dc4d3e59328.jpg"><img loading="lazy" src="img/c1c47881ea4cfce292152dc4d3e59328.jpg" alt="Персонажи и объём"></button>
+<button type="button" data-full="img/19ea59fe0b6d89ee7f18d05a38b020ae.jpg"><img loading="lazy" src="img/19ea59fe0b6d89ee7f18d05a38b020ae.jpg" alt="Персонажи и объём"></button>
+<button type="button" data-full="img/efdc3f9b3f58870affed735f32dd6c5d.jpg"><img loading="lazy" src="img/efdc3f9b3f58870affed735f32dd6c5d.jpg" alt="Персонажи и объём"></button>
+<button type="button" data-full="img/9b944971dc8f6d8bab18c4d0ae68c746.jpg"><img loading="lazy" src="img/9b944971dc8f6d8bab18c4d0ae68c746.jpg" alt="Персонажи и объём"></button>
+<button type="button" data-full="img/f585176231507f4963291b792f51e917.jpg"><img loading="lazy" src="img/f585176231507f4963291b792f51e917.jpg" alt="Персонажи и объём"></button>
+<button type="button" data-full="img/17f8729b50435e4ee7502d8ad7890fd3.jpg"><img loading="lazy" src="img/17f8729b50435e4ee7502d8ad7890fd3.jpg" alt="Персонажи и объём"></button>
+<button type="button" data-full="img/tarot.jpg"><img loading="lazy" src="img/tarot.jpg" alt="Персонажи и объём"></button>
+</div></section>
+<section><h2>Наклейки, бумага, звёзды</h2><p class="note">Скотч, скрепки, кнопки, звёздочки и кляксы поверх всего.</p><div class="grid">
+<button type="button" data-full="img/47dd1094996f6b83acf1d73317c15c03.jpg"><img loading="lazy" src="img/47dd1094996f6b83acf1d73317c15c03.jpg" alt="Наклейки, бумага, звёзды"></button>
+<button type="button" data-full="img/6d73ce690eb207df6e61435c2e1bd885.jpg"><img loading="lazy" src="img/6d73ce690eb207df6e61435c2e1bd885.jpg" alt="Наклейки, бумага, звёзды"></button>
+<button type="button" data-full="img/3cf50542b5c42eb39f9d66c7ef62bb6f.jpg"><img loading="lazy" src="img/3cf50542b5c42eb39f9d66c7ef62bb6f.jpg" alt="Наклейки, бумага, звёзды"></button>
+<button type="button" data-full="img/bd87774c43bac45ed434181947ee548e.jpg"><img loading="lazy" src="img/bd87774c43bac45ed434181947ee548e.jpg" alt="Наклейки, бумага, звёзды"></button>
+<button type="button" data-full="img/2805399d99346c2a93f396ea3690ddff.jpg"><img loading="lazy" src="img/2805399d99346c2a93f396ea3690ddff.jpg" alt="Наклейки, бумага, звёзды"></button>
+<button type="button" data-full="img/fa77ae9b1f6c06a401fc6ddfe63584ff.jpg"><img loading="lazy" src="img/fa77ae9b1f6c06a401fc6ddfe63584ff.jpg" alt="Наклейки, бумага, звёзды"></button>
+<button type="button" data-full="img/1fb34454242f9c6d314fa7ce181cd36b.jpg"><img loading="lazy" src="img/1fb34454242f9c6d314fa7ce181cd36b.jpg" alt="Наклейки, бумага, звёзды"></button>
+<button type="button" data-full="img/59b3ad578a9807b8d4f22a656bf93107.jpg"><img loading="lazy" src="img/59b3ad578a9807b8d4f22a656bf93107.jpg" alt="Наклейки, бумага, звёзды"></button>
+<button type="button" data-full="img/videoframe_9648.png"><img loading="lazy" src="img/videoframe_9648.png" alt="Наклейки, бумага, звёзды"></button>
+<button type="button" data-full="img/9f4b602f0c08471febbc4b660e1eaf66.jpg"><img loading="lazy" src="img/9f4b602f0c08471febbc4b660e1eaf66.jpg" alt="Наклейки, бумага, звёзды"></button>
+<button type="button" data-full="img/fd0c2b734fbb7041b2eaff37a363fc40.jpg"><img loading="lazy" src="img/fd0c2b734fbb7041b2eaff37a363fc40.jpg" alt="Наклейки, бумага, звёзды"></button>
+<button type="button" data-full="img/2272f259000bfcaccb1470e21b808fd8.jpg"><img loading="lazy" src="img/2272f259000bfcaccb1470e21b808fd8.jpg" alt="Наклейки, бумага, звёзды"></button>
+</div></section>
+<section><h2>Цвет и градиенты</h2><p class="note">Пастель с зерном: розовый, сиреневый, лайм, жёлтый.</p><div class="grid">
+<button type="button" data-full="img/02272ed4b470d80651b0b241b9156870.jpg"><img loading="lazy" src="img/02272ed4b470d80651b0b241b9156870.jpg" alt="Цвет и градиенты"></button>
+<button type="button" data-full="img/88ec6bfec879cff51dda5ebfb32d82ba.jpg"><img loading="lazy" src="img/88ec6bfec879cff51dda5ebfb32d82ba.jpg" alt="Цвет и градиенты"></button>
+<button type="button" data-full="img/244937b0d03bf3064101e72424ce72c0.jpg"><img loading="lazy" src="img/244937b0d03bf3064101e72424ce72c0.jpg" alt="Цвет и градиенты"></button>
+<button type="button" data-full="img/79bfac80fc8e7e9b08c2acc2da3ec946.jpg"><img loading="lazy" src="img/79bfac80fc8e7e9b08c2acc2da3ec946.jpg" alt="Цвет и градиенты"></button>
+</div></section>
+<section><h2>Типографика</h2><p class="note">Жирный гротеск + засечки и рукописные акценты, пиксельные подписи, текст по кривой.</p><div class="grid">
+<button type="button" data-full="img/d309318e11b922220351d2d06e704e97.jpg"><img loading="lazy" src="img/d309318e11b922220351d2d06e704e97.jpg" alt="Типографика"></button>
+<button type="button" data-full="img/1dbe57b46e4f737ba9fac4a1968ed031.jpg"><img loading="lazy" src="img/1dbe57b46e4f737ba9fac4a1968ed031.jpg" alt="Типографика"></button>
+<button type="button" data-full="img/b0d8b8a5f81d48e46fd3fce755d3c916.jpg"><img loading="lazy" src="img/b0d8b8a5f81d48e46fd3fce755d3c916.jpg" alt="Типографика"></button>
+<button type="button" data-full="img/633b9df08ccb2db3a65a27c3a01c2e14.jpg"><img loading="lazy" src="img/633b9df08ccb2db3a65a27c3a01c2e14.jpg" alt="Типографика"></button>
+<button type="button" data-full="img/videoframe_5830.png"><img loading="lazy" src="img/videoframe_5830.png" alt="Типографика"></button>
+<button type="button" data-full="img/f6f68706c3cf09f4a6a0adaa0a09769f.jpg"><img loading="lazy" src="img/f6f68706c3cf09f4a6a0adaa0a09769f.jpg" alt="Типографика"></button>
+<button type="button" data-full="img/d5b45ddb8058f285df45ec0630f4caad.jpg"><img loading="lazy" src="img/d5b45ddb8058f285df45ec0630f4caad.jpg" alt="Типографика"></button>
+<button type="button" data-full="img/c3cef3fce9a27d0db10182a91c14614d.jpg"><img loading="lazy" src="img/c3cef3fce9a27d0db10182a91c14614d.jpg" alt="Типографика"></button>
+</div></section>
+</div><div class="lb" id="lb" hidden><img id="lbimg" alt=""></div>
+<script>
+const lb=document.getElementById('lb'), li=document.getElementById('lbimg');
+document.querySelectorAll('.grid button').forEach(b=>b.addEventListener('click',()=>{li.src=b.dataset.full; li.alt=b.querySelector('img').alt; lb.hidden=false;}));
+lb.addEventListener('click',()=>{lb.hidden=true;});
+addEventListener('keydown',e=>{if(e.key==='Escape') lb.hidden=true;});
+</script>

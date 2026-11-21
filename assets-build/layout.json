@@ -1,0 +1,1115 @@
+{
+ "world": {
+  "width": 12552,
+  "height": 900,
+  "note": "world px, y from top of the 900px world; render scale s = clamp(0.68, stageHeight/950, 1.05); align world bottom to stage bottom"
+ },
+ "panorama": [
+  {
+   "file": "world/panorama-01.webp",
+   "file2x": "world/panorama-01@2x.webp",
+   "density2x": 2,
+   "x": 0,
+   "y": 0,
+   "w": 1569,
+   "h": 900
+  },
+  {
+   "file": "world/panorama-02.webp",
+   "file2x": "world/panorama-02@2x.webp",
+   "density2x": 2,
+   "x": 1569,
+   "y": 0,
+   "w": 1569,
+   "h": 900
+  },
+  {
+   "file": "world/panorama-03.webp",
+   "file2x": "world/panorama-03@2x.webp",
+   "density2x": 2,
+   "x": 3138,
+   "y": 0,
+   "w": 1569,
+   "h": 900
+  },
+  {
+   "file": "world/panorama-04.webp",
+   "file2x": "world/panorama-04@2x.webp",
+   "density2x": 2,
+   "x": 4707,
+   "y": 0,
+   "w": 1569,
+   "h": 900
+  },
+  {
+   "file": "world/panorama-05.webp",
+   "file2x": "world/panorama-05@2x.webp",
+   "density2x": 2,
+   "x": 6276,
+   "y": 0,
+   "w": 1569,
+   "h": 900
+  },
+  {
+   "file": "world/panorama-06.webp",
+   "file2x": "world/panorama-06@2x.webp",
+   "density2x": 2,
+   "x": 7845,
+   "y": 0,
+   "w": 1569,
+   "h": 900
+  },
+  {
+   "file": "world/panorama-07.webp",
+   "file2x": "world/panorama-07@2x.webp",
+   "density2x": 2,
+   "x": 9414,
+   "y": 0,
+   "w": 1569,
+   "h": 900
+  },
+  {
+   "file": "world/panorama-08.webp",
+   "file2x": "world/panorama-08@2x.webp",
+   "density2x": 2,
+   "x": 10983,
+   "y": 0,
+   "w": 1569,
+   "h": 900
+  }
+ ],
+ "layers": [
+  {
+   "id": "apple-tree",
+   "z": 1,
+   "plane": "behind-truck",
+   "visible": true,
+   "x": -137.0,
+   "y": 200.0,
+   "w": 663,
+   "h": 714,
+   "file": "props/apple-tree.webp",
+   "file2x": "props/apple-tree@2x.webp",
+   "density2x": 1.61
+  },
+  {
+   "id": "tunnel-exit-arch-right",
+   "z": 2,
+   "plane": "behind-truck",
+   "visible": true,
+   "x": 4403.0,
+   "y": 552.0,
+   "w": 161,
+   "h": 267,
+   "file": "props/tunnel-exit-arch-right.webp",
+   "file2x": "props/tunnel-exit-arch-right@2x.webp",
+   "density2x": 2.0,
+   "parallax": 1.0
+  },
+  {
+   "id": "tunnel-hill-cover",
+   "z": 3,
+   "plane": "behind-truck",
+   "visible": true,
+   "file": "world/tunnel-hill-cover.webp",
+   "file2x": "world/tunnel-hill-cover@2x.webp",
+   "density2x": 2,
+   "x": 2479,
+   "y": 575,
+   "w": 1677,
+   "h": 325,
+   "parallax": 1.0,
+   "upscaled": "Real-ESRGAN realesr-animevideov3 x2"
+  },
+  {
+   "id": "tunnel-entry-arch-left",
+   "z": 4,
+   "plane": "behind-truck",
+   "visible": true,
+   "x": 2048.0,
+   "y": 554.0,
+   "w": 176,
+   "h": 267,
+   "file": "props/tunnel-entry-arch-left.webp",
+   "file2x": "props/tunnel-entry-arch-left@2x.webp",
+   "density2x": 2,
+   "parallax": 1.0,
+   "upscaled": "Real-ESRGAN realesr-animevideov3 x2"
+  },
+  {
+   "id": "tunnel-exit-arch-left",
+   "z": 14,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 4140.0,
+   "y": 514.0,
+   "w": 425,
+   "h": 387,
+   "file": "props/tunnel-exit-arch-left.webp",
+   "file2x": "props/tunnel-exit-arch-left@2x.webp",
+   "density2x": 2.0,
+   "parallax": 1.0
+  },
+  {
+   "id": "tunnel-entry-arch-right",
+   "z": 15,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 2188.0,
+   "y": 490.0,
+   "w": 316,
+   "h": 410,
+   "file": "props/tunnel-entry-arch-right.webp",
+   "file2x": "props/tunnel-entry-arch-right@2x.webp",
+   "density2x": 2,
+   "parallax": 1.0,
+   "upscaled": "Real-ESRGAN realesr-animevideov3 x2"
+  },
+  {
+   "id": "bush-wild",
+   "z": 16,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 57.0,
+   "y": 786.0,
+   "w": 279,
+   "h": 126,
+   "file": "props/bush-wild.webp",
+   "file2x": "props/bush-wild@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "bush-wild",
+   "z": 17,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 4362.0,
+   "y": 782.0,
+   "w": 279,
+   "h": 126,
+   "file": "props/bush-wild.webp",
+   "file2x": "props/bush-wild@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "bush-wild",
+   "z": 18,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 1515.0,
+   "y": 786.0,
+   "w": 279,
+   "h": 126,
+   "file": "props/bush-wild.webp",
+   "file2x": "props/bush-wild@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "bush-golden",
+   "z": 19,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 779.0,
+   "y": 781.0,
+   "w": 251,
+   "h": 123,
+   "file": "props/bush-golden.webp",
+   "file2x": "props/bush-golden@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "flowers-patch",
+   "z": 20,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 247.0,
+   "y": 835.0,
+   "w": 279,
+   "h": 69,
+   "file": "props/flowers-patch.webp",
+   "file2x": "props/flowers-patch@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "meadow-golden",
+   "z": 21,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 1056.8,
+   "y": 811.0,
+   "w": 387,
+   "h": 95,
+   "file": "props/meadow-golden.webp",
+   "file2x": "props/meadow-golden@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "rocks-flowers",
+   "z": 22,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 507.0,
+   "y": 807.0,
+   "w": 332,
+   "h": 98,
+   "file": "props/rocks-flowers.webp",
+   "file2x": "props/rocks-flowers@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "meadow-tall",
+   "z": 23,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 1798.0,
+   "y": 791.0,
+   "w": 311,
+   "h": 120,
+   "file": "props/meadow-tall.webp",
+   "file2x": "props/meadow-tall@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "meadow-tall",
+   "z": 24,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 7710.0,
+   "y": 791.0,
+   "w": 311,
+   "h": 120,
+   "file": "props/meadow-tall.webp",
+   "file2x": "props/meadow-tall@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "meadow-tall",
+   "z": 25,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 8661.0,
+   "y": 791.0,
+   "w": 311,
+   "h": 120,
+   "file": "props/meadow-tall.webp",
+   "file2x": "props/meadow-tall@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "bush-lush",
+   "z": 26,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 2098.0,
+   "y": 791.0,
+   "w": 232,
+   "h": 114,
+   "file": "props/bush-lush.webp",
+   "file2x": "props/bush-lush@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "bush-wild",
+   "z": 27,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 5897.0,
+   "y": 784.0,
+   "w": 279,
+   "h": 126,
+   "file": "props/bush-wild.webp",
+   "file2x": "props/bush-wild@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "bush-golden",
+   "z": 28,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 5161.0,
+   "y": 779.0,
+   "w": 251,
+   "h": 123,
+   "file": "props/bush-golden.webp",
+   "file2x": "props/bush-golden@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "flowers-patch",
+   "z": 29,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 4629.0,
+   "y": 833.0,
+   "w": 279,
+   "h": 69,
+   "file": "props/flowers-patch.webp",
+   "file2x": "props/flowers-patch@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "flowers-patch",
+   "z": 30,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 6672.0,
+   "y": 833.0,
+   "w": 279,
+   "h": 69,
+   "file": "props/flowers-patch.webp",
+   "file2x": "props/flowers-patch@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "bush-wild",
+   "z": 31,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 7173.0,
+   "y": 774.0,
+   "w": 279,
+   "h": 126,
+   "file": "props/bush-wild.webp",
+   "file2x": "props/bush-wild@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "bush-golden",
+   "z": 32,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 7972.0,
+   "y": 771.0,
+   "w": 251,
+   "h": 123,
+   "file": "props/bush-golden.webp",
+   "file2x": "props/bush-golden@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "flowers-patch",
+   "z": 33,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 7432.0,
+   "y": 835.0,
+   "w": 279,
+   "h": 69,
+   "file": "props/flowers-patch.webp",
+   "file2x": "props/flowers-patch@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "meadow-golden",
+   "z": 34,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 5438.8,
+   "y": 809.0,
+   "w": 387,
+   "h": 95,
+   "file": "props/meadow-golden.webp",
+   "file2x": "props/meadow-golden@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "rocks-flowers",
+   "z": 35,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 4889.0,
+   "y": 805.0,
+   "w": 332,
+   "h": 98,
+   "file": "props/rocks-flowers.webp",
+   "file2x": "props/rocks-flowers@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "meadow-tall",
+   "z": 36,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 6160.0,
+   "y": 791.0,
+   "w": 311,
+   "h": 120,
+   "file": "props/meadow-tall.webp",
+   "file2x": "props/meadow-tall@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "meadow-tall",
+   "z": 37,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 6920.0,
+   "y": 791.0,
+   "w": 311,
+   "h": 120,
+   "file": "props/meadow-tall.webp",
+   "file2x": "props/meadow-tall@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "bush-lush",
+   "z": 38,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 6480.0,
+   "y": 789.0,
+   "w": 232,
+   "h": 114,
+   "file": "props/bush-lush.webp",
+   "file2x": "props/bush-lush@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "fir-golden",
+   "z": 39,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 8878.0,
+   "y": 66.0,
+   "w": 549,
+   "h": 869,
+   "file": "props/fir-golden.webp",
+   "file2x": "props/fir-golden@2x.webp",
+   "density2x": 1.71
+  },
+  {
+   "id": "fir-painted",
+   "z": 40,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 9484.0,
+   "y": 40.4,
+   "w": 574,
+   "h": 879,
+   "file": "props/fir-painted.webp",
+   "file2x": "props/fir-painted@2x.webp",
+   "density2x": 1.71
+  },
+  {
+   "id": "fir-tianshan",
+   "z": 41,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 9169.4,
+   "y": 108.0,
+   "w": 567,
+   "h": 880,
+   "file": "props/fir-tianshan.webp",
+   "file2x": "props/fir-tianshan@2x.webp",
+   "density2x": 1.71
+  },
+  {
+   "id": "meadow-golden",
+   "z": 42,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 8218.8,
+   "y": 782.0,
+   "w": 504,
+   "h": 123,
+   "file": "props/meadow-golden.webp",
+   "file2x": "props/meadow-golden@2x.webp",
+   "density2x": 2.0
+  },
+  {
+   "id": "thank-you-sign-blank",
+   "z": 47,
+   "plane": "front-of-truck",
+   "visible": true,
+   "x": 12319.0,
+   "y": 769.0,
+   "w": 185,
+   "h": 117,
+   "file": "props/thank-you-sign-blank.webp",
+   "file2x": "props/thank-you-sign-blank@2x.webp",
+   "density2x": 2.0
+  }
+ ],
+ "truck": {
+  "scale": 0.3259,
+  "anchor": {
+   "x": 1350.2,
+   "y": 602.2,
+   "note": "world position of the truck-body source canvas origin in the PSD (hero start); all parts below are relative to it"
+  },
+  "order": [
+   "truck-body",
+   "driver",
+   "truck-wheel-rear",
+   "truck-wheel-front",
+   "truck-cab-overlay",
+   "cargo",
+   "truck-cargo-panel",
+   "cat"
+  ],
+  "parts": {
+   "truck-body": {
+    "x": 54.8,
+    "y": 10.8,
+    "w": 484,
+    "h": 227,
+    "file": "truck/truck-body.webp",
+    "file2x": "truck/truck-body@2x.webp",
+    "density2x": 2.0
+   },
+   "truck-wheel-front": {
+    "x": 385.3,
+    "y": 185.2,
+    "w": 75,
+    "h": 75,
+    "file": "truck/truck-wheel-front.webp",
+    "file2x": "truck/truck-wheel-front@2x.webp",
+    "density2x": 2.0
+   },
+   "truck-wheel-rear": {
+    "x": 107.3,
+    "y": 184.5,
+    "w": 76,
+    "h": 75,
+    "file": "truck/truck-wheel-rear.webp",
+    "file2x": "truck/truck-wheel-rear@2x.webp",
+    "density2x": 2.0
+   },
+   "truck-cab-overlay": {
+    "x": 347.8,
+    "y": 29.7,
+    "w": 151,
+    "h": 179,
+    "file": "truck/truck-cab-overlay.webp",
+    "file2x": "truck/truck-cab-overlay@2x.webp",
+    "density2x": 2.0
+   },
+   "truck-cargo-panel": {
+    "x": 56.1,
+    "y": 127.2,
+    "w": 280,
+    "h": 43,
+    "file": "truck/truck-cargo-panel.webp",
+    "file2x": "truck/truck-cargo-panel@2x.webp",
+    "density2x": 2.0
+   }
+  },
+  "wheels": {
+   "front": {
+    "cx": 422.9,
+    "cy": 222.8,
+    "r": 37.6
+   },
+   "rear": {
+    "cx": 145.0,
+    "cy": 222.1,
+    "r": 37.7
+   }
+  },
+  "driver": {
+   "blink": {
+    "x": 359.8,
+    "y": 35.8,
+    "w": 87,
+    "h": 105,
+    "file": "driver/driver-blink.webp",
+    "file2x": "driver/driver-blink@2x.webp",
+    "density2x": 2.0,
+    "inPsd": true
+   },
+   "hair-touch": {
+    "x": 359.8,
+    "y": 35.8,
+    "w": 87,
+    "h": 105,
+    "file": "driver/driver-hair-touch.webp",
+    "file2x": "driver/driver-hair-touch@2x.webp",
+    "density2x": 2.0,
+    "inPsd": false
+   },
+   "hand-rise": {
+    "x": 359.8,
+    "y": 35.8,
+    "w": 87,
+    "h": 105,
+    "file": "driver/driver-hand-rise.webp",
+    "file2x": "driver/driver-hand-rise@2x.webp",
+    "density2x": 2.0,
+    "inPsd": false
+   },
+   "idle": {
+    "x": 359.8,
+    "y": 35.8,
+    "w": 87,
+    "h": 105,
+    "file": "driver/driver-idle.webp",
+    "file2x": "driver/driver-idle@2x.webp",
+    "density2x": 2.0,
+    "inPsd": true
+   },
+   "smile": {
+    "x": 359.8,
+    "y": 35.8,
+    "w": 87,
+    "h": 105,
+    "file": "driver/driver-smile.webp",
+    "file2x": "driver/driver-smile@2x.webp",
+    "density2x": 2.0,
+    "inPsd": true
+   },
+   "turn": {
+    "x": 359.8,
+    "y": 35.8,
+    "w": 87,
+    "h": 105,
+    "file": "driver/driver-turn.webp",
+    "file2x": "driver/driver-turn@2x.webp",
+    "density2x": 2.0,
+    "inPsd": true
+   },
+   "turn-and-blink": {
+    "x": 359.8,
+    "y": 35.8,
+    "w": 87,
+    "h": 105,
+    "file": "driver/driver-turn-and-blink.webp",
+    "file2x": "driver/driver-turn-and-blink@2x.webp",
+    "density2x": 2.0,
+    "inPsd": true
+   }
+  },
+  "cat": {
+   "blink": {
+    "x": 162.8,
+    "y": 19.8,
+    "w": 78,
+    "h": 86,
+    "file": "cat/cat-blink.webp",
+    "file2x": "cat/cat-blink@2x.webp",
+    "density2x": 2.0,
+    "estimatedPosition": false
+   },
+   "curling-up": {
+    "x": 153.6,
+    "y": 61.7,
+    "w": 87,
+    "h": 45,
+    "file": "cat/cat-curling-up.webp",
+    "file2x": "cat/cat-curling-up@2x.webp",
+    "density2x": 2.0,
+    "estimatedPosition": true
+   },
+   "ear-move": {
+    "x": 162.8,
+    "y": 19.8,
+    "w": 78,
+    "h": 86,
+    "file": "cat/cat-ear-move.webp",
+    "file2x": "cat/cat-ear-move@2x.webp",
+    "density2x": 2.0,
+    "estimatedPosition": false
+   },
+   "idle": {
+    "x": 161.8,
+    "y": 19.8,
+    "w": 78,
+    "h": 86,
+    "file": "cat/cat-idle.webp",
+    "file2x": "cat/cat-idle@2x.webp",
+    "density2x": 2.0,
+    "estimatedPosition": false
+   },
+   "look-front-closed-eyes": {
+    "x": 162.8,
+    "y": 20.8,
+    "w": 72,
+    "h": 86,
+    "file": "cat/cat-look-front-closed-eyes.webp",
+    "file2x": "cat/cat-look-front-closed-eyes@2x.webp",
+    "density2x": 2.0,
+    "estimatedPosition": false
+   },
+   "lying-down": {
+    "x": 146.7,
+    "y": 44.2,
+    "w": 94,
+    "h": 62,
+    "file": "cat/cat-lying-down.webp",
+    "file2x": "cat/cat-lying-down@2x.webp",
+    "density2x": 2.0,
+    "estimatedPosition": true
+   },
+   "sleeping": {
+    "x": 156.7,
+    "y": 66.7,
+    "w": 84,
+    "h": 40,
+    "file": "cat/cat-sleeping.webp",
+    "file2x": "cat/cat-sleeping@2x.webp",
+    "density2x": 2.0,
+    "estimatedPosition": true
+   },
+   "tail-twist": {
+    "x": 161.7,
+    "y": 19.8,
+    "w": 79,
+    "h": 86,
+    "file": "cat/cat-tail-twist.webp",
+    "file2x": "cat/cat-tail-twist@2x.webp",
+    "density2x": 2.0,
+    "estimatedPosition": false
+   },
+   "tongue-out": {
+    "x": 161.8,
+    "y": 19.8,
+    "w": 78,
+    "h": 86,
+    "file": "cat/cat-tongue-out.webp",
+    "file2x": "cat/cat-tongue-out@2x.webp",
+    "density2x": 2.0,
+    "estimatedPosition": false
+   },
+   "turn": {
+    "x": 162.8,
+    "y": 19.8,
+    "w": 78,
+    "h": 87,
+    "file": "cat/cat-turn.webp",
+    "file2x": "cat/cat-turn@2x.webp",
+    "density2x": 2.0,
+    "estimatedPosition": false
+   },
+   "turn-front": {
+    "x": 162.8,
+    "y": 20.8,
+    "w": 72,
+    "h": 86,
+    "file": "cat/cat-turn-front.webp",
+    "file2x": "cat/cat-turn-front@2x.webp",
+    "density2x": 2.0,
+    "estimatedPosition": false
+   },
+   "turn-more": {
+    "x": 162.8,
+    "y": 19.8,
+    "w": 76,
+    "h": 87,
+    "file": "cat/cat-turn-more.webp",
+    "file2x": "cat/cat-turn-more@2x.webp",
+    "density2x": 2.0,
+    "estimatedPosition": false
+   },
+   "yawn-full": {
+    "x": 162.8,
+    "y": 19.8,
+    "w": 80,
+    "h": 87,
+    "file": "cat/cat-yawn-full.webp",
+    "file2x": "cat/cat-yawn-full@2x.webp",
+    "density2x": 2.0,
+    "estimatedPosition": false
+   },
+   "yawn-start": {
+    "x": 162.8,
+    "y": 19.8,
+    "w": 78,
+    "h": 86,
+    "file": "cat/cat-yawn-start.webp",
+    "file2x": "cat/cat-yawn-start@2x.webp",
+    "density2x": 2.0,
+    "estimatedPosition": false
+   }
+  },
+  "cargo": {
+   "html": {
+    "closed": {
+     "x": 252.8,
+     "y": 95.8,
+     "w": 73,
+     "h": 66,
+     "file": "cargo/cargo-closed-html.webp",
+     "file2x": "cargo/cargo-closed-html@2x.webp",
+     "density2x": 2.0
+    },
+    "open": {
+     "x": 245.6,
+     "y": 82.3,
+     "w": 87,
+     "h": 80,
+     "file": "cargo/cargo-open-html.webp",
+     "file2x": "cargo/cargo-open-html@2x.webp",
+     "density2x": 2.0,
+     "estimatedPosition": true
+    },
+    "z": 43
+   },
+   "css": {
+    "closed": {
+     "x": 160.8,
+     "y": 92.8,
+     "w": 90,
+     "h": 49,
+     "file": "cargo/cargo-closed-css.webp",
+     "file2x": "cargo/cargo-closed-css@2x.webp",
+     "density2x": 2.0
+    },
+    "open": {
+     "x": 158.0,
+     "y": 80.6,
+     "w": 96,
+     "h": 61,
+     "file": "cargo/cargo-open-css.webp",
+     "file2x": "cargo/cargo-open-css@2x.webp",
+     "density2x": 2.0,
+     "estimatedPosition": true
+    },
+    "z": 44
+   },
+   "js": {
+    "closed": {
+     "x": 257.7,
+     "y": 54.8,
+     "w": 64,
+     "h": 58,
+     "file": "cargo/cargo-closed-js.webp",
+     "file2x": "cargo/cargo-closed-js@2x.webp",
+     "density2x": 2.0
+    },
+    "open": {
+     "x": 248.5,
+     "y": 43.2,
+     "w": 82,
+     "h": 70,
+     "file": "cargo/cargo-open-js.webp",
+     "file2x": "cargo/cargo-open-js@2x.webp",
+     "density2x": 2.0,
+     "estimatedPosition": true
+    },
+    "z": 45
+   },
+   "git": {
+    "closed": {
+     "x": 94.8,
+     "y": 94.8,
+     "w": 74,
+     "h": 47,
+     "file": "cargo/cargo-closed-git.webp",
+     "file2x": "cargo/cargo-closed-git@2x.webp",
+     "density2x": 2.0
+    },
+    "open": {
+     "x": 86.4,
+     "y": 84.8,
+     "w": 91,
+     "h": 57,
+     "file": "cargo/cargo-open-git.webp",
+     "file2x": "cargo/cargo-open-git@2x.webp",
+     "density2x": 2.0,
+     "estimatedPosition": true
+    },
+    "z": 46
+   },
+   "react": {
+    "closed": {
+     "x": 223.8,
+     "y": 54.8,
+     "w": 45,
+     "h": 88,
+     "file": "cargo/cargo-closed-react.webp",
+     "file2x": "cargo/cargo-closed-react@2x.webp",
+     "density2x": 2.0
+    },
+    "open": {
+     "x": 218.5,
+     "y": 49.3,
+     "w": 56,
+     "h": 93,
+     "file": "cargo/cargo-open-react.webp",
+     "file2x": "cargo/cargo-open-react@2x.webp",
+     "density2x": 2.0,
+     "estimatedPosition": true
+    },
+    "z": 48
+   }
+  },
+  "groundY": 260.4
+ },
+ "library": [
+  {
+   "id": "rocks-flower-bed",
+   "file": "library/rocks-flower-bed.webp",
+   "w": 1779,
+   "h": 648,
+   "note": "source resolution, not placed"
+  },
+  {
+   "id": "rocky-meadow",
+   "file": "library/rocky-meadow.webp",
+   "w": 1746,
+   "h": 604,
+   "note": "source resolution, not placed"
+  },
+  {
+   "id": "forest-curtain-dusk",
+   "file": "library/forest-curtain-dusk.webp",
+   "w": 1008,
+   "h": 1353,
+   "note": "source resolution, not placed"
+  },
+  {
+   "id": "apple-set-01",
+   "file": "library/apple-set-01.webp",
+   "w": 394,
+   "h": 357
+  },
+  {
+   "id": "apple-set-02",
+   "file": "library/apple-set-02.webp",
+   "w": 312,
+   "h": 316
+  },
+  {
+   "id": "apple-set-03",
+   "file": "library/apple-set-03.webp",
+   "w": 396,
+   "h": 404
+  },
+  {
+   "id": "apple-set-04",
+   "file": "library/apple-set-04.webp",
+   "w": 317,
+   "h": 308
+  },
+  {
+   "id": "apple-set-05",
+   "file": "library/apple-set-05.webp",
+   "w": 362,
+   "h": 334
+  },
+  {
+   "id": "apple-set-06",
+   "file": "library/apple-set-06.webp",
+   "w": 311,
+   "h": 276
+  },
+  {
+   "id": "apple-set-07",
+   "file": "library/apple-set-07.webp",
+   "w": 246,
+   "h": 272
+  },
+  {
+   "id": "apple-set-08",
+   "file": "library/apple-set-08.webp",
+   "w": 340,
+   "h": 294
+  },
+  {
+   "id": "apple-set-09",
+   "file": "library/apple-set-09.webp",
+   "w": 299,
+   "h": 213
+  },
+  {
+   "id": "apple-set-10",
+   "file": "library/apple-set-10.webp",
+   "w": 257,
+   "h": 213
+  },
+  {
+   "id": "apple-set-11",
+   "file": "library/apple-set-11.webp",
+   "w": 270,
+   "h": 230
+  },
+  {
+   "id": "apple-set-12",
+   "file": "library/apple-set-12.webp",
+   "w": 254,
+   "h": 229
+  },
+  {
+   "id": "apple-set-13",
+   "file": "library/apple-set-13.webp",
+   "w": 359,
+   "h": 251
+  }
+ ],
+ "fx": {
+  "dust": {
+   "frames": [
+    "fx/dust-01.webp",
+    "fx/dust-02.webp",
+    "fx/dust-03.webp",
+    "fx/dust-04.webp"
+   ],
+   "sheet": "fx/dust-sheet.webp",
+   "cell": [
+    479,
+    186
+   ],
+   "anchor": "bottom-centre"
+  }
+ },
+ "sky": {
+  "clouds": [
+   {
+    "file": "sky/cloud-01.webp",
+    "w": 1252,
+    "h": 285
+   },
+   {
+    "file": "sky/cloud-02.webp",
+    "w": 329,
+    "h": 57
+   },
+   {
+    "file": "sky/cloud-03.webp",
+    "w": 410,
+    "h": 139
+   },
+   {
+    "file": "sky/cloud-04.webp",
+    "w": 736,
+    "h": 198
+   },
+   {
+    "file": "sky/cloud-05.webp",
+    "w": 891,
+    "h": 95
+   },
+   {
+    "file": "sky/cloud-06.webp",
+    "w": 451,
+    "h": 155
+   },
+   {
+    "file": "sky/cloud-07.webp",
+    "w": 121,
+    "h": 26
+   },
+   {
+    "file": "sky/cloud-08.webp",
+    "w": 836,
+    "h": 237
+   },
+   {
+    "file": "sky/cloud-09.webp",
+    "w": 375,
+    "h": 86
+   },
+   {
+    "file": "sky/cloud-10.webp",
+    "w": 224,
+    "h": 41
+   }
+  ]
+ },
+ "notes": [
+  "Panorama, hill cover and tunnel entry arch halves have AI-upscaled 2x files (Real-ESRGAN animevideov3); everything else is downscaled from originals.",
+  "Truck parts, driver, cat and cargo are positioned relative to truck.anchor; draw them as one group in truck.order.",
+  "plane: behind-truck / front-of-truck comes from the PSD layer order relative to truck-body.",
+  "estimatedPosition: frame or open box not present in the PSD, placed by bottom alignment to its sibling."
+ ],
+ "panoramaNote": "8 tiles; 2x tiles are 3138px wide to stay below MAX_TEXTURE_SIZE 4096"
+}
