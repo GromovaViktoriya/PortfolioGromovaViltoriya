@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Sky } from '../../features/world/Sky';
 import { WorldLayer } from '../../features/world/WorldLayer';
 import { Truck } from '../../features/truck/Truck';
+import { Headlight } from '../../features/truck/Headlight';
 import type { StageRefs } from './applyGeometry';
 import { useRoadScroll } from './useRoadScroll';
 import { DebugHud } from './DebugHud';
@@ -31,11 +32,11 @@ export const RoadStage = () => {
       <div ref={refs.backTrack} className={css.track}>
         <WorldLayer plane="behind-truck" includePanorama innerRef={refs.backWorld} />
       </div>
+      <Headlight innerRef={refs.headlight} />
       <div ref={refs.truckLayer} className={css.truckLayer}>
         <Truck
           innerRef={refs.truck}
           wheelRefs={{ front: refs.wheelFront, rear: refs.wheelRear }}
-          headlightRef={refs.headlight}
         />
       </div>
       <div ref={refs.frontTrack} className={css.track}>

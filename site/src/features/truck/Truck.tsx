@@ -6,16 +6,12 @@ import css from './Truck.module.scss';
 interface Props {
   innerRef: Ref<HTMLDivElement>;
   wheelRefs: { front: Ref<HTMLImageElement>; rear: Ref<HTMLImageElement> };
-  headlightRef: Ref<HTMLDivElement>;
 }
 
 const t = layout.truck;
-const body = t.parts['truck-body'];
-/** Headlight cone: starts at the truck nose, ~260 world px long. */
-const LIGHT = { x: body.x + body.w - 6, y: 112, w: 260, h: 120 };
 
 /** The kei truck as ONE group: parts are positioned relative to layout.truck.anchor. */
-export const Truck = ({ innerRef, wheelRefs, headlightRef }: Props) => {
+export const Truck = ({ innerRef, wheelRefs }: Props) => {
   const partFor = (name: string): ReactNode => {
     switch (name) {
       case 'driver':
@@ -45,12 +41,6 @@ export const Truck = ({ innerRef, wheelRefs, headlightRef }: Props) => {
   return (
     <div ref={innerRef} className={css.truck}>
       {t.order.map(partFor)}
-      <div
-        ref={headlightRef}
-        data-part="headlight"
-        className={css.headlight}
-        style={{ left: LIGHT.x, top: LIGHT.y, width: LIGHT.w, height: LIGHT.h, opacity: 0 }}
-      />
     </div>
   );
 };

@@ -1,6 +1,7 @@
 .stage {
   position: relative;
-  height: 100svh;
+  /* !important beats ScrollTrigger's inline pin height so a drag-resize never leaves a stale stage */
+  height: 100svh !important;
   overflow: hidden;
 }
 

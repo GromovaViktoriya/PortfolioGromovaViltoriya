@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { snapPx, worldScale } from './scale';
 import { STOPS, buildRoute, cameraXFor, routeAt, scrollLengthPx } from './route';
 import { wheelRotationDeg } from './wheel';
-import { tunnelState } from './tunnel';
+import { ENTRY_X, EXIT_FRONT_X, EXIT_X, FADE, NIGHT_FADE, NIGHT_ON_X, headlightsAt, tunnelState } from './tunnel';
 
 describe('worldScale', () => {
   it('follows stageHeight / 950 inside the clamp', () => {
@@ -93,15 +93,36 @@ describe('tunnelState', () => {
   it('shows the hill and no headlights outside the tunnel', () => {
     expect(tunnelState(1000, len)).toEqual({ hillOpacity: 1, headlights: 0 });
   });
-  it('fades the hill while the truck front passes the entry arch', () => {
-    expect(tunnelState(2188 + 125 - len, len).hillOpacity).toBeCloseTo(0.5, 6);
+  it('keeps the hill until the truck is half inside, then fades it', () => {
+    expect(tunnelState(ENTRY_X - len / 2, len).hillOpacity).toBe(1);
+    expect(tunnelState(ENTRY_X + FADE / 2 - len / 2, len).hillOpacity).toBeCloseTo(0.5, 6);
+    expect(tunnelState(ENTRY_X + FADE - len / 2, len).hillOpacity).toBe(0);
   });
   it('hides the hill and lights the headlights inside', () => {
-    expect(tunnelState(3200, len)).toEqual({ hillOpacity: 0, headlights: 1 });
+    expect(tunnelState(3000, len)).toEqual({ hillOpacity: 0, headlights: 1 });
   });
-  it('closes the hill by the time the truck rear leaves the exit arch', () => {
-    expect(tunnelState(4565, len)).toEqual({ hillOpacity: 1, headlights: 0 });
-    expect(tunnelState(4565 - 125, len).hillOpacity).toBeCloseTo(0.5, 6);
-    expect(tunnelState(4565 + 2000, len)).toEqual({ hillOpacity: 1, headlights: 0 });
+  it('starts closing the hill as soon as the truck front reaches the exit arch, lights still on', () => {
+    const st = tunnelState(EXIT_FRONT_X + FADE / 2 - len, len);
+    expect(st.hillOpacity).toBeCloseTo(0.5, 6);
+    expect(st.headlights).toBe(1);
+    expect(tunnelState(EXIT_FRONT_X + FADE - len, len).hillOpacity).toBe(1);
+  });
+  it('switches the tunnel headlights off once the truck rear has left the exit arch', () => {
+    expect(tunnelState(EXIT_X, len).headlights).toBe(0);
+    expect(tunnelState(EXIT_X + 2000, len)).toEqual({ hillOpacity: 1, headlights: 0 });
+  });
+});
+
+describe('headlightsAt', () => {
+  const len = 483;
+  it('is off in the daylight valley', () => {
+    expect(headlightsAt(6200, len)).toBe(0);
+  });
+  it('turns on through the forest into the night', () => {
+    expect(headlightsAt(NIGHT_ON_X + NIGHT_FADE / 2, len)).toBeCloseTo(0.5, 6);
+    expect(headlightsAt(11050, len)).toBe(1);
+  });
+  it('is on inside the tunnel', () => {
+    expect(headlightsAt(3000, len)).toBe(1);
   });
 });

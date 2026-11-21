@@ -5,7 +5,7 @@ import { useGSAP } from '@gsap/react';
 import { layout } from '../../world/layout';
 import { STOPS, buildRoute, routeAt, scrollLengthPx, type StopId } from '../../world/route';
 import { wheelRotationDeg } from '../../world/wheel';
-import { tunnelState } from '../../world/tunnel';
+import { headlightsAt, tunnelState } from '../../world/tunnel';
 import { stageGeometry } from './geometry';
 import { applyGeometry, type StageRefs } from './applyGeometry';
 
@@ -35,16 +35,16 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
       const proxy = { p: 0 };
 
       const render = () => {
-        const vw = window.innerWidth;
+        const vw = document.documentElement.clientWidth;
+        const vh = window.innerHeight;
         const { truckX, stop } = routeAt(route, proxy.p);
-        const g = stageGeometry(truckX, vw, window.innerHeight);
-        applyGeometry(refs, g, vw);
+        const g = stageGeometry(truckX, vw, vh);
+        applyGeometry(refs, g, vw, vh);
         const deg = `rotate(${wheelRotationDeg(truckX, WHEEL_R)}deg)`;
         if (refs.wheelFront.current) refs.wheelFront.current.style.transform = deg;
         if (refs.wheelRear.current) refs.wheelRear.current.style.transform = deg;
-        const tunnel = tunnelState(truckX, TRUCK_LEN);
-        if (hill) hill.style.opacity = String(tunnel.hillOpacity);
-        if (refs.headlight.current) refs.headlight.current.style.opacity = String(tunnel.headlights);
+        if (hill) hill.style.opacity = String(tunnelState(truckX, TRUCK_LEN).hillOpacity);
+        if (refs.headlight.current) refs.headlight.current.style.opacity = String(headlightsAt(truckX, TRUCK_LEN));
         Object.assign(state.current, { progress: proxy.p, truckX, cameraX: g.cameraX, s: g.s, stop });
       };
 
@@ -67,7 +67,12 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         },
       });
       render();
-      return () => tween.kill();
+      // keep the frame correct while the window is being dragged (ScrollTrigger refresh is debounced)
+      window.addEventListener('resize', render);
+      return () => {
+        window.removeEventListener('resize', render);
+        tween.kill();
+      };
     },
     { dependencies: [] },
   );
