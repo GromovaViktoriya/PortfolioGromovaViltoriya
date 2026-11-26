@@ -1,0 +1,30 @@
+import type { ReactNode } from 'react';
+import css from './SoftButton.module.scss';
+
+interface Props {
+  variant: 'dark' | 'light';
+  /** `null` = the link is known to be missing: render nothing. `undefined` = a plain button. */
+  href?: string | null;
+  onClick?: () => void;
+  external?: boolean;
+  className?: string;
+  children: ReactNode;
+}
+
+/** Rounded kit button with an offset flat shadow (About / presentations / contacts). */
+export const SoftButton = ({ variant, href, onClick, external = false, className = '', children }: Props) => {
+  if (href === null) return null;
+  const cls = `${css.soft} ${css[variant]} ${className}`;
+  if (href !== undefined) {
+    return (
+      <a className={cls} href={href} onClick={onClick} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <button type="button" className={cls} onClick={onClick}>
+      {children}
+    </button>
+  );
+};

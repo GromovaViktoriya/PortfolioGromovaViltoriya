@@ -1,0 +1,15 @@
+.close {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper-light);
+  color: var(--ink);
+  box-shadow: 6px 6px 0 var(--lavender);
+  cursor: pointer;
+
+  svg { width: 16px; height: 16px; }
+}
