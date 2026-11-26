@@ -8,6 +8,7 @@ import { wheelRotationDeg } from '../../world/wheel';
 import { headlightsAt, tunnelState } from '../../world/tunnel';
 import { stageGeometry } from './geometry';
 import { nightAmount, skyAt, skyGradient } from '../../world/sky';
+import { GALLERY_SLOTS, POSTER, litPoster } from '../../world/gallery';
 import { applyGeometry, type StageRefs } from './applyGeometry';
 import { rideStore } from '../../shared/ride/rideStore';
 import { registerRide } from '../../shared/ride/rideControl';
@@ -38,6 +39,8 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
       const proxy = { p: 0 };
       let lastSky = '';
       let lastStars = '';
+      let lastLit = -2;
+      const lastInert: boolean[] = [];
 
       const render = () => {
         const vw = document.documentElement.clientWidth;
@@ -55,6 +58,20 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         if (sky !== lastSky && refs.sky.current) { refs.sky.current.style.background = sky; lastSky = sky; }
         const stars = nightAmount(truckX).toFixed(3);
         if (stars !== lastStars && refs.stars.current) { refs.stars.current.style.opacity = stars; lastStars = stars; }
+        const gallery = refs.gallery.current;
+        if (gallery) {
+          const lit = litPoster(truckX);
+          const slots = gallery.querySelectorAll<HTMLElement>('[data-slot]');
+          if (lit !== lastLit) {
+            slots.forEach((el, i) => el.toggleAttribute('data-lit', i === lit));
+            lastLit = lit;
+          }
+          slots.forEach((el, i) => {
+            const x = (GALLERY_SLOTS[i] - POSTER.w / 2 - g.cameraX) * g.s;
+            const off = x > vw || x + POSTER.w * g.s < 0 || tunnelState(truckX, TRUCK_LEN).hillOpacity > 0.5;
+            if (lastInert[i] !== off) { el.inert = off; lastInert[i] = off; }
+          });
+        }
         rideStore.publish(truckX, stop);
       };
 

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Sky } from '../../features/world/Sky';
 import { NightStars } from '../../features/world/NightStars';
+import { GalleryPosters } from '../../features/world/GalleryPosters';
 import { WorldLayer } from '../../features/world/WorldLayer';
 import { Truck } from '../../features/truck/Truck';
 import { Headlight } from '../../features/truck/Headlight';
@@ -10,7 +11,9 @@ import { DebugHud } from './DebugHud';
 import css from './RoadStage.module.scss';
 
 /** Pinned 100svh stage: sky → world behind the truck → truck → world in front of the truck. */
-export const RoadStage = () => {
+interface Props { onOpenPoster: (index: number, el: HTMLButtonElement) => void }
+
+export const RoadStage = ({ onOpenPoster }: Props) => {
   const refs: StageRefs = {
     backTrack: useRef<HTMLDivElement>(null),
     frontTrack: useRef<HTMLDivElement>(null),
@@ -23,6 +26,7 @@ export const RoadStage = () => {
     headlight: useRef<HTMLDivElement>(null),
     sky: useRef<HTMLDivElement>(null),
     stars: useRef<HTMLDivElement>(null),
+    gallery: useRef<HTMLDivElement>(null),
   };
 
   const pinRef = useRef<HTMLElement>(null);
@@ -34,7 +38,12 @@ export const RoadStage = () => {
       <Sky innerRef={refs.sky} />
       <NightStars innerRef={refs.stars} />
       <div ref={refs.backTrack} className={css.track}>
-        <WorldLayer plane="behind-truck" includePanorama innerRef={refs.backWorld} />
+        <WorldLayer
+          plane="behind-truck"
+          includePanorama
+          innerRef={refs.backWorld}
+          slots={[{ z: 2.5, node: <GalleryPosters innerRef={refs.gallery} onOpen={onOpenPoster} /> }]}
+        />
       </div>
       <Headlight innerRef={refs.headlight} />
       <div ref={refs.truckLayer} className={css.truckLayer}>
