@@ -8,6 +8,8 @@ import { wheelRotationDeg } from '../../world/wheel';
 import { headlightsAt, tunnelState } from '../../world/tunnel';
 import { stageGeometry } from './geometry';
 import { applyGeometry, type StageRefs } from './applyGeometry';
+import { rideStore } from '../../shared/ride/rideStore';
+import { registerRide } from '../../shared/ride/rideControl';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -46,6 +48,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         if (hill) hill.style.opacity = String(tunnelState(truckX, TRUCK_LEN).hillOpacity);
         if (refs.headlight.current) refs.headlight.current.style.opacity = String(headlightsAt(truckX, TRUCK_LEN));
         Object.assign(state.current, { progress: proxy.p, truckX, cameraX: g.cameraX, s: g.s, stop });
+        rideStore.publish(truckX, stop);
       };
 
       const tween = gsap.to(proxy, {
@@ -66,11 +69,18 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
           },
         },
       });
+      registerRide({
+        scrollStart: () => state.current.scrollStart,
+        scrollEnd: () => state.current.scrollEnd,
+        finishScrub: () => { tween.scrollTrigger?.getTween()?.progress(1); },
+        route,
+      });
       render();
       // keep the frame correct while the window is being dragged (ScrollTrigger refresh is debounced)
       window.addEventListener('resize', render);
       return () => {
         window.removeEventListener('resize', render);
+        registerRide(null);
         tween.kill();
       };
     },
