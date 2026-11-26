@@ -78,6 +78,7 @@ describe('AboutDialog', () => {
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
       return this.closest('dialog')?.hasAttribute('open') ? 480 : 0;
     });
+    vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(104);
     const { container } = render(<Harness />);
     await act(async () => { await new Promise((r) => requestAnimationFrame(() => r(null))); });
     const card = container.querySelector<HTMLElement>('[data-ui-block]')!;

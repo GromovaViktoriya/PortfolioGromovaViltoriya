@@ -158,3 +158,19 @@
   .title { font-size: 46px; }
   .close { right: 30px; }
 }
+
+/* short laptop windows (e.g. 1366×650): a tighter card so it fits above the truck */
+@media (max-height: 760px) {
+  .card:not(.inline) { top: 86px; }
+  .card:not(.inline) .paper { grid-template-columns: 196px minmax(0, 1fr); gap: 32px; padding: 20px 48px 22px 36px; }
+  .card:not(.inline) .polaroid { padding: 10px 10px 8px; }
+  .card:not(.inline) .polaroid figcaption { font-size: 22px; margin-top: 4px; }
+  .card:not(.inline) .heart { width: 46px; bottom: 54px; }
+  .card:not(.inline) .tape { left: 44px; top: -24px; width: 92px; }
+  .card:not(.inline) .copy { gap: 8px; }
+  .card:not(.inline) .copy p { max-width: 460px; font-size: 16px; line-height: 1.45; }
+  .card:not(.inline) .title { font-size: 44px; }
+  .card:not(.inline) .chips li { padding: 5px 11px; font-size: 13px; }
+  .card:not(.inline) .close { top: 16px; right: 40px; }
+}
+
