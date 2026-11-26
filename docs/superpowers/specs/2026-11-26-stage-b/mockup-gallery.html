@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Галерея в тоннеле — проезд</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,700;0,800;1,700&family=Alegreya+Sans:wght@500;700;800&display=swap">
+<style>
+  :root { --ink: #2A1A1C; --wood: #5A3A26; --brass: #C8954A; --parch: #F4E4C8; --rust: #8E3A22; --umber: #6B4325; --hoodie: #D95A2B; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ECE4D8; color: var(--ink); font-family: "Alegreya Sans", system-ui, sans-serif; }
+  body.locked { overflow: hidden; }
+  .intro { max-width: 1180px; margin: 0 auto; padding: 24px 20px 12px; }
+  .intro h2 { font: 800 28px "Alegreya", serif; margin: 0 0 6px; }
+  .intro p { margin: 0; color: #5d5463; max-width: 88ch; line-height: 1.5; font-size: 17px; }
+  .track { height: 340vh; }
+  .sticky { position: sticky; top: 12px; padding: 0 20px; }
+  .wrap { position: relative; margin: 0 auto; width: min(1180px, calc((100vh - 24px) * 1.6)); aspect-ratio: 1440 / 900; overflow: hidden; border-radius: 12px; border: 2px solid #27222D; }
+  .stage { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; transform: scale(var(--k, .75)); background: linear-gradient(180deg, #F4B8A8, #FDEBCB); }
+  .px { shape-rendering: crispEdges; display: block; }
+
+  /* the ride */
+  .world { position: absolute; left: 0; top: 0; width: 3400px; height: 900px; transform-origin: 0 0; }
+  .world > img { position: absolute; display: block; pointer-events: none; user-select: none; }
+  .back { left: 0; top: 0; width: 3400px; height: 900px; }
+  .truck { top: 613px; width: 484px; height: 249.4px; z-index: 5; }
+  .front { left: 0; top: 490px; width: 3400px; height: 410px; z-index: 6; }
+
+  /* posters between the lamps */
+  .slot { position: absolute; top: 604px; width: 121px; z-index: 1; }
+  .halo { position: absolute; left: -95px; right: -95px; top: -60px; bottom: -70px; pointer-events: none; opacity: 0; transition: opacity .5s;
+    background: radial-gradient(closest-side, rgba(255, 210, 140, .55), rgba(255, 180, 100, .18) 60%, rgba(255, 170, 90, 0)); mix-blend-mode: screen; }
+  .poster { position: relative; display: block; width: 121px; height: 166px; padding: 0; border: 0; background: none; cursor: pointer;
+    filter: brightness(.7) saturate(.78); transition: filter .5s; }
+  .poster img { position: absolute; display: block; }
+  .poster .art { left: 9.84%; top: 10.31%; width: 80.41%; height: 79.31%; object-fit: cover; }
+  .poster .fr { inset: 0; width: 100%; height: 100%; }
+  /* her parchment plate as one unstretched image, as wide as the poster frame */
+  .plate { position: relative; margin: 5px auto 0; width: 121px; height: 26.35px; padding: 0 0 1px; display: grid; place-items: center;
+    background: center / 100% 100% no-repeat;
+    font: 700 11px/1 "Alegreya", serif; color: #3A2218; white-space: nowrap; filter: brightness(.72) drop-shadow(0 2px 1px rgba(30, 15, 8, .45)); transition: filter .5s; }
+  .spark { position: absolute; width: 14px; height: 14px; opacity: 0; pointer-events: none; }
+  .spark.a { right: -9px; top: -9px; } .spark.b { left: -9px; bottom: 30px; }
+  .hand { position: absolute; left: 92px; top: 118px; width: 24px; height: 28px; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .slot.lit .halo { opacity: 1; }
+  .slot.lit .poster, .poster:hover, .poster:focus-visible { filter: brightness(1.05) saturate(1.05) drop-shadow(0 0 5px rgba(255, 200, 120, .95)) drop-shadow(0 0 16px rgba(255, 170, 80, .55)); }
+  .slot.lit .plate { filter: drop-shadow(0 2px 1px rgba(30, 15, 8, .45)) drop-shadow(0 0 6px rgba(255, 200, 120, .6)); }
+  .slot.lit .spark { animation: blink 1.1s steps(1) infinite; }
+  .slot.lit .spark.b { animation-delay: .55s; }
+  .slot.lit .hand { opacity: 1; animation: tap 1s steps(2) infinite; }
+  .poster:focus-visible { outline: 3px solid #FFF3DA; outline-offset: 5px; }
+  @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes tap { 50% { transform: translate(-2px, -3px); } }
+
+  /* header */
+  .nav { position: absolute; z-index: 10; left: 36px; right: 36px; top: 22px; display: flex; align-items: center; gap: 30px; font-family: "Alegreya", serif; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; }
+  .brand svg { width: 30px; height: 27px; }
+  .links { display: flex; gap: 28px; margin-left: 20px; font-weight: 700; font-size: 18px; }
+  .tools { margin-left: auto; display: flex; gap: 12px; }
+  .chip { height: 40px; padding: 0 16px; display: inline-flex; align-items: center; border: 1.5px solid var(--umber); border-radius: 999px; background: rgba(250, 238, 216, .85); font-weight: 700; font-size: 16px; }
+  .chip.dark { background: var(--rust); color: #FBEFDC; border-color: var(--rust); }
+
+  /* the card in the wide frame */
+  .veil { position: absolute; inset: 0; z-index: 20; background: rgba(30, 18, 14, .6); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .card { position: absolute; z-index: 21; left: 140px; top: 132px; width: 1160px; height: 600px; visibility: hidden; transform-origin: 0 0;
+    border: 42px solid transparent; border-image: url('/files/frame-wide.png') 84 stretch; }
+  .card::before { content: ""; position: absolute; inset: -14px; z-index: -1;
+    background: radial-gradient(120% 90% at 50% 35%, #FAEFD9, #F0DDBC 72%, #E4C89D); box-shadow: inset 0 0 44px rgba(140, 90, 40, .35); }
+  .card::after { content: ""; position: absolute; inset: -42px; z-index: -2; transform: translate(10px, 14px); background: rgba(20, 10, 6, .45); filter: blur(6px); }
+  .inner { position: absolute; inset: 6px; display: grid; grid-template-columns: 500px 1fr; gap: 40px; opacity: 0; transition: opacity .2s .24s; }
+  .land { position: absolute; left: -20px; right: -20px; bottom: -20px; width: calc(100% + 40px); height: auto; pointer-events: none; }
+  .text::before { content: ""; position: absolute; z-index: -1; inset: -40px -60px -30px -60px; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(250, 239, 217, .94), rgba(250, 239, 217, .8) 62%, rgba(250, 239, 217, 0)); }
+  .text { z-index: 1; }
+  #extra { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .extra { position: absolute; }
+  .devices { position: relative; }
+  /* her mocks on top, screenshots warped under the transparent windows */
+  .dev { position: absolute; filter: drop-shadow(0 14px 14px rgba(60, 30, 15, .35)); }
+  .dev > img { position: relative; display: block; width: 100%; height: auto; pointer-events: none; }
+  .dev .scr { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #111 top / cover; }
+  .text { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 0 10px 8px 0; }
+  .text h3 { font: 800 70px/0.95 "Alegreya", serif; margin: 0 0 8px; color: #3A2218; letter-spacing: -.01em; }
+  .text h3.long { font-size: 58px; }
+  .text h3 .dot { color: var(--hoodie); }
+  .text .tag { font: italic 700 25px/1.2 "Alegreya", serif; margin: 0 0 16px; color: var(--umber); }
+  .text .desc { font-weight: 500; font-size: 19px; line-height: 1.5; margin: 0 0 18px; max-width: 44ch; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+  .tags li { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px; border: 1.5px solid var(--umber); border-radius: 999px; background: rgba(255, 249, 238, .7); font-weight: 700; font-size: 15.5px; }
+  .tags li i { width: 7px; height: 7px; background: var(--brass); outline: 1.5px solid var(--umber); }
+  .feats { display: flex; margin: 0 0 18px; padding: 0; list-style: none; font-weight: 700; font-size: 15.5px; color: #4A2E1C; }
+  .feats li { padding: 0 14px; border-left: 1.5px solid rgba(107, 67, 37, .4); }
+  .feats li:first-child { padding-left: 0; border-left: 0; }
+  .acts { display: flex; gap: 14px; margin-top: 8px; }
+  .btn { height: 52px; padding: 0 26px; display: inline-flex; align-items: center; gap: 10px; border-radius: 12px; border: 2px solid var(--rust); font-weight: 800; font-size: 18px; color: var(--rust); background: rgba(255, 249, 238, .75); box-shadow: 0 3px 0 rgba(90, 40, 20, .4); text-decoration: none; }
+  .btn.primary { background: var(--rust); color: #FBEFDC; }
+  .btn[hidden] { display: none; }
+  .btn svg { width: 14px; height: 14px; }
+  .round { position: absolute; right: -66px; top: -66px; width: 52px; height: 52px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; cursor: pointer;
+    background: radial-gradient(circle at 40% 35%, #7A5236, var(--wood) 70%); box-shadow: 0 0 0 3px var(--brass), 0 0 0 5px var(--ink), 0 4px 0 5px rgba(20, 10, 6, .35); }
+  .round svg { width: 18px; height: 18px; }
+  .round:focus-visible, .btn:focus-visible { outline: 3px solid #FFF3DA; outline-offset: 4px; }
+  .stage.open .veil { opacity: 1; pointer-events: auto; }
+  .stage.open .card { visibility: visible; }
+  .stage.open .inner { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .slot.lit .spark, .slot.lit .hand { animation: none; } }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h2>Галерея в тоннеле: проезд</h2>
+  <p>Крути страницу вниз, и грузовик поедет по тоннелю в настоящем масштабе, экран 1440×900. Грузовик едет ровно, без остановок, а рамка постера загорается, когда он подъезжает. На подсвеченный постер можно нажать, он раскроется в карточку. Остальные постеры тоже нажимаются. В карточках твои моки ноутбука, телефона и киноплёнки, скриншоты вписаны в их перспективу.</p>
+</div>
+<div class="track" id="track"><div class="sticky"><div class="wrap" id="wrap"><div class="stage" id="stage">
+  <div class="world" id="world">
+    <img class="back" src="/files/g2-back.jpg" alt="">
+    <div id="slots"></div>
+    <img class="truck" id="truck" src="/files/g2-truck.png" alt="">
+    <img class="front" src="/files/g2-front.png" alt="">
+  </div>
+  <div class="nav">
+    <div class="brand"><svg class="px" data-px="cat"></svg>Viktoriya Gromova</div>
+    <nav class="links"><span>Проекты</span><span>Навыки</span><span>Обо мне</span><span>Контакты</span></nav>
+    <div class="tools"><span class="chip">Быстрый просмотр</span><span class="chip">EN · RU</span><span class="chip dark">Резюме</span></div>
+  </div>
+  <div class="veil" id="veil"></div>
+  <div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="title">
+    <div class="inner">
+      <img class="land" src="/files/card-mountains.png" alt="">
+      <div class="devices" id="devices"></div>
+      <div id="extra"></div>
+      <div class="text">
+        <h3 id="title"></h3>
+        <p class="tag" id="tagline"></p>
+        <p class="desc" id="desc"></p>
+        <ul class="tags" id="tags"></ul>
+        <ul class="feats" id="feats"></ul>
+        <div class="acts"><a class="btn primary" id="go" target="_blank" rel="noopener"></a><a class="btn" id="gh" href="#" target="_blank" rel="noopener">GitHub <svg class="px" data-px="out"></svg></a><a class="btn" id="case" href="#">О проекте</a></div>
+      </div>
+    </div>
+    <button class="round" id="close" aria-label="Закрыть"><svg class="px" data-px="x"></svg></button>
+  </div>
+</div></div></div></div>
+<script>
+  const VH = 900, VW = 1440, S = Math.min(1.05, Math.max(0.68, VH / 950)), X0 = 1550, NOSE = 484;
+  const SLOTS = [3190.7, 3461.3, 3737.5];
+  const STOP = SLOTS.map((x) => x - 84 - NOSE);
+  const P = [
+    { name: 'Ritm', plate: ['ritm', 84], title: 'Ritm<span class="dot">.</span>', tagline: 'Твоя тренировка. Твой ритм.', poster: 'poster-ritm.jpg',
+      desc: 'Веб-приложение для зала: шаблоны тренировок, история рабочих весов, таймеры отдыха и замеры прогресса. Ставится на телефон как приложение.',
+      tags: ['React', 'TypeScript', 'TanStack Query', 'PWA', 'SCSS Modules'], feats: ['Шаблоны', 'История весов', 'Таймер отдыха', 'Замеры'],
+      go: 'Открыть приложение', href: 'https://ritmfit.app/welcome', privateCode: true,
+      devs: [{ k: 'phone', s: ['shot-ritm-1.jpg'], l: 0, t: 96, w: 190 }, { k: 'phone', s: ['shot-ritm-3.jpg'], l: 300, t: 96, w: 190 },
+             { k: 'phone', s: ['shot-ritm-2.jpg'], l: 140, t: 20, w: 228, z: 2 }],
+      extra: '<img class="extra" src="/files/sport.png" alt="" style="right:-76px;bottom:-80px;width:210px">' },
+    { name: 'TMDB', plate: ['tmdb', 84], title: 'TMDB', tagline: 'Поиск и подбор фильмов', poster: 'poster-tmdb.jpg',
+      desc: 'Каталог фильмов на данных TMDB: подборки, фильтры по жанрам и рейтингу, поиск, избранное и подробная страница фильма с актёрами.',
+      tags: ['React', 'TypeScript', 'RTK Query', 'REST API', 'Ant Design'], feats: ['Подборки', 'Фильтры', 'Поиск', 'Избранное'],
+      go: 'Открыть демо', href: 'https://gromova-tmdb.vercel.app/',
+      devs: [{ k: 'laptop', s: ['shot-tmdb-1.jpg'], l: 0, t: 14, w: 390 }, { k: 'phone', s: ['shot-tmdb-2.jpg'], l: 356, t: 20, w: 136, z: 2 },
+             { k: 'film', s: ['shot-tmdb-3.jpg', 'shot-tmdb-4.jpg', 'shot-tmdb-5.jpg'], l: 0, t: 318, w: 500 }],
+      extra: '<img class="extra" src="/files/popcorn.png" alt="" style="right:-64px;bottom:-74px;width:230px">' },
+    { name: 'Catch the Google', plate: ['catch', 121], title: 'Catch the Google', long: true, tagline: 'Пиксельная мини-игра на двоих', poster: 'poster-catch.jpg',
+      desc: 'Игра на чистом JavaScript: двое ловят логотип Google на поле, пока он прыгает по клеткам. Свой игровой цикл, таймеры, пауза и подсчёт очков.',
+      tags: ['JavaScript ES6+', 'DOM API', 'Game Loop', 'Event Handling', 'CSS Animations'], feats: ['Два игрока', 'Настройки поля', 'Пауза', 'Счёт'],
+      go: 'Играть', href: '#',
+      devs: [{ k: 'laptop', s: ['shot-catch-1.jpg'], l: 10, t: 80, w: 480 }],
+      extra: '<img class="extra" src="/files/console.png" alt="" style="right:-64px;bottom:-74px;width:230px">' },
+  ];
+  // her mocks: image aspect (h / w), screen window corners TL TR BR BL as fractions (measured from the PNG alpha), screenshot box size
+  const MOCK = {
+    laptop: { img: 'mock-laptop.png', ar: 0.7, sw: 1000, sh: 625, wins: [[[0.2047, 0.0728], [0.9622, 0.065], [0.9239, 0.7601], [0.1665, 0.7494]]] },
+    phone: { img: 'mock-phone.png', ar: 1024 / 520, sw: 400, sh: 867, wins: [[[0.1999, 0.04], [0.9031, 0.0337], [0.7414, 0.9559], [0.0482, 0.9345]]] },
+    film: { img: 'film.png', ar: 0.284, sw: 520, sh: 325, wins: [
+      [[0.024, 0.1796], [0.323, 0.1796], [0.323, 0.8204], [0.024, 0.8204]],
+      [[0.349, 0.1796], [0.649, 0.1796], [0.649, 0.8204], [0.349, 0.8204]],
+      [[0.675, 0.1796], [0.9742, 0.1796], [0.974, 0.8204], [0.675, 0.8204]]] },
+  };
+  // CSS matrix3d that maps a sw×sh box onto quad q (px), slightly grown so the shot tucks under the bezel
+  const warp = (q, sw, sh, grow = 0.012) => {
+    const cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4;
+    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q.map(([x, y]) => [cx + (x - cx) * (1 + grow), cy + (y - cy) * (1 + grow)]);
+    const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+    let g = 0, h = 0;
+    if (dx3 || dy3) { const den = dx1 * dy2 - dx2 * dy1; g = (dx3 * dy2 - dx2 * dy3) / den; h = (dx1 * dy3 - dx3 * dy1) / den; }
+    const a = x1 - x0 + g * x1, b = x3 - x0 + h * x3, d = y1 - y0 + g * y1, e = y3 - y0 + h * y3;
+    return `matrix3d(${a / sw},${d / sw},0,${g / sw},${b / sh},${e / sh},0,${h / sh},0,0,1,0,${x0},${y0},0,1)`;
+  };
+  const device = ({ k, s, l, t, w, z = 1 }) => {
+    const m = MOCK[k], H = w * m.ar;
+    const scr = m.wins.map((win, i) => `<div class="scr" style="width:${m.sw}px;height:${m.sh}px;background-image:url(/files/${s[i]});transform:${warp(win.map(([x, y]) => [x * w, y * H]), m.sw, m.sh)}"></div>`).join('');
+    return `<div class="dev" style="left:${l}px;top:${t}px;width:${w}px;z-index:${z}">${scr}<img src="/files/${m.img}" alt=""></div>`;
+  };
+  const PX = {
+    cat: ['#......#..','##....##..','########..','#o####o#..','########..','.######...','.#######.#','.########.','.##.##.#..'],
+    hand: ['....##.....','...#ww#....','...#ww#....','...#ww###..','...#ww#ww##','##.#ww#ww#w#','#w##wwwwww#w#','#ww#wwwwwwww#','.#wwwwwwwwww#','..#wwwwwwwww#','..#wwwwwwww#.','...#wwwwwww#.','....#######..'],
+    spark: ['...g...','...g...','..ggg..','ggg.ggg','..ggg..','...g...','...g...'],
+    x: ['w......w','ww....ww','.ww..ww.','..wwww..','..wwww..','.ww..ww.','ww....ww','w......w'],
+    out: ['..#####','.....##','....#.#','...#..#','..#....','.#.....','#......'],
+  };
+  const COL = { '#': '#2A1A1C', o: '#EDBE6C', w: '#FBEFDC', g: '#FFE6A6' };
+  const $ = (id) => document.getElementById(id);
+
+  $('slots').innerHTML = SLOTS.map((x, i) => `
+    <div class="slot" data-i="${i}" style="left:${x - X0 - 60.5}px">
+      <div class="halo"></div>
+      <button class="poster" aria-label="${P[i].name}: открыть карточку проекта"><img class="art" src="/files/${P[i].poster}" alt=""><img class="fr" src="/files/frame-poster.png" alt=""></button>
+      <div class="plate" style="width:${P[i].plate[1]}px;background-image:url(/files/plate-${P[i].plate[0]}.png)">${P[i].name}</div>
+      <svg class="spark a px" data-px="spark"></svg><svg class="spark b px" data-px="spark"></svg>
+      <svg class="hand px" data-px="hand"></svg>
+    </div>`).join('');
+  document.querySelectorAll('svg[data-px]').forEach((svg) => {
+    const map = PX[svg.dataset.px];
+    svg.setAttribute('viewBox', `0 0 ${Math.max(...map.map((r) => r.length))} ${map.length}`);
+    map.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch === '.') return;
+      const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', 1); r.setAttribute('height', 1);
+      r.setAttribute('fill', svg.closest('.btn:not(.primary)') ? '#8E3A22' : COL[ch]); svg.appendChild(r);
+    }));
+  });
+
+  // scroll → truck x: one even drive through the tunnel, no holds at the posters
+  const K = [[0, 2150], [1, 3800]];
+  const ease = (t) => t;
+  const truckAt = (p) => { for (let i = 1; i < K.length; i++) if (p <= K[i][0]) { const [a, xa] = K[i - 1], [b, xb] = K[i]; return xa + (xb - xa) * ease((p - a) / (b - a)); } return K[K.length - 1][1]; };
+  const slots = [...document.querySelectorAll('.slot')];
+  let lit = -1;
+  const ride = () => {
+    const tr = $('track'), max = tr.offsetHeight - innerHeight;
+    const p = Math.min(1, Math.max(0, (scrollY - tr.offsetTop + 12) / max));
+    const tx = truckAt(p), cam = tx - 0.25 * VW / S;
+    $('world').style.transform = `translate(${(X0 - cam) * S}px, ${VH - 900 * S}px) scale(${S})`;
+    $('truck').style.left = `${tx - X0}px`;
+    const nose = tx + NOSE;
+    const next = SLOTS.findIndex((x) => x - nose >= -40);
+    const now = next >= 0 && SLOTS[next] - nose < 330 ? next : -1;
+    if (now !== lit) { slots.forEach((s, i) => s.classList.toggle('lit', i === now)); lit = now; }
+  };
+  addEventListener('scroll', ride, { passive: true });
+
+  // card
+  const stage = $('stage'), card = $('card');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = 0, opener = null;
+  const fill = (p) => {
+    $('title').innerHTML = p.title; $('title').classList.toggle('long', !!p.long);
+    $('tagline').textContent = p.tagline; $('desc').textContent = p.desc;
+    $('tags').innerHTML = p.tags.map((t) => `<li><i></i>${t}</li>`).join('');
+    $('feats').innerHTML = p.feats.map((f) => `<li>${f}</li>`).join('');
+    $('go').textContent = p.go; $('go').href = p.href; $('devices').innerHTML = p.devs.map(device).join(''); $('extra').innerHTML = p.extra || '';
+    $('gh').hidden = !!p.privateCode; $('case').hidden = !p.privateCode;
+  };
+  const flip = (el) => {
+    const k = stage.getBoundingClientRect().width / 1440, a = el.getBoundingClientRect(), c = card.getBoundingClientRect();
+    return `translate(${(a.left - c.left) / k}px, ${(a.top - c.top) / k}px) scale(${a.width / c.width}, ${a.height / c.height})`;
+  };
+  const open = (i, btn) => {
+    cur = i; opener = btn; fill(P[i]); stage.classList.add('open'); document.body.classList.add('locked');
+    if (!reduce) card.animate([{ transform: flip(btn) }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    $('close').focus({ preventScroll: true });
+  };
+  const close = () => {
+    const done = () => { stage.classList.remove('open'); document.body.classList.remove('locked'); opener && opener.focus({ preventScroll: true }); };
+    if (reduce) return done();
+    card.animate([{ transform: 'none' }, { transform: flip(opener) }], { duration: 280, easing: 'cubic-bezier(.4,0,.6,1)' }).onfinish = done;
+  };
+  document.querySelectorAll('.poster').forEach((b, i) => b.addEventListener('click', () => open(i, b)));
+  $('close').addEventListener('click', close); $('veil').addEventListener('click', close);
+  addEventListener('keydown', (e) => {
+    if (!stage.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') {
+      const f = [...card.querySelectorAll('a, button')], first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  const fit = () => stage.style.setProperty('--k', $('wrap').clientWidth / 1440);
+  addEventListener('resize', () => { fit(); ride(); }); fit(); ride();
+</script>
+</body>
+</html>
