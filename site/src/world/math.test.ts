@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { snapPx, worldScale } from './scale';
-import { STOPS, buildRoute, cameraXFor, routeAt, scrollLengthPx } from './route';
+import { GALLERY_TRUCK_X, STOPS, TUNNEL_CRUISE, buildRoute, cameraXFor, progressAtTruckX, routeAt, scrollLengthPx } from './route';
 import { wheelRotationDeg } from './wheel';
 import { ENTRY_X, EXIT_FRONT_X, EXIT_X, FADE, NIGHT_FADE, NIGHT_ON_X, headlightsAt, tunnelState } from './tunnel';
 
@@ -25,13 +25,35 @@ describe('snapPx', () => {
 describe('buildRoute / routeAt', () => {
   const route = buildRoute(STOPS);
 
-  it('alternates dwell and travel, starting at hero and ending at contact', () => {
-    const { segments } = route;
-    expect(segments[0]).toMatchObject({ kind: 'dwell', stop: 'hero' });
-    expect(segments.at(-1)).toMatchObject({ kind: 'dwell', stop: 'contact' });
-    expect(segments.filter((s) => s.kind === 'dwell')).toHaveLength(6);
-    expect(segments.filter((s) => s.kind === 'travel')).toHaveLength(5);
-    expect(route.totalUnits).toBeCloseTo(segments.reduce((a, s) => a + (s.end - s.start), 0), 6);
+  it('stops only at hero, skills and contact — the tunnel gallery has no stops', () => {
+    const dwells = route.segments.filter((s) => s.kind === 'dwell').map((s) => s.stop);
+    expect(dwells).toEqual(['hero', 'skills', 'contact']);
+    expect(route.segments.filter((s) => s.kind === 'travel').map((s) => s.ease)).toEqual(['in', 'linear', 'out', 'inOut']);
+    expect(route.totalUnits).toBeCloseTo(route.segments.reduce((a, s) => a + (s.end - s.start), 0), 6);
+  });
+
+  const speedAt = (x: number, side: -1 | 1) => {
+    const p = progressAtTruckX(route, x);
+    const h = 1e-5 * side;
+    return Math.abs(routeAt(route, p + h).truckX - routeAt(route, p).truckX) / Math.abs(h);
+  };
+
+  it('enters and leaves the gallery cruise without a jump in speed', () => {
+    for (const x of [TUNNEL_CRUISE.from, TUNNEL_CRUISE.to]) {
+      const before = speedAt(x - 0.5, -1);
+      const after = speedAt(x + 0.5, 1);
+      expect(Math.abs(before - after) / after).toBeLessThan(0.03);
+    }
+  });
+
+  it('drives through the gallery at a constant speed', () => {
+    const v = [2300, 3000, 3700].map((x) => speedAt(x, 1));
+    expect(Math.abs(v[0] - v[1]) / v[1]).toBeLessThan(0.01);
+    expect(Math.abs(v[2] - v[1]) / v[1]).toBeLessThan(0.01);
+  });
+
+  it('finds the progress where the truck stands before the first poster', () => {
+    expect(routeAt(route, progressAtTruckX(route, GALLERY_TRUCK_X)).truckX).toBeCloseTo(GALLERY_TRUCK_X, 0);
   });
 
   it('stands at hero at the start and at contact at the end', () => {
