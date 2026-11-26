@@ -6,13 +6,14 @@ interface Props {
   lines: ReactNode[];
   accent?: boolean;
   className?: string;
+  id?: string;
   accentRef?: Ref<HTMLSpanElement>;
   lineRef?: (index: number) => Ref<HTMLSpanElement> | undefined;
 }
 
 /** Cut-paper title: each line on its own cream strip with a lavender shadow; optional coral dot. */
-export const PaperTitle = ({ as: Tag, lines, accent = false, className = '', accentRef, lineRef }: Props) => (
-  <Tag className={`${css.title} ${className}`}>
+export const PaperTitle = ({ as: Tag, lines, accent = false, className = '', id, accentRef, lineRef }: Props) => (
+  <Tag id={id} className={`${css.title} ${className}`}>
     {lines.map((line, i) => (
       <Fragment key={i}>
         {i > 0 && ' '}

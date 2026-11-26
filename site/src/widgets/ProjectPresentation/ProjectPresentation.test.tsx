@@ -91,4 +91,21 @@ describe('ProjectPresentation', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'TMDB.' })).toBeInTheDocument();
     expect(screen.getByText('Find and pick movies')).toBeInTheDocument();
   });
+
+  it('keeps keyboard focus on the pager when switching project', () => {
+    render(<Harness start={0} />);
+    const next = screen.getByRole('button', { name: 'Следующий →' });
+    next.focus();
+    act(() => next.click());
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Следующий →' }));
+    expect(screen.getByRole('button', { name: 'Следующий →' }).isConnected).toBe(true);
+  });
+
+  it('names the dialog after the project', () => {
+    const { container } = render(<Harness start={1} />);
+    const d = container.querySelector('dialog')!;
+    const id = d.getAttribute('aria-labelledby');
+    expect(id).toBeTruthy();
+    expect(document.getElementById(id!)).toHaveTextContent('TMDB.');
+  });
 });

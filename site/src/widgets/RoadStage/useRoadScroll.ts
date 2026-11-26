@@ -96,7 +96,13 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
       registerRide({
         scrollStart: () => state.current.scrollStart,
         scrollEnd: () => state.current.scrollEnd,
-        finishScrub: () => { tween.scrollTrigger?.getTween()?.progress(1); },
+        finishScrub: () => {
+          // freeze where the visitor sees the truck: drop the catch-up and bring the scroll to it
+          const st = tween.scrollTrigger;
+          if (!st) return;
+          st.getTween()?.kill();
+          window.scrollTo({ top: st.start + proxy.p * (st.end - st.start), behavior: 'instant' });
+        },
         route,
       });
       render();

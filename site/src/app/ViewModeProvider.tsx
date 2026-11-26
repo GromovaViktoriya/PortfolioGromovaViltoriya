@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { storage } from '../shared/lib/storage';
 import { resolveViewMode, type ViewMode } from './viewMode';
 
@@ -34,6 +34,16 @@ export const ViewModeProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     document.documentElement.dataset.view = mode;
+  }, [mode]);
+
+  // the other mode starts at its top, not at the old (clamped) scroll position
+  const firstMode = useRef(true);
+  useLayoutEffect(() => {
+    if (firstMode.current) {
+      firstMode.current = false;
+      return;
+    }
+    window.scrollTo(0, 0);
   }, [mode]);
 
   const setMode = useCallback((m: ViewMode) => {

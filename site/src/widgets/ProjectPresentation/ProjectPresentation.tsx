@@ -63,6 +63,7 @@ const Body = ({ project, embedded }: { project: Project; embedded: boolean }) =>
           className={`${css.title} ${long ? css.long : ''}`}
           lines={project.titleLines}
           accent
+          id={embedded ? undefined : 'project-title'}
           lineRef={(i) => (i === 0 ? firstLine : undefined)}
         />
         {long ? (
@@ -111,8 +112,10 @@ const Scene = ({ index, embedded, children }: { index: number; embedded: boolean
         <img className={css.foreground} src={ui.projects.scene.foreground} alt="" />
       </div>
       <div className={css.stageWrap}>
-        <div className={css.stage} key={index}>
-          <Body project={projects[index]} embedded={embedded} />
+        <div className={css.stage}>
+          <div className={css.body} key={index}>
+            <Body project={projects[index]} embedded={embedded} />
+          </div>
           {children}
         </div>
       </div>
@@ -161,6 +164,7 @@ export const ProjectPresentation = ({ index, onChange, onClose, returnFocusTo, e
     <dialog
       ref={dialog}
       className={css.dialog}
+      aria-labelledby="project-title"
       onCancel={(e) => {
         e.preventDefault();
         onClose();

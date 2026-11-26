@@ -49,6 +49,9 @@ export const headlightBox = (g: Geometry, stageH: number) => ({
   height: HEADLIGHT.h * g.s,
 });
 
+/** Layout viewport width (no scrollbar gutter) — the same width the ride positions the camera with. */
+export const viewportW = (): number => document.documentElement.clientWidth || window.innerWidth;
+
 /** Truck body box in screen px for a viewport (used to keep UI blocks above the truck). */
 export const truckScreenBox = (truckX: number, vw: number, vh: number): { left: number; right: number; top: number } => {
   const g = stageGeometry(truckX, vw, vh);

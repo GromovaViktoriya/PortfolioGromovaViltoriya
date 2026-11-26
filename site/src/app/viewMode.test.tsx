@@ -28,3 +28,23 @@ describe('App shell', () => {
     expect(container.querySelector('[data-quick]')).not.toBeNull();
   });
 });
+
+describe('switching modes', () => {
+  it('starts the other mode at the top of the page', async () => {
+    const { act, render: r, screen: sc } = await import('@testing-library/react');
+    const { vi } = await import('vitest');
+    const { ViewModeProvider, useViewMode } = await import('./ViewModeProvider');
+    Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 900, configurable: true });
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const Toggle = () => {
+      const { mode, setMode } = useViewMode();
+      return <button type="button" onClick={() => setMode(mode === 'ride' ? 'quick' : 'ride')}>{mode}</button>;
+    };
+    r(<ViewModeProvider><Toggle /></ViewModeProvider>);
+    scrollTo.mockClear();
+    act(() => sc.getByRole('button').click());
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    scrollTo.mockRestore();
+  });
+});

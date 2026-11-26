@@ -58,6 +58,7 @@ describe('rideControl', () => {
   it('restores the scroll position once, at the last nested unlock', () => {
     lockRide();
     lockRide();
+    scrollTo.mockClear();
     unlockRide();
     expect(scrollTo).not.toHaveBeenCalled();
     expect(document.documentElement.style.overflow).toBe('hidden');
@@ -71,5 +72,11 @@ describe('rideControl', () => {
     scrollToStop('skills');
     const p = (dwell.start + 0.05) / route.totalUnits;
     expect(scrollTo).toHaveBeenCalledWith({ top: p * 9000, behavior: expect.any(String) });
+  });
+
+  it('stops an in-flight smooth scroll before freezing the ride', () => {
+    lockRide();
+    expect(scrollTo.mock.calls[0][0]).toEqual({ top: 1234, behavior: 'instant' });
+    unlockRide();
   });
 });

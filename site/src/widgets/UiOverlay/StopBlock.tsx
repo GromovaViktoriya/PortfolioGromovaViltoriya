@@ -1,11 +1,11 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useRide } from '../../shared/ride/rideStore';
 import { STOPS, type StopId } from '../../world/route';
-import { truckScreenBox } from '../RoadStage/geometry';
+import { truckScreenBox, viewportW } from '../RoadStage/geometry';
 import css from './StopBlock.module.scss';
 
 const truckVars = (stop: StopId): CSSProperties => {
-  const b = truckScreenBox(STOPS.find((s) => s.id === stop)!.truckX, window.innerWidth, window.innerHeight);
+  const b = truckScreenBox(STOPS.find((s) => s.id === stop)!.truckX, viewportW(), window.innerHeight);
   return { '--truck-top': `${b.top}px`, '--truck-left': `${b.left}px`, '--truck-right': `${b.right}px` } as CSSProperties;
 };
 

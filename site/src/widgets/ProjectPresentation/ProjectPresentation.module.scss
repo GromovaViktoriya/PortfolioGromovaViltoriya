@@ -52,8 +52,11 @@
   height: 900px;
   transform: translateX(-50%) scale(var(--k));
   transform-origin: 50% 0;
-  animation: fadeIn 200ms var(--ease-ui);
 }
+
+/* keyed per project: the crossfade replays on «Следующий», the pager outside it keeps focus */
+.body { display: contents; }
+.body > * { animation: fadeIn 200ms var(--ease-ui); }
 
 .media {
   position: absolute;

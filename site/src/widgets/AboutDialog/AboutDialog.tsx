@@ -8,7 +8,7 @@ import { Sticker } from '../../shared/ui/Sticker';
 import { Burst } from '../../shared/ui/decor/Burst';
 import { ui } from '../../shared/assets/ui';
 import { assetUrl, layout } from '../../world/layout';
-import { stageGeometry, truckScreenBox, worldRectToScreen } from '../RoadStage/geometry';
+import { stageGeometry, truckScreenBox, viewportW, worldRectToScreen } from '../RoadStage/geometry';
 import css from './AboutDialog.module.scss';
 
 const TREE = layout.layers.find((l) => l.id === 'apple-tree')!;
@@ -22,7 +22,7 @@ const CHIP_ICONS = [
 ];
 
 const treeBox = () => {
-  const vw = window.innerWidth;
+  const vw = viewportW();
   const vh = window.innerHeight;
   const g = stageGeometry(HERO_X, vw, vh);
   return worldRectToScreen(TREE, g.cameraX, g.s, vh);
@@ -116,7 +116,7 @@ export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
       setTree(treeBox());
       // keep the card above the truck where it can; never shrink text below ~82%
       const h = card.current?.offsetHeight ?? 0;
-      const room = truckScreenBox(HERO_X, window.innerWidth, window.innerHeight).top - 12 - CARD_TOP;
+      const room = truckScreenBox(HERO_X, viewportW(), window.innerHeight).top - 12 - CARD_TOP;
       setScale(h > 0 ? Math.min(1, Math.max(0.82, room / h)) : 1);
     };
     fit();

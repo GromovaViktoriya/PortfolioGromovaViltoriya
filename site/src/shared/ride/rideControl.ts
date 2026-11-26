@@ -4,7 +4,7 @@ import { GALLERY_TRUCK_X, progressAtTruckX, type Route, type StopId } from '../.
 export interface RideHandle {
   scrollStart(): number;
   scrollEnd(): number;
-  /** Jump the scrub tween to where the scroll already is, so nothing keeps rolling. */
+  /** Stop the scrub and move the scroll to where the truck is now, so nothing keeps rolling. */
   finishScrub(): void;
   route: Route;
 }
@@ -38,6 +38,8 @@ let savedY = 0;
 /** Freeze the ride under a dialog (nestable). */
 export const lockRide = (): void => {
   if (locks++ > 0) return;
+  // overflow:hidden doesn't cancel a smooth scroll in flight: stop it first
+  window.scrollTo({ top: window.scrollY, behavior: 'instant' });
   ride?.finishScrub();
   savedY = window.scrollY;
   document.documentElement.style.overflow = 'hidden';
