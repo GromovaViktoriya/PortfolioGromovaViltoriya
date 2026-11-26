@@ -1,19 +1,24 @@
-:root {
-  --color-paper: #F7F0E6;
-  --color-cloud: #F5EBDD;
-  --color-ink: #27222D;
-  --color-night: #202238;
-  --color-orange: #F06A4C;
-  --color-sun: #F1D16F;
-  --color-lavender: #B9A9DC;
-  --color-sage: #A8CFC0;
-  --color-coral: #F4A99E;
-}
+@use 'tokens';
 
 *, *::before, *::after { box-sizing: border-box; }
 
+html {
+  /* locking the ride hides the scrollbar; keep the page width stable */
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
 }
+
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+}
+
+[data-theme='night'] :focus-visible { outline-color: var(--star); }
+
+button { font: inherit; }

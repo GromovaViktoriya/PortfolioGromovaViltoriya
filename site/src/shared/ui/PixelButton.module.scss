@@ -1,0 +1,45 @@
+.button {
+  --fill: var(--ink);
+  --border: var(--paper);
+  --fg: var(--paper-light);
+  --shadow: var(--lavender);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 12px 24px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: 750 clamp(15px, 1.3vw, 18px)/1.2 var(--font-ui);
+  cursor: pointer;
+  filter: drop-shadow(4px 5px 0 var(--shadow));
+  transition: transform var(--duration-ui) var(--ease-ui);
+
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    clip-path: var(--pixel-shape);
+    pointer-events: none;
+  }
+  &::before { inset: 0; background: var(--border); }
+  &::after { inset: 2px; background: var(--fill); }
+  &:hover { transform: translateY(-2px); }
+  &:active { transform: translate(2px, 3px); }
+}
+
+.secondary {
+  --fill: var(--paper);
+  --border: var(--ink);
+  --fg: var(--ink);
+  --shadow: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button { transition: none; }
+  .button:hover, .button:active { transform: none; }
+}

@@ -1,0 +1,37 @@
+/* Stage B kit tokens (spec §6.1). Night theme overrides live under [data-theme='night']. */
+:root {
+  --font-display: 'Unbounded', 'Onest', sans-serif;
+  --font-ui: 'Onest', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-note: 'Caveat', cursive;
+
+  --ink: #251d36;
+  --ink-soft: #443852;
+  --paper: #fff0da;
+  --paper-light: #fff7eb;
+  --lavender: #c5aaeb;
+  --lavender-soft: #e4d5f5;
+  --violet: #76569e;
+  --violet-dark: #584078;
+  --coral: #f47461;
+  --star: #f9d77b;
+  --night-ink: #f9ebd9;
+  --night-muted: #d8cde5;
+  --night-bg: #24243e;
+  --night-surface: #35334f;
+  --route-line: #9c86ba;
+
+  --ui-text: var(--ink);
+  --ui-muted: var(--ink-soft);
+  --paper-texture: url('/assets/ui/about/paper.webp');
+  --header-h: 90px;
+  --duration-ui: 180ms;
+  --ease-ui: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --pixel-shape: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 4px 8px, 4px 4px, 8px 4px);
+}
+
+[data-theme='night'] {
+  --ui-text: var(--night-ink);
+  --ui-muted: var(--night-muted);
+  --route-line: #b5a6d3;
+}
