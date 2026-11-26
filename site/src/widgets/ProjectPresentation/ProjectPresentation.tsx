@@ -36,6 +36,15 @@ const Body = ({ project, embedded }: { project: Project; embedded: boolean }) =>
   const { t } = useLocale();
   const firstLine = useRef<HTMLSpanElement>(null);
   const [caseOpen, setCaseOpen] = useState(false);
+  const caseButton = useRef<HTMLSpanElement>(null);
+  const caseCard = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (caseOpen) caseCard.current?.querySelector<HTMLButtonElement>('button')?.focus();
+  }, [caseOpen]);
+  const closeCase = () => {
+    setCaseOpen(false);
+    caseButton.current?.querySelector<HTMLButtonElement>('button')?.focus();
+  };
   const long = project.titleLines.length > 1;
   const text = t.projects[project.id];
   const hasCoin = project.extras.some((e) => e.coin);
@@ -81,14 +90,28 @@ const Body = ({ project, embedded }: { project: Project; embedded: boolean }) =>
         <div className={css.actions}>
           <SoftButton variant="dark" href={project.primary.href} external>{t.projects.actions[project.primary.kind]}</SoftButton>
           {project.caseStub ? (
-            <SoftButton variant="light" onClick={() => setCaseOpen((o) => !o)}>{t.projects.actions.aboutProject}</SoftButton>
+            <span ref={caseButton} className={css.caseAnchor}>
+              <SoftButton variant="light" onClick={() => setCaseOpen((o) => !o)}>{t.projects.actions.aboutProject}</SoftButton>
+            </span>
           ) : (
             <SoftButton variant="light" href={project.github} external>{t.projects.actions.github}</SoftButton>
           )}
           {caseOpen && (
-            <div className={css.caseCard} role="dialog" aria-label={t.projects.actions.aboutProject}>
+            <div
+              ref={caseCard}
+              className={css.caseCard}
+              role="dialog"
+              aria-label={t.projects.actions.aboutProject}
+              onKeyDown={(e) => {
+                // Escape closes only this card, not the whole presentation
+                if (e.key !== 'Escape') return;
+                e.preventDefault();
+                e.stopPropagation();
+                closeCase();
+              }}
+            >
               <p>{t.projects.caseStub}</p>
-              <CloseButton label={t.projects.caseClose} onClick={() => setCaseOpen(false)} className={css.caseClose} />
+              <CloseButton label={t.projects.caseClose} onClick={closeCase} className={css.caseClose} />
             </div>
           )}
         </div>
@@ -127,7 +150,8 @@ interface Props {
   index: number | null;
   onChange: (i: number) => void;
   onClose: () => void;
-  returnFocusTo: RefObject<HTMLElement | null>;
+  /** the poster that opened it; not needed when embedded */
+  returnFocusTo?: RefObject<HTMLElement | null>;
   embedded?: boolean;
 }
 
@@ -137,6 +161,20 @@ export const ProjectPresentation = ({ index, onChange, onClose, returnFocusTo, e
   const dialog = useRef<HTMLDialogElement>(null);
   const afterClose = useRef<(() => void) | null>(null);
   const open = index !== null;
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  /** Fade the presentation out (240 ms, instant with reduced motion), then close. */
+  const requestClose = () => {
+    if (closing) return;
+    setClosing(true);
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    closeTimer.current = window.setTimeout(() => {
+      setClosing(false);
+      onClose();
+    }, reduced ? 0 : 240);
+  };
 
   useEffect(() => {
     const d = dialog.current;
@@ -146,7 +184,8 @@ export const ProjectPresentation = ({ index, onChange, onClose, returnFocusTo, e
     return () => {
       d.close();
       unlockRide();
-      returnFocusTo.current?.focus();
+      // header navigation drives the ride elsewhere: the poster may go inert, so don't focus it then
+      if (!afterClose.current) returnFocusTo?.current?.focus();
       afterClose.current?.();
       afterClose.current = null;
     };
@@ -165,9 +204,10 @@ export const ProjectPresentation = ({ index, onChange, onClose, returnFocusTo, e
       ref={dialog}
       className={css.dialog}
       aria-labelledby="project-title"
+      data-closing={closing ? '' : undefined}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        requestClose();
       }}
     >
       {index !== null && (
@@ -189,11 +229,11 @@ export const ProjectPresentation = ({ index, onChange, onClose, returnFocusTo, e
               variant="dialog"
               onNavigate={(r) => {
                 afterClose.current = () => driveTo(r);
-                onClose();
+                requestClose();
               }}
             />
           </div>
-          <CloseButton label={t.projects.close} onClick={onClose} className={css.close} />
+          <CloseButton label={t.projects.close} onClick={requestClose} className={css.close} />
         </>
       )}
     </dialog>

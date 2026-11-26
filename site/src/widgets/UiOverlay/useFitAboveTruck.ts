@@ -20,7 +20,13 @@ export const useFitAboveTruck = (el: RefObject<HTMLElement | null>, stop: StopId
     fit();
     document.fonts?.ready.then(fit);
     window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    // text length changes (language switch) resize the block; transform doesn't, so no loop
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    if (el.current) ro?.observe(el.current);
+    return () => {
+      window.removeEventListener('resize', fit);
+      ro?.disconnect();
+    };
   }, [el, stop, floor]);
   return k;
 };

@@ -75,10 +75,11 @@ describe('ProjectPresentation', () => {
     expect(screen.getByRole('button', { name: 'Следующий →' })).toBeDisabled();
   });
 
-  it('closes on Escape, unlocks the ride and returns focus to the poster', () => {
+  it('closes on Escape, unlocks the ride and returns focus to the poster', async () => {
     const onClose = vi.fn();
     const { container } = render(<Harness start={1} onClose={onClose} />);
     act(() => { fireEvent(container.querySelector('dialog')!, new Event('cancel', { cancelable: true })); });
+    await act(async () => { await new Promise((r) => setTimeout(r, 320)); });
     expect(onClose).toHaveBeenCalled();
     expect(unlockRide).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'poster' })).toHaveFocus();
@@ -107,5 +108,35 @@ describe('ProjectPresentation', () => {
     const id = d.getAttribute('aria-labelledby');
     expect(id).toBeTruthy();
     expect(document.getElementById(id!)).toHaveTextContent('TMDB.');
+  });
+
+  it('fades out before it closes', async () => {
+    const onClose = vi.fn();
+    const { container } = render(<Harness start={0} onClose={onClose} />);
+    act(() => screen.getByRole('button', { name: 'Закрыть презентацию' }).click());
+    expect(onClose).not.toHaveBeenCalled();
+    expect(container.querySelector('dialog')).toHaveAttribute('data-closing');
+    await act(async () => { await new Promise((r) => setTimeout(r, 320)); });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('closes only the «О проекте» card on Escape inside it', () => {
+    const onClose = vi.fn();
+    render(<Harness start={0} onClose={onClose} />);
+    act(() => screen.getByRole('button', { name: 'О проекте' }).click());
+    const card = screen.getByText('Подробный рассказ о проекте скоро появится.').closest('[role]')!;
+    expect(card.contains(document.activeElement)).toBe(true);
+    act(() => { fireEvent.keyDown(card, { key: 'Escape' }); });
+    expect(screen.queryByText('Подробный рассказ о проекте скоро появится.')).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'О проекте' })).toHaveFocus();
+  });
+
+  it('does not pull focus back to the poster when the header drives elsewhere', async () => {
+    render(<Harness start={0} />);
+    const nav = screen.getAllByRole('button', { name: 'Навыки' })[0];
+    act(() => nav.click());
+    await act(async () => { await new Promise((r) => setTimeout(r, 320)); });
+    expect(screen.getByRole('button', { name: 'poster' })).not.toHaveFocus();
   });
 });
