@@ -4,7 +4,29 @@
 .day { background: linear-gradient(180deg, #cbb8e8 0%, #dec0e7 30%, #efbbd2 60%, #f7c5ba 100%); }
 
 .strip {
+  position: relative;
+  container-type: inline-size;
+
   img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 1; object-fit: cover; }
+}
+
+/* lettering over the blank sign in the contact strip (strip = 1440×360 crop of the contact frame) */
+.sign {
+  position: absolute;
+  left: 60.28%;
+  top: 69.7%;
+  width: 11.39%;
+  height: 15.08%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff0da;
+  font: 700 1.58cqw/0.98 var(--font-note);
+  text-align: center;
+  text-shadow: 0 1px 2px #251d36, 0 0 6px rgba(37, 29, 54, 0.6);
+  transform: rotate(-1.5deg);
+  pointer-events: none;
 }
 
 .about { padding: 56px 16px 64px; background: #f7c5ba; }
@@ -20,5 +42,6 @@
 }
 
 @media (max-width: 767px) {
-  .strip img { aspect-ratio: 2 / 1; object-position: 30% 50%; }
+  /* the sign strip keeps its full 4:1 frame so the lettering stays on the board */
+  .strip:not(.signStrip) img { aspect-ratio: 2 / 1; object-position: 30% 50%; }
 }

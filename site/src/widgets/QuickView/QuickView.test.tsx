@@ -23,6 +23,9 @@ describe('Quick view', () => {
       expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
     }
     expect(container.querySelector('[inert]')).toBeNull();
+    const contacts = container.querySelector('#quick-contacts')!;
+    expect(contacts).toHaveTextContent('Продолжение');
+    expect(contacts).toHaveTextContent('следует…');
     expect(screen.queryByRole('button', { name: 'Быстрый просмотр' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Поездка' })).toBeNull();
   });
