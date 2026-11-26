@@ -25,7 +25,6 @@ const SkillsContent = ({ embedded }: { embedded: boolean }) => {
     <div ref={host} className={`${css.host} ${embedded ? css.embedded : ''}`} style={{ transform: !embedded && k < 1 ? `scale(${k})` : undefined }} data-ui-block="">
       <section className={css.sk}>
         <div className={css.intro} data-appear="" style={i(0)}>
-          <span className={css.eyebrow}>{t.skills.eyebrow}</span>
           <div className={css.headWrap}>
             <h2 className={css.head}>
               <span className={css.line}>{t.skills.line1}</span>{' '}

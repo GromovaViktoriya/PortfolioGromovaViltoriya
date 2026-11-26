@@ -19,6 +19,11 @@ describe('SkillsStop', () => {
     }
   });
 
+  it('has no chapter number (other screens are not numbered)', () => {
+    renderSkills();
+    expect(screen.queryByText(/02 —/)).toBeNull();
+  });
+
   it('shows only confirmed skills', () => {
     renderSkills();
     expect(screen.queryByRole('button', { name: 'Next.js' })).toBeNull();

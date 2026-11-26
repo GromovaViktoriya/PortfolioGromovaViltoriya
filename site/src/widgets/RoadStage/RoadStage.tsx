@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Sky } from '../../features/world/Sky';
 import { NightStars } from '../../features/world/NightStars';
 import { GalleryPosters } from '../../features/world/GalleryPosters';
+import { SignLabel } from '../../features/world/SignLabel';
 import { WorldLayer } from '../../features/world/WorldLayer';
 import { Truck } from '../../features/truck/Truck';
 import { Headlight } from '../../features/truck/Headlight';
@@ -53,7 +54,7 @@ export const RoadStage = ({ onOpenPoster }: Props) => {
         />
       </div>
       <div ref={refs.frontTrack} className={css.track}>
-        <WorldLayer plane="front-of-truck" innerRef={refs.frontWorld} />
+        <WorldLayer plane="front-of-truck" innerRef={refs.frontWorld} slots={[{ z: 47.5, node: <SignLabel /> }]} />
       </div>
     </section>
     <DebugHud state={state} />

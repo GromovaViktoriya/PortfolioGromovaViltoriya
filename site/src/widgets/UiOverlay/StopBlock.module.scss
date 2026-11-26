@@ -13,6 +13,12 @@
   a, button { pointer-events: auto; }
 }
 
+.block:not([data-active]) {
+  /* after the fade-out, hide everything (decor outside [data-appear] too) */
+  visibility: hidden;
+  transition: visibility 0s 450ms;
+}
+
 .block[data-active] :global([data-appear]) {
   opacity: 1;
   transform: none;

@@ -59,7 +59,6 @@ export const en: Dict = {
     posterLabel: '{name}: open the project presentation',
   },
   skills: {
-    eyebrow: '02 — SKILLS',
     line1: 'My toolkit',
     line2: 'of choice',
     text: 'The technologies, libraries and approaches I use to build convenient, fast and visually pleasing web apps.',
