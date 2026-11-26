@@ -1,0 +1,93 @@
+import { ui } from '../assets/ui';
+
+export type ProjectId = 'ritm' | 'tmdb' | 'catch';
+export type DeviceKind = 'laptop' | 'phone' | 'film';
+
+/** A device mock in the presentation media box (640×560 at 1440×900), px. */
+export interface Device { kind: DeviceKind; shots: string[]; l: number; t: number; w: number; r?: number; z?: number }
+/** A decorative sticker in the same media box. */
+export interface Decor { src: string; l: number; t: number; w: number; coin?: boolean }
+
+export interface Project {
+  id: ProjectId;
+  titleLines: string[];
+  poster: string;
+  plate: string;
+  plateWidth: number;
+  devices: Device[];
+  extras: Decor[];
+  coinBars?: Array<[x: number, y: number, angle: number]>;
+  decor: string;
+  tags: string[];
+  primary: { kind: 'openApp' | 'openDemo' | 'play'; href: string | null };
+  github: string | null;
+  caseStub: boolean;
+}
+
+const s = ui.projects.shot;
+const c = ui.projects.catch;
+
+/** Values from `P` in docs/superpowers/specs/2026-11-26-stage-b/mockup-kit2.html. */
+export const projects: Project[] = [
+  {
+    id: 'ritm',
+    titleLines: ['Ritm'],
+    poster: ui.gallery.poster.ritm,
+    plate: ui.gallery.plate.ritm,
+    plateWidth: 84,
+    devices: [
+      { kind: 'phone', shots: [s.ritm1], l: 10, t: 110, w: 225, r: -6 },
+      { kind: 'phone', shots: [s.ritm3], l: 400, t: 110, w: 225, r: 6 },
+      { kind: 'phone', shots: [s.ritm2], l: 182, t: 8, w: 272, z: 2 },
+    ],
+    extras: [],
+    decor: ui.projects.decor.ritm,
+    tags: ['React', 'TypeScript', 'TanStack Query', 'PWA', 'SCSS Modules'],
+    primary: { kind: 'openApp', href: 'https://ritmfit.app/welcome' },
+    github: null,
+    caseStub: true,
+  },
+  {
+    id: 'tmdb',
+    titleLines: ['TMDB'],
+    poster: ui.gallery.poster.tmdb,
+    plate: ui.gallery.plate.tmdb,
+    plateWidth: 84,
+    devices: [
+      { kind: 'laptop', shots: [s.tmdb1], l: 0, t: 30, w: 480 },
+      { kind: 'phone', shots: [s.tmdb2], l: 438, t: 24, w: 172, z: 2 },
+      { kind: 'film', shots: [s.tmdb3, s.tmdb4, s.tmdb5], l: 0, t: 392, w: 630, z: 3 },
+    ],
+    extras: [],
+    decor: ui.projects.decor.tmdb,
+    tags: ['React', 'TypeScript', 'RTK Query', 'REST API', 'Ant Design'],
+    primary: { kind: 'openDemo', href: 'https://gromova-tmdb.vercel.app/' },
+    github: 'https://github.com/GromovaViktoriya/tmdb-app',
+    caseStub: false,
+  },
+  {
+    id: 'catch',
+    titleLines: ['Catch the', 'Google'],
+    poster: ui.gallery.poster.catch,
+    plate: ui.gallery.plate.catch,
+    plateWidth: 121,
+    devices: [{ kind: 'laptop', shots: [s.catch1], l: 0, t: 50, w: 600 }],
+    extras: [
+      { src: c.dust, l: 148, t: 30, w: 70 },
+      { src: c.boy, l: 212, t: -26, w: 72 },
+      { src: c.lines, l: 302, t: 18, w: 50 },
+      { src: c.girl, l: 363, t: -26, w: 74 },
+      { src: c.flag, l: 511, t: -38, w: 97 },
+      { src: c.google, l: 586, t: 372, w: 83, coin: true },
+      { src: ui.sticker.starGoldLarge, l: 41, t: 119, w: 46 },
+      { src: ui.sticker.starGoldLarge, l: 603, t: 133, w: 44 },
+      { src: ui.sticker.starGoldSmall, l: 640, t: 181, w: 26 },
+    ],
+    coinBars: [[625, 353, -10], [646, 352, 20], [662, 366, 50]],
+    decor: ui.projects.decor.catch,
+    tags: ['JavaScript ES6+', 'DOM API', 'Game Loop', 'Event Handling', 'CSS Animations'],
+    primary: { kind: 'play', href: 'https://gromovaviktoriya.github.io/CatchTheGoogle/' },
+    github: 'https://github.com/GromovaViktoriya/CatchTheGoogle',
+    caseStub: false,
+  },
+];
