@@ -132,3 +132,19 @@
   .sk { grid-template-columns: 1fr; padding: 0 16px; }
   .practice { width: 100%; }
 }
+
+/* short laptop windows (e.g. 1366×650): tighter cards so the panel fits above the truck */
+@media (max-height: 760px) {
+  .host:not(.embedded) { top: 92px; }
+  .host:not(.embedded) .panel { gap: 10px; }
+  .host:not(.embedded) .card { padding: 10px 16px; gap: 14px; }
+  .host:not(.embedded) .cat { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
+  .host:not(.embedded) .cat img { width: 48px; height: 48px; }
+  .host:not(.embedded) .cat h3 { font-size: 18px; }
+  .host:not(.embedded) .tag { min-height: 44px; padding: 4px 13px; font-size: 14px; }
+  .host:not(.embedded) .tags { gap: 6px; }
+  .host:not(.embedded) .practice { padding: 8px 18px; }
+  .host:not(.embedded) .text { margin-top: 24px; font-size: 17px; }
+  .host:not(.embedded) .stars { height: 30px; }
+}
+

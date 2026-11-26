@@ -116,7 +116,8 @@ export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
       setTree(treeBox());
       // keep the card above the truck where it can; never shrink text below ~82%
       const h = card.current?.offsetHeight ?? 0;
-      const room = truckScreenBox(HERO_X, viewportW(), window.innerHeight).top - 12 - CARD_TOP;
+      const top = card.current?.offsetTop ?? CARD_TOP;
+      const room = truckScreenBox(HERO_X, viewportW(), window.innerHeight).top - 12 - top;
       setScale(h > 0 ? Math.min(1, Math.max(0.82, room / h)) : 1);
     };
     fit();

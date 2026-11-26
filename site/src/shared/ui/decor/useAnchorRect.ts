@@ -18,7 +18,17 @@ export const useAnchorRect = (anchor: RefObject<HTMLElement | null>, self: RefOb
       const parent = (self.current instanceof HTMLElement ? self.current.offsetParent : null) ?? host;
       const r = a.getBoundingClientRect();
       const p = parent.getBoundingClientRect();
-      const next = { left: r.left - p.left, top: r.top - p.top, right: r.right - p.left, bottom: r.bottom - p.top, width: r.width, height: r.height };
+      // screen px → layout px: an ancestor may be scaled (About card, stop blocks on short windows)
+      const lw = parent instanceof HTMLElement ? parent.offsetWidth : 0;
+      const k = lw > 0 && p.width > 0 ? p.width / lw : 1;
+      const next = {
+        left: (r.left - p.left) / k,
+        top: (r.top - p.top) / k,
+        right: (r.right - p.left) / k,
+        bottom: (r.bottom - p.top) / k,
+        width: r.width / k,
+        height: r.height / k,
+      };
       setBox((prev) => (prev && Object.keys(next).every((k) => Math.abs(prev[k as keyof Box] - next[k as keyof Box]) < 0.5) ? prev : next));
     };
     measure();

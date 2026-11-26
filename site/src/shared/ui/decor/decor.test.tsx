@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { createRef } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { burstSegments } from './burstSegments';
 import { Burst } from './Burst';
 import { SlashBars } from './SlashBars';
@@ -46,5 +46,30 @@ describe('decor components', () => {
     for (const el of container.querySelectorAll<HTMLElement>('span[aria-hidden="true"]')) {
       expect(el.style.visibility).not.toBe('visible');
     }
+  });
+
+  it('stays on its anchor inside a scaled-down card', () => {
+    // card drawn at 82%: on screen everything is 0.82× its layout size
+    const rect = (l: number, t: number, w: number, h: number) => ({ left: l, top: t, right: l + w, bottom: t + h, width: w, height: h, x: l, y: t, toJSON: () => ({}) }) as DOMRect;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.dataset.card !== undefined) return rect(0, 0, 820, 410);
+      if (this.dataset.anchor !== undefined) return rect(82, 41, 82, 41);
+      return rect(0, 0, 0, 0);
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.dataset.card !== undefined ? 1000 : 0;
+    });
+    const anchor = createRef<HTMLSpanElement>();
+    const { container } = render(
+      <div data-card="">
+        <span data-anchor="" ref={anchor}>x</span>
+        <Burst anchor={anchor} corner="tr" dx={0} dy={0} angle={-40} />
+      </div>,
+    );
+    const burst = container.querySelector<HTMLElement>('span[aria-hidden="true"]')!;
+    // anchor's right edge in layout px is 164 / 0.82 = 200; the 60px burst box is centred on it
+    expect(parseFloat(burst.style.left)).toBeCloseTo(170, 0);
+    expect(parseFloat(burst.style.top)).toBeCloseTo(20, 0);
+    vi.restoreAllMocks();
   });
 });
