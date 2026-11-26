@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState, type RefObject } from 'react';
 import { STOPS, type StopId } from '../../world/route';
-import { truckScreenBox } from '../RoadStage/geometry';
+import { truckScreenBox, viewportW } from '../RoadStage/geometry';
 
 /**
  * Scale for a stop block so its bottom stays 12px above the truck (truck rule, spec §4) on short windows.
@@ -14,7 +14,7 @@ export const useFitAboveTruck = (el: RefObject<HTMLElement | null>, stop: StopId
       if (!node) return;
       const top = node.offsetTop;
       const h = node.offsetHeight;
-      const truckTop = truckScreenBox(STOPS.find((s) => s.id === stop)!.truckX, window.innerWidth, window.innerHeight).top;
+      const truckTop = truckScreenBox(STOPS.find((s) => s.id === stop)!.truckX, viewportW(), window.innerHeight).top;
       setK(h > 0 ? Math.min(1, Math.max(floor, (truckTop - 12 - top) / h)) : 1);
     };
     fit();

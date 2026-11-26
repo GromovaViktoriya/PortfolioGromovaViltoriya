@@ -83,4 +83,13 @@ describe('AboutDialog', () => {
     const card = container.querySelector<HTMLElement>('[data-ui-block]')!;
     expect(card.style.transform).toBe('scale(0.82)');
   });
+
+  it('aligns the tree with the ride, which uses the width without the scrollbar', () => {
+    setViewport(1440, 900);
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1423);
+    const { container } = render(<Harness />);
+    const img = container.querySelector<HTMLImageElement>('[data-about-tree]')!;
+    const g = stageGeometry(420, 1423, 900);
+    expect(parseFloat(img.style.left)).toBeCloseTo(worldRectToScreen(tree, g.cameraX, g.s, 900).left, 1);
+  });
 });
