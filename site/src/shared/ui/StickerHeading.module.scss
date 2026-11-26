@@ -1,0 +1,18 @@
+.head {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  margin: 0;
+  padding: 10px 18px 14px;
+  font: 900 clamp(44px, min(5.6vw, 8.9vh), 80px)/1.14 var(--font-display);
+  letter-spacing: -0.045em;
+  word-spacing: 0.1em;
+  transform: rotate(-1deg);
+
+  > span { grid-area: 1 / 1; display: block; position: relative; }
+}
+
+.depth { z-index: 0; color: #b697d9; transform: translateY(8px); user-select: none; }
+.outline { z-index: 1; color: #fcebd5; user-select: none; }
+.face { z-index: 2; color: var(--ink); }
+.face b { color: #fa7967; }
