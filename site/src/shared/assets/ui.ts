@@ -33,4 +33,11 @@ export const ui = {
     scene: each(['sun', 'mountains', 'foreground', 'cloud1', 'cloud2', 'cloud3'] as const, (k) => `projects/${k}.webp`),
     catch: each(['boy', 'girl', 'dust', 'lines', 'flag', 'google'] as const, (k) => `projects/catch-${k}.webp`),
   },
+  /** Quick view illustration strips (site/scripts/render-quick-strips.py → assets-build/quick). */
+  quick: {
+    hero: '/assets/quick/hero.webp',
+    gallery: '/assets/quick/gallery.webp',
+    skills: '/assets/quick/skills.webp',
+    contact: '/assets/quick/contact.webp',
+  },
 } as const;

@@ -13,16 +13,22 @@ import css from './HeroStop.module.scss';
 
 const i = (n: number) => ({ '--i': n }) as CSSProperties;
 
-interface ContentProps { onAbout: () => void; aboutButtonRef: RefObject<HTMLButtonElement | null> }
+interface ContentProps {
+  onAbout: () => void;
+  aboutButtonRef: RefObject<HTMLButtonElement | null>;
+  /** Quick view: normal document flow, no code note */
+  flow?: boolean;
+  onViewProjects?: () => void;
+}
 
 /** Hero text block (mockup-1-hero.jpg); shared by the ride stop and Quick view. */
-export const HeroContent = ({ onAbout, aboutButtonRef }: ContentProps) => {
+export const HeroContent = ({ onAbout, aboutButtonRef, flow = false, onViewProjects = scrollToGallery }: ContentProps) => {
   const { t } = useLocale();
   const accent = useRef<HTMLSpanElement>(null);
   const bubble = useRef<HTMLSpanElement>(null);
   return (
     <>
-      <div className={css.content} data-ui-block="">
+      <div className={`${css.content} ${flow ? css.flow : ''}`} data-ui-block="">
         <div className={css.heading} data-appear="" style={i(0)}>
           <PaperTitle as="h1" className={css.title} lines={[t.hero.line1, t.hero.line2]} accent accentRef={accent} />
           <Sticker src={ui.sticker.starGoldLarge} width={48} className={css.star} />
@@ -34,11 +40,12 @@ export const HeroContent = ({ onAbout, aboutButtonRef }: ContentProps) => {
           <Burst anchor={bubble} corner="tl" dx={-4} dy={24} angle={180} />
         </div>
         <div className={css.actions} data-appear="" style={i(2)}>
-          <PixelButton variant="primary" onClick={scrollToGallery}>{t.hero.viewProjects}</PixelButton>
+          <PixelButton variant="primary" onClick={onViewProjects}>{t.hero.viewProjects}</PixelButton>
           <PixelButton variant="secondary" onClick={onAbout} buttonRef={aboutButtonRef}>{t.hero.about}</PixelButton>
           <Sticker src={ui.sticker.cursorCream} width={30} className={css.cursor} />
         </div>
       </div>
+      {!flow && (
       <div className={css.codeNote} data-appear="" style={i(3)} aria-hidden="true">
         <code>
           <span>{'const portfolio = {'}</span>
@@ -49,6 +56,7 @@ export const HeroContent = ({ onAbout, aboutButtonRef }: ContentProps) => {
         </code>
         <Sticker src={ui.sticker.heartPink} width={56} className={css.noteHeart} />
       </div>
+      )}
     </>
   );
 };
