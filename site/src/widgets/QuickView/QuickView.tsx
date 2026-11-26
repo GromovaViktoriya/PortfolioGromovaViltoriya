@@ -13,9 +13,21 @@ import css from './QuickView.module.scss';
 const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 const noop = () => {};
 
-const Strip = ({ src }: { src: string }) => (
-  <div className={css.strip}>
+/** The contact strip shows the wooden sign; its lettering is HTML, placed where the ride puts it. */
+const SignText = () => {
+  const { t } = useLocale();
+  return (
+    <span className={css.sign}>
+      <span>{t.contact.sign[0]}</span>
+      <span>{t.contact.sign[1]}</span>
+    </span>
+  );
+};
+
+const Strip = ({ src, sign = false }: { src: string; sign?: boolean }) => (
+  <div className={`${css.strip} ${sign ? css.signStrip : ''}`}>
     <img src={src} alt="" width={1440} height={360} loading="lazy" decoding="async" />
+    {sign && <SignText />}
   </div>
 );
 
@@ -49,7 +61,7 @@ export const QuickView = () => {
 
         <section id="quick-contacts" className={css.night} aria-label={t.quick.contacts} data-theme="night">
           <ContactStop embedded />
-          <Strip src={ui.quick.contact} />
+          <Strip src={ui.quick.contact} sign />
         </section>
       </main>
     </>
