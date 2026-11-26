@@ -18,7 +18,7 @@ export const SlashBars = ({ anchor, from, bars, halo = false }: Props) => {
   const ox = box ? (from === 'tr' ? box.right : box.left + box.width / 2) : 0;
   const oy = box ? (from === 'tr' ? box.top : box.top + box.height / 2) : 0;
   return (
-    <span ref={self} aria-hidden="true" style={{ position: 'absolute', left: ox, top: oy, width: 1, height: 1, pointerEvents: 'none', zIndex: 6, visibility: box ? 'visible' : 'hidden' }}>
+    <span ref={self} aria-hidden="true" style={{ position: 'absolute', left: ox, top: oy, width: 1, height: 1, pointerEvents: 'none', zIndex: 6, visibility: box ? undefined : 'hidden' }}>
       <svg aria-hidden="true" width="1" height="1" style={{ overflow: 'visible', position: 'absolute' }} strokeLinejoin="round">
         {bars.map(([x, y, l, w, a], i) => {
           const common = { x: -w / 2, y: -l / 2, width: w, height: l, rx: 1.5, transform: `translate(${x} ${y}) rotate(${a})` };

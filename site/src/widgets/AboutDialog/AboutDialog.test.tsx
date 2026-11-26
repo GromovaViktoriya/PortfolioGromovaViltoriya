@@ -71,4 +71,16 @@ describe('AboutDialog', () => {
     expect(parseFloat(img.style.left)).toBeCloseTo(at(1366, 650).left, 1);
     expect(parseFloat(img.style.top)).toBeCloseTo(at(1366, 650).top, 1);
   });
+
+  it('shrinks the card on a short window once the dialog is open', async () => {
+    setViewport(1366, 650);
+    // like a browser: a closed <dialog> has no layout, so the card measures 0 until showModal()
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.closest('dialog')?.hasAttribute('open') ? 480 : 0;
+    });
+    const { container } = render(<Harness />);
+    await act(async () => { await new Promise((r) => requestAnimationFrame(() => r(null))); });
+    const card = container.querySelector<HTMLElement>('[data-ui-block]')!;
+    expect(card.style.transform).toBe('scale(0.82)');
+  });
 });

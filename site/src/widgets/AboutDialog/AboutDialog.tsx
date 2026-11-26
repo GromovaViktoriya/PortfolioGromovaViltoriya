@@ -120,8 +120,14 @@ export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
       setScale(h > 0 ? Math.min(1, Math.max(0.82, room / h)) : 1);
     };
     fit();
+    // the dialog is shown by an effect that runs after this one: measure again once it is open
+    const raf = requestAnimationFrame(fit);
+    document.fonts?.ready.then(fit);
     window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', fit);
+    };
   }, [open]);
 
   const viewProjects = () => {
