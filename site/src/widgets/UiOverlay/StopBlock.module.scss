@@ -1,0 +1,23 @@
+.block {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  :global([data-appear]) {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 450ms var(--ease-ui), transform 450ms var(--ease-ui);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+
+  a, button { pointer-events: auto; }
+}
+
+.block[data-active] :global([data-appear]) {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block :global([data-appear]) { transform: none; transition-property: opacity; }
+}

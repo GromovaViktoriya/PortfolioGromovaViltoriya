@@ -3,6 +3,7 @@ import { QuickView } from './widgets/QuickView/QuickView';
 import { LocaleProvider } from './shared/i18n/LocaleProvider';
 import { ViewModeProvider, useViewMode } from './app/ViewModeProvider';
 import { Header } from './widgets/Header/Header';
+import { UiOverlay } from './widgets/UiOverlay/UiOverlay';
 
 const Shell = () => {
   const { mode } = useViewMode();
@@ -10,6 +11,7 @@ const Shell = () => {
     <>
       <Header variant="ride" />
       <RoadStage />
+      <UiOverlay />
     </>
   ) : (
     <QuickView />

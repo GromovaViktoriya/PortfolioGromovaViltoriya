@@ -1,0 +1,14 @@
+import { useRef, useState } from 'react';
+import { HeroStop } from './HeroStop';
+import css from './UiOverlay.module.scss';
+
+/** Screen-fixed UI above the pinned ride: stop texts and the About dialog. */
+export const UiOverlay = () => {
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const aboutButton = useRef<HTMLButtonElement>(null);
+  return (
+    <div className={css.overlay}>
+      <HeroStop hidden={aboutOpen} onAbout={() => setAboutOpen(true)} aboutButtonRef={aboutButton} />
+    </div>
+  );
+};
