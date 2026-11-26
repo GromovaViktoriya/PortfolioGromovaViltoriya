@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { AboutDialog } from '../AboutDialog/AboutDialog';
 import { HeroStop } from './HeroStop';
+import { SkillsStop } from './SkillsStop';
 import css from './UiOverlay.module.scss';
 
 /** Screen-fixed UI above the pinned ride: stop texts and the About dialog. */
@@ -10,6 +11,7 @@ export const UiOverlay = () => {
   return (
     <div className={css.overlay}>
       <HeroStop hidden={aboutOpen} onAbout={() => setAboutOpen(true)} aboutButtonRef={aboutButton} />
+      <SkillsStop />
       <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} returnFocusTo={aboutButton} />
     </div>
   );
