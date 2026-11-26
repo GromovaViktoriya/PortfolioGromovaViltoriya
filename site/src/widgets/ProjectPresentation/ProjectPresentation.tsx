@@ -1,0 +1,197 @@
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useLocale } from '../../shared/i18n/LocaleProvider';
+import { lockRide, unlockRide } from '../../shared/ride/rideControl';
+import { projects, type Project } from '../../shared/content/projects';
+import { ui } from '../../shared/assets/ui';
+import { PaperTitle } from '../../shared/ui/PaperTitle';
+import { SoftButton } from '../../shared/ui/SoftButton';
+import { CloseButton } from '../../shared/ui/CloseButton';
+import { Sticker } from '../../shared/ui/Sticker';
+import { Burst } from '../../shared/ui/decor/Burst';
+import { SlashBars } from '../../shared/ui/decor/SlashBars';
+import { Header, driveTo } from '../Header/Header';
+import { DeviceMock } from './DeviceMock';
+import css from './ProjectPresentation.module.scss';
+
+/** Layout metrics: the scene is drawn at 1440×900 (mockup-kit2.html) and scaled; narrow screens get one column. */
+const useLayout = (embedded: boolean) => {
+  const read = () => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const narrow = vw < (embedded ? 1200 : 900);
+    const k = embedded ? Math.min(1, vw / 1440) : Math.min(1.15, Math.max(0.85, Math.min(vw / 1440, vh / 900)));
+    const mk = Math.min(1, (vw - 32) / 640);
+    return { narrow, k, mk };
+  };
+  const [m, setM] = useState(read);
+  useEffect(() => {
+    const on = () => setM(read());
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, [embedded]);
+  return m;
+};
+
+const Body = ({ project, embedded }: { project: Project; embedded: boolean }) => {
+  const { t } = useLocale();
+  const firstLine = useRef<HTMLSpanElement>(null);
+  const [caseOpen, setCaseOpen] = useState(false);
+  const long = project.titleLines.length > 1;
+  const text = t.projects[project.id];
+  const hasCoin = project.extras.some((e) => e.coin);
+
+  return (
+    <>
+      <div className={css.media}>
+        {project.devices.map((d, i) => <DeviceMock key={i} device={d} />)}
+        {project.extras.map((e, i) => (
+          <Sticker key={i} src={e.src} width={e.w} style={{ left: e.l, top: e.t, zIndex: 4 }} />
+        ))}
+        {hasCoin && <i className={css.coinShadow} aria-hidden="true" />}
+        {project.coinBars && (
+          <svg className={css.coinBars} aria-hidden="true">
+            {project.coinBars.map(([x, y, a], i) => (
+              <rect key={i} x={-3.5} y={-9.5} width={7} height={19} rx={1.5} transform={`translate(${x} ${y}) rotate(${a})`} fill="#fff7eb" stroke="#251d36" strokeWidth={3} />
+            ))}
+          </svg>
+        )}
+      </div>
+
+      <div className={css.copy}>
+        <PaperTitle
+          as="h2"
+          className={`${css.title} ${long ? css.long : ''}`}
+          lines={project.titleLines}
+          accent
+          lineRef={(i) => (i === 0 ? firstLine : undefined)}
+        />
+        {long ? (
+          <SlashBars anchor={firstLine} from="tr" bars={[[14, -4, 32, 10, 24], [33, 8, 32, 10, 44]]} />
+        ) : (
+          <Burst anchor={firstLine} corner="tr" dx={24} dy={4} angle={-40} />
+        )}
+        <Sticker src={ui.sticker.starGoldLarge} width={46} style={{ right: long ? 60 : 90, top: -26 }} />
+        <Sticker src={ui.sticker.starGoldSmall} width={24} style={{ right: long ? 30 : 60, top: 26 }} />
+        <p className={css.sub}>{text.sub}</p>
+        <p className={css.desc}>{text.desc}</p>
+        <ul className={css.tags}>
+          {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
+        </ul>
+        <div className={css.actions}>
+          <SoftButton variant="dark" href={project.primary.href} external>{t.projects.actions[project.primary.kind]}</SoftButton>
+          {project.caseStub ? (
+            <SoftButton variant="light" onClick={() => setCaseOpen((o) => !o)}>{t.projects.actions.aboutProject}</SoftButton>
+          ) : (
+            <SoftButton variant="light" href={project.github} external>{t.projects.actions.github}</SoftButton>
+          )}
+          {caseOpen && (
+            <div className={css.caseCard} role="dialog" aria-label={t.projects.actions.aboutProject}>
+              <p>{t.projects.caseStub}</p>
+              <CloseButton label={t.projects.caseClose} onClick={() => setCaseOpen(false)} className={css.caseClose} />
+            </div>
+          )}
+        </div>
+      </div>
+      {!embedded && <img className={css.decor} src={project.decor} alt="" aria-hidden="true" />}
+    </>
+  );
+};
+
+const Scene = ({ index, embedded, children }: { index: number; embedded: boolean; children?: ReactNode }) => {
+  const { narrow, k, mk } = useLayout(embedded);
+  const vars = { '--k': k, '--mk': mk } as CSSProperties;
+  return (
+    <div className={`${css.scene} ${narrow ? css.narrow : ''} ${embedded ? css.embedded : ''}`} style={vars}>
+      <div className={css.backdrop} aria-hidden="true">
+        <img className={css.sun} src={ui.projects.scene.sun} alt="" />
+        <img className={css.cloud1} src={ui.projects.scene.cloud1} alt="" />
+        <img className={css.cloud2} src={ui.projects.scene.cloud2} alt="" />
+        <img className={css.cloud3} src={ui.projects.scene.cloud3} alt="" />
+        <img className={css.mountains} src={ui.projects.scene.mountains} alt="" />
+        <img className={css.foreground} src={ui.projects.scene.foreground} alt="" />
+      </div>
+      <div className={css.stageWrap}>
+        <div className={css.stage} key={index}>
+          <Body project={projects[index]} embedded={embedded} />
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+interface Props {
+  index: number | null;
+  onChange: (i: number) => void;
+  onClose: () => void;
+  returnFocusTo: RefObject<HTMLElement | null>;
+  embedded?: boolean;
+}
+
+/** A project's fullscreen presentation, opened from its poster (spec §6.8); `embedded` for Quick view. */
+export const ProjectPresentation = ({ index, onChange, onClose, returnFocusTo, embedded = false }: Props) => {
+  const { t } = useLocale();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const afterClose = useRef<(() => void) | null>(null);
+  const open = index !== null;
+
+  useEffect(() => {
+    const d = dialog.current;
+    if (embedded || !open || !d) return;
+    if (!d.open) d.showModal();
+    lockRide();
+    return () => {
+      d.close();
+      unlockRide();
+      returnFocusTo.current?.focus();
+      afterClose.current?.();
+      afterClose.current = null;
+    };
+  }, [open, embedded, returnFocusTo]);
+
+  if (embedded) {
+    return index === null ? null : (
+      <section className={css.embeddedSection}>
+        <Scene index={index} embedded />
+      </section>
+    );
+  }
+
+  return (
+    <dialog
+      ref={dialog}
+      className={css.dialog}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+    >
+      {index !== null && (
+        <Scene index={index} embedded={false}>
+          <nav className={css.pager} aria-label={t.projects.pager}>
+            <button type="button" disabled={index === 0} onClick={() => onChange(index - 1)}>{t.projects.prev}</button>
+            <span className={css.dots} aria-hidden="true">
+              {projects.map((p, i) => <i key={p.id} className={i === index ? css.on : ''} />)}
+            </span>
+            <span className={css.srOnly}>{t.projects.dot.replace('{n}', String(index + 1))}</span>
+            <button type="button" disabled={index === projects.length - 1} onClick={() => onChange(index + 1)}>{t.projects.next}</button>
+          </nav>
+        </Scene>
+      )}
+      {index !== null && (
+        <>
+          <div className={css.header}>
+            <Header
+              variant="dialog"
+              onNavigate={(r) => {
+                afterClose.current = () => driveTo(r);
+                onClose();
+              }}
+            />
+          </div>
+          <CloseButton label={t.projects.close} onClick={onClose} className={css.close} />
+        </>
+      )}
+    </dialog>
+  );
+};
