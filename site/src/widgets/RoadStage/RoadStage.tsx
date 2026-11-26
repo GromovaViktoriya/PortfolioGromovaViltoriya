@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Sky } from '../../features/world/Sky';
+import { NightStars } from '../../features/world/NightStars';
 import { WorldLayer } from '../../features/world/WorldLayer';
 import { Truck } from '../../features/truck/Truck';
 import { Headlight } from '../../features/truck/Headlight';
@@ -20,6 +21,8 @@ export const RoadStage = () => {
     wheelFront: useRef<HTMLImageElement>(null),
     wheelRear: useRef<HTMLImageElement>(null),
     headlight: useRef<HTMLDivElement>(null),
+    sky: useRef<HTMLDivElement>(null),
+    stars: useRef<HTMLDivElement>(null),
   };
 
   const pinRef = useRef<HTMLElement>(null);
@@ -28,7 +31,8 @@ export const RoadStage = () => {
   return (
     <>
     <section ref={pinRef} className={css.stage} aria-label="Viktoriya's road">
-      <Sky />
+      <Sky innerRef={refs.sky} />
+      <NightStars innerRef={refs.stars} />
       <div ref={refs.backTrack} className={css.track}>
         <WorldLayer plane="behind-truck" includePanorama innerRef={refs.backWorld} />
       </div>

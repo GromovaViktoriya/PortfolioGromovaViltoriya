@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { layout } from '../../world/layout';
-import { HEADLIGHT, headlightBox, stageGeometry, trackShiftPx } from './geometry';
+import { HEADLIGHT, headlightBox, stageGeometry, trackShiftPx, truckScreenBox, worldRectToScreen } from './geometry';
 
 const body = layout.truck.parts['truck-body'];
 
@@ -32,5 +32,22 @@ describe('headlightBox', () => {
     expect(b.width).toBeCloseTo(HEADLIGHT.w * g.s, 6);
     expect(b.left).toBeCloseTo((g.truckLeft + HEADLIGHT.x) * g.s, 6);
     expect(b.top).toBeCloseTo(900 - (900 - (layout.truck.anchor.y + HEADLIGHT.y)) * g.s, 6);
+  });
+});
+
+describe('screen helpers', () => {
+  it('finds the truck box on screen at the hero stop', () => {
+    const b = truckScreenBox(420, 1440, 900);
+    expect(b.left).toBeCloseTo(360, 0);
+    expect(b.top).toBeCloseTo(628, 0);
+    expect(b.right - b.left).toBeCloseTo(484 * 0.9474, 0);
+    expect(truckScreenBox(420, 1366, 650).top).toBeCloseTo(454, 0);
+  });
+  it('maps a world rect (the apple tree) to screen px', () => {
+    const g = stageGeometry(420, 1440, 900);
+    const r = worldRectToScreen({ x: -137, y: 200, w: 663, h: 714 }, g.cameraX, g.s, 900);
+    expect(r.left).toBeCloseTo(-167.6, 0);
+    expect(r.top).toBeCloseTo(236.8, 0);
+    expect(r.width).toBeCloseTo(628, 0);
   });
 });

@@ -7,6 +7,7 @@ import { STOPS, buildRoute, routeAt, scrollLengthPx, type StopId } from '../../w
 import { wheelRotationDeg } from '../../world/wheel';
 import { headlightsAt, tunnelState } from '../../world/tunnel';
 import { stageGeometry } from './geometry';
+import { nightAmount, skyAt, skyGradient } from '../../world/sky';
 import { applyGeometry, type StageRefs } from './applyGeometry';
 import { rideStore } from '../../shared/ride/rideStore';
 import { registerRide } from '../../shared/ride/rideControl';
@@ -35,6 +36,8 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
     () => {
       const hill = refs.backWorld.current?.querySelector<HTMLElement>('[data-id="tunnel-hill-cover"]') ?? null;
       const proxy = { p: 0 };
+      let lastSky = '';
+      let lastStars = '';
 
       const render = () => {
         const vw = document.documentElement.clientWidth;
@@ -48,6 +51,10 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         if (hill) hill.style.opacity = String(tunnelState(truckX, TRUCK_LEN).hillOpacity);
         if (refs.headlight.current) refs.headlight.current.style.opacity = String(headlightsAt(truckX, TRUCK_LEN));
         Object.assign(state.current, { progress: proxy.p, truckX, cameraX: g.cameraX, s: g.s, stop });
+        const sky = skyGradient(skyAt(truckX));
+        if (sky !== lastSky && refs.sky.current) { refs.sky.current.style.background = sky; lastSky = sky; }
+        const stars = nightAmount(truckX).toFixed(3);
+        if (stars !== lastStars && refs.stars.current) { refs.stars.current.style.opacity = stars; lastStars = stars; }
         rideStore.publish(truckX, stop);
       };
 

@@ -48,3 +48,18 @@ export const headlightBox = (g: Geometry, stageH: number) => ({
   width: HEADLIGHT.w * g.s,
   height: HEADLIGHT.h * g.s,
 });
+
+/** Truck body box in screen px for a viewport (used to keep UI blocks above the truck). */
+export const truckScreenBox = (truckX: number, vw: number, vh: number): { left: number; right: number; top: number } => {
+  const g = stageGeometry(truckX, vw, vh);
+  const left = (truckX - g.cameraX) * g.s;
+  return { left, right: left + body.w * g.s, top: vh - (layout.world.height - (layout.truck.anchor.y + body.y)) * g.s };
+};
+
+/** A world-px rect (e.g. a layout layer) in screen px; the world's bottom sits on the stage bottom. */
+export const worldRectToScreen = (r: { x: number; y: number; w: number; h: number }, cameraX: number, s: number, vh: number) => ({
+  left: (r.x - cameraX) * s,
+  top: vh - (layout.world.height - r.y) * s,
+  width: r.w * s,
+  height: r.h * s,
+});

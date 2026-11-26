@@ -1,7 +1,7 @@
-/** Full-stage sky gradient behind the transparent panorama. */
-export const Sky = () => (
-  <div
-    aria-hidden
-    style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, #F4B8A8 0%, #FDEBCB 100%)' }}
-  />
+import type { Ref } from 'react';
+import { skyAt, skyGradient } from '../../world/sky';
+
+/** Full-stage sky behind the transparent panorama; the ride rewrites its gradient by truck x. */
+export const Sky = ({ innerRef }: { innerRef: Ref<HTMLDivElement> }) => (
+  <div ref={innerRef} aria-hidden style={{ position: 'absolute', inset: 0, background: skyGradient(skyAt(420)) }} />
 );
