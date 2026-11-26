@@ -125,9 +125,12 @@ export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
     const raf = requestAnimationFrame(fit);
     document.fonts?.ready.then(fit);
     window.addEventListener('resize', fit);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    if (card.current) ro?.observe(card.current);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', fit);
+      ro?.disconnect();
     };
   }, [open]);
 

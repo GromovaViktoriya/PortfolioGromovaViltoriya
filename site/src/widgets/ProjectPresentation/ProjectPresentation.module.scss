@@ -16,10 +16,13 @@
 
   &::backdrop { background: transparent; }
   &[open] { animation: fadeIn 300ms var(--ease-ui); }
+  &[data-closing] { animation: fadeOut 240ms var(--ease-ui) forwards; }
 }
 
 .header { position: relative; z-index: 5; }
-.close { position: absolute; top: 108px; right: 64px; z-index: 6; }
+/* fixed: stays in view while the dialog scrolls on short/narrow windows */
+.close { position: fixed; top: 108px; right: 64px; z-index: 6; }
+.caseAnchor { display: inline-flex; }
 
 .scene { position: absolute; inset: 0; min-height: 100%; }
 
@@ -279,6 +282,7 @@
 .embeddedSection { position: relative; overflow: hidden; background: linear-gradient(180deg, #cbb8e8 0%, #dec0e7 24%, #efbbd2 48%, #f7c5ba 72%, #ffe3bc 100%); }
 
 @keyframes fadeIn { from { opacity: 0; } }
+@keyframes fadeOut { to { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
 @media (prefers-reduced-motion: reduce) {

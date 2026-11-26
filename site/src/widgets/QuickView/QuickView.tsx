@@ -38,7 +38,7 @@ export const QuickView = () => {
         <section id="quick-projects" aria-label={t.quick.projects}>
           <Strip src={ui.quick.gallery} />
           {projects.map((p, i) => (
-            <ProjectPresentation key={p.id} embedded index={i} onChange={noop} onClose={noop} returnFocusTo={aboutButton} />
+            <ProjectPresentation key={p.id} embedded index={i} onChange={noop} onClose={noop} />
           ))}
         </section>
 
