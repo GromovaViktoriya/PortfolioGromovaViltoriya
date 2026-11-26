@@ -269,9 +269,9 @@
 .embedded {
   position: relative;
   min-height: 0;
-
-  .stageWrap { height: calc(820px * var(--k)); }
 }
+
+.embedded:not(.narrow) .stageWrap { height: calc(820px * var(--k)); }
 
 .embeddedSection { position: relative; overflow: hidden; background: linear-gradient(180deg, #cbb8e8 0%, #dec0e7 24%, #efbbd2 48%, #f7c5ba 72%, #ffe3bc 100%); }
 

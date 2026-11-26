@@ -1,0 +1,24 @@
+/* Quick view: one vertical page in the kit style (mockup-quickview.html restyled). */
+.page { overflow-x: hidden; }
+
+.day { background: linear-gradient(180deg, #cbb8e8 0%, #dec0e7 30%, #efbbd2 60%, #f7c5ba 100%); }
+
+.strip {
+  img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 1; object-fit: cover; }
+}
+
+.about { padding: 56px 16px 64px; background: #f7c5ba; }
+
+.skills {
+  padding-top: 56px;
+  background: linear-gradient(180deg, #b5a0d9 0%, #d2afe8 33%, #edbed7 68%, #ffd3ae 100%);
+}
+
+.night {
+  background: linear-gradient(180deg, #202039 0%, #2d2d50 40%, #403c64 100%);
+  color: var(--night-ink);
+}
+
+@media (max-width: 767px) {
+  .strip img { aspect-ratio: 2 / 1; object-position: 30% 50%; }
+}

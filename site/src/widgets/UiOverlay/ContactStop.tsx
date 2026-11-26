@@ -93,7 +93,7 @@ const ContactContent = ({ embedded }: { embedded: boolean }) => {
           <SoftButton key={s.label} variant="light" href={s.href} external className={css.socialButton}>{s.label}</SoftButton>
         ))}
       </div>
-      <button type="button" className={css.home} data-appear="" style={i(4)} onClick={() => scrollToStop('hero')}>
+      <button type="button" className={css.home} data-appear="" style={i(4)} onClick={() => (embedded ? window.scrollTo({ top: 0, behavior: 'smooth' }) : scrollToStop('hero'))}>
         {t.contact.backToStart}
       </button>
     </div>

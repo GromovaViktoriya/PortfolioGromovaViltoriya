@@ -1,0 +1,38 @@
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../../App';
+
+const setViewport = (w: number, h: number) => {
+  Object.defineProperty(window, 'innerWidth', { value: w, configurable: true });
+  Object.defineProperty(window, 'innerHeight', { value: h, configurable: true });
+};
+
+describe('Quick view', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('ru-RU');
+  });
+  afterEach(() => setViewport(1024, 768));
+
+  it('lays the whole site out as one page on a phone', () => {
+    setViewport(390, 844);
+    const { container } = render(<App />);
+    const ids = [...container.querySelectorAll('main section[id^="quick-"]')].map((s) => s.id);
+    expect(ids).toEqual(['quick-start', 'quick-projects', 'quick-skills', 'quick-contacts']);
+    for (const name of ['Ritm.', 'TMDB.', 'Catch the Google.']) {
+      expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
+    }
+    expect(container.querySelector('[inert]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Быстрый просмотр' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Поездка' })).toBeNull();
+  });
+
+  it('lets a desktop visitor switch back to the ride', () => {
+    setViewport(1440, 900);
+    localStorage.setItem('vg.view', 'quick');
+    const { container } = render(<App />);
+    expect(container.querySelector('main[data-quick]')).not.toBeNull();
+    act(() => screen.getByRole('button', { name: 'Поездка' }).click());
+    expect(container.querySelector('[aria-label="Viktoriya\'s road"]')).not.toBeNull();
+  });
+});

@@ -28,16 +28,68 @@ const treeBox = () => {
   return worldRectToScreen(TREE, g.cameraX, g.s, vh);
 };
 
+interface CardProps {
+  onViewProjects: () => void;
+  /** dialog only: the close cross */
+  onClose?: () => void;
+  cardRef?: RefObject<HTMLDivElement | null>;
+  scale?: number;
+  /** Quick view: in document flow */
+  inline?: boolean;
+}
+
+/** The About card itself (mockup-2-about.jpg), used by the dialog and inline in Quick view. */
+export const AboutCard = ({ onViewProjects, onClose, cardRef, scale = 1, inline = false }: CardProps) => {
+  const { t } = useLocale();
+  const polaroid = useRef<HTMLElement>(null);
+  const accent = useRef<HTMLSpanElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  return (
+    <div ref={cardRef} className={`${css.card} ${inline ? css.inline : ''}`} style={{ transform: scale < 1 ? `scale(${scale})` : undefined }} data-ui-block="">
+      <div className={css.backing}>
+        <div className={css.paper}>
+          {onClose && <CloseButton label={t.about.close} onClick={onClose} className={css.close} />}
+          <figure ref={polaroid} className={css.polaroid}>
+            <img className={css.tape} src={ui.about.tape} alt="" aria-hidden="true" />
+            <div className={css.photo}>{t.about.photoPlaceholder}</div>
+            <figcaption>{t.about.caption}</figcaption>
+            <Sticker src={ui.sticker.heartPink} width={58} className={css.heart} />
+          </figure>
+          <Burst anchor={polaroid} corner="tl" dx={1} dy={19} angle={-140} />
+          <div className={css.copy}>
+            <h2 id={inline ? undefined : 'about-title'} className={css.title}>
+              {t.about.title}
+              <span ref={accent} className={css.accent}>.</span>
+            </h2>
+            <Burst anchor={accent} corner="tr" dx={4} dy={42} angle={-40} />
+            <Bubble shape="round">{t.about.role}</Bubble>
+            <p>{t.about.text}</p>
+            <ul className={css.chips}>
+              {t.about.chips.map((c, i) => (
+                <li key={c}>{CHIP_ICONS[i]}{c}</li>
+              ))}
+            </ul>
+            <div className={css.actions}>
+              <span ref={button} className={css.buttonAnchor}>
+                <SoftButton variant="dark" onClick={onViewProjects}>{t.about.viewProjects}</SoftButton>
+              </span>
+              <Burst anchor={button} corner="tr" dx={6} dy={7} angle={-36} />
+            </div>
+          </div>
+          <Sticker src={ui.sticker.starGoldLarge} width={46} style={{ right: 46, top: 232 }} />
+          <Sticker src={ui.sticker.starGoldSmall} width={24} style={{ right: 88, top: 286 }} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
 interface Props { open: boolean; onClose: () => void; returnFocusTo: RefObject<HTMLElement | null> }
 
 /** «Обо мне»: the card takes the hero block's place over the scene, no dimming (spec §6.7). */
 export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
-  const { t } = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   const card = useRef<HTMLDivElement>(null);
-  const polaroid = useRef<HTMLElement>(null);
-  const accent = useRef<HTMLSpanElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
   const afterClose = useRef<(() => void) | null>(null);
   const [tree, setTree] = useState(treeBox);
   const [scale, setScale] = useState(1);
@@ -89,42 +141,7 @@ export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
     >
       {open && (
         <>
-          <div ref={card} className={css.card} style={{ transform: scale < 1 ? `scale(${scale})` : undefined }} data-ui-block="">
-            <div className={css.backing}>
-              <div className={css.paper}>
-                <CloseButton label={t.about.close} onClick={onClose} className={css.close} />
-                <figure ref={polaroid} className={css.polaroid}>
-                  <img className={css.tape} src={ui.about.tape} alt="" aria-hidden="true" />
-                  <div className={css.photo}>{t.about.photoPlaceholder}</div>
-                  <figcaption>{t.about.caption}</figcaption>
-                  <Sticker src={ui.sticker.heartPink} width={58} className={css.heart} />
-                </figure>
-                <Burst anchor={polaroid} corner="tl" dx={1} dy={19} angle={-140} />
-                <div className={css.copy}>
-                  <h2 id="about-title" className={css.title}>
-                    {t.about.title}
-                    <span ref={accent} className={css.accent}>.</span>
-                  </h2>
-                  <Burst anchor={accent} corner="tr" dx={4} dy={42} angle={-40} />
-                  <Bubble shape="round">{t.about.role}</Bubble>
-                  <p>{t.about.text}</p>
-                  <ul className={css.chips}>
-                    {t.about.chips.map((c, i) => (
-                      <li key={c}>{CHIP_ICONS[i]}{c}</li>
-                    ))}
-                  </ul>
-                  <div className={css.actions}>
-                    <span ref={button} className={css.buttonAnchor}>
-                      <SoftButton variant="dark" onClick={viewProjects}>{t.about.viewProjects}</SoftButton>
-                    </span>
-                    <Burst anchor={button} corner="tr" dx={6} dy={7} angle={-36} />
-                  </div>
-                </div>
-                <Sticker src={ui.sticker.starGoldLarge} width={46} style={{ right: 46, top: 232 }} />
-                <Sticker src={ui.sticker.starGoldSmall} width={24} style={{ right: 88, top: 286 }} />
-              </div>
-            </div>
-          </div>
+          <AboutCard cardRef={card} scale={scale} onClose={onClose} onViewProjects={viewProjects} />
           <img
             data-about-tree=""
             className={css.tree}
