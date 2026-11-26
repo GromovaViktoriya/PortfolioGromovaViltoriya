@@ -1,0 +1,16 @@
+/** Real contacts only (spec §8). `null` = not given yet: the matching button is not rendered. */
+export interface Contacts {
+  email: string | null;
+  telegram: string | null;
+  linkedin: string | null;
+  github: string | null;
+  cv: string | null;
+}
+
+export const contacts: Contacts = {
+  email: null,
+  telegram: 'https://t.me/nyawcatmeow',
+  linkedin: null,
+  github: 'https://github.com/GromovaViktoriya',
+  cv: null,
+};
