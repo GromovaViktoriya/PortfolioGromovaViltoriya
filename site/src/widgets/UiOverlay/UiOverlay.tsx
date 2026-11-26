@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { AboutDialog } from '../AboutDialog/AboutDialog';
 import { HeroStop } from './HeroStop';
 import css from './UiOverlay.module.scss';
 
@@ -9,6 +10,7 @@ export const UiOverlay = () => {
   return (
     <div className={css.overlay}>
       <HeroStop hidden={aboutOpen} onAbout={() => setAboutOpen(true)} aboutButtonRef={aboutButton} />
+      <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} returnFocusTo={aboutButton} />
     </div>
   );
 };
