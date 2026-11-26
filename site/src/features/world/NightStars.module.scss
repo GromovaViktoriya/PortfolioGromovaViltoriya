@@ -1,0 +1,12 @@
+.stars {
+  position: absolute;
+  inset: 12% 3% 45%;
+  pointer-events: none;
+
+  span {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--night-ink);
+    opacity: 0.6;
+  }
+}

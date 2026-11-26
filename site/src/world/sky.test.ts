@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { contrastRatio, nightAmount, SKY_KEYS, skyAt, starField } from './sky';
+
+const range = (a: number, b: number, step = 100) => Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, i) => a + i * step);
+
+describe('skyAt', () => {
+  it('holds each keyframe on its plateau', () => {
+    expect(skyAt(0)).toEqual(SKY_KEYS[0].stops);
+    expect(skyAt(6000)).toEqual(SKY_KEYS[2].stops);
+    expect(skyAt(12000)).toEqual(SKY_KEYS[7].stops);
+  });
+  it('blends between keyframes', () => {
+    // midpoint of sunset (#cbb8e8) and skills (#b5a0d9) at the top stop
+    expect(skyAt((4565 + 5200) / 2)[0]).toBe('#c0ace1');
+  });
+});
+
+describe('header contrast over the sky', () => {
+  it('keeps ink text readable on the day plateaus', () => {
+    for (const x of [...range(0, 4565), ...range(5200, 7000)]) expect(contrastRatio('#251d36', skyAt(x)[0])).toBeGreaterThanOrEqual(4.5);
+  });
+  it('keeps cream text readable from the twilight on', () => {
+    for (const x of range(7400, 12552)) expect(contrastRatio('#f9ebd9', skyAt(x)[0])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('night', () => {
+  it('fades the stars in from the forest', () => {
+    expect(nightAmount(9000)).toBe(0);
+    expect(nightAmount(9550)).toBeCloseTo(0.5, 6);
+    expect(nightAmount(10000)).toBe(1);
+  });
+  it('scatters stars deterministically, never over the central text area', () => {
+    const a = starField(16, 1);
+    expect(a).toHaveLength(16);
+    expect(starField(16, 1)).toEqual(a);
+    for (const s of a) expect(s.x > 17 && s.x < 83 && s.y > 4).toBe(false);
+  });
+});
