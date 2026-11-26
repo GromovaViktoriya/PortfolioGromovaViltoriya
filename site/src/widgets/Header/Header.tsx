@@ -8,7 +8,8 @@ import css from './Header.module.scss';
 
 const REGIONS: Region[] = ['start', 'projects', 'skills', 'contacts'];
 
-const driveTo = (r: Region) => {
+/** Drive the ride to a header chapter. */
+export const driveTo = (r: Region) => {
   if (r === 'projects') scrollToGallery();
   else scrollToStop(r === 'start' ? 'hero' : r === 'skills' ? 'skills' : 'contact');
 };

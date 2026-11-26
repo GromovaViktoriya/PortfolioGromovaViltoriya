@@ -5,10 +5,11 @@ import { LocaleProvider } from './shared/i18n/LocaleProvider';
 import { ViewModeProvider, useViewMode } from './app/ViewModeProvider';
 import { Header } from './widgets/Header/Header';
 import { UiOverlay } from './widgets/UiOverlay/UiOverlay';
+import { ProjectPresentation } from './widgets/ProjectPresentation/ProjectPresentation';
 
 const Ride = () => {
   // which project presentation is open (the poster that opened it gets focus back on close)
-  const [, setPresentation] = useState<number | null>(null);
+  const [presentation, setPresentation] = useState<number | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   return (
     <>
@@ -20,6 +21,7 @@ const Ride = () => {
         }}
       />
       <UiOverlay />
+      <ProjectPresentation index={presentation} onChange={setPresentation} onClose={() => setPresentation(null)} returnFocusTo={opener} />
     </>
   );
 };
