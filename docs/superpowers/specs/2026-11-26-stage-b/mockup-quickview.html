@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viktoriya Gromova — быстрый просмотр</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,700;0,800;1,700&family=Alegreya+Sans:wght@500;700;800&family=Caveat:wght@600&display=swap">
+<style>
+  :root { --ink: #2A1A1C; --title: #3A2218; --wood: #5A3A26; --brass: #C8954A; --rust: #8E3A22; --umber: #6B4325; --hoodie: #D95A2B; --cream: #FBEFDC; --paper: #F6ECDA; --night: #262746; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; color: var(--ink); font: 500 18px/1.5 "Alegreya Sans", system-ui, sans-serif; background: var(--paper) radial-gradient(120% 60% at 50% 0%, #FBF3E4, transparent) no-repeat; }
+  img { display: block; max-width: 100%; }
+  .px { shape-rendering: crispEdges; display: block; }
+  .wrap { width: min(1120px, 100% - 32px); margin: 0 auto; }
+  h1, h2, h3 { font-family: "Alegreya", serif; color: var(--title); margin: 0; }
+  a { color: inherit; }
+
+  /* header */
+  .top { position: sticky; top: 0; z-index: 10; background: rgba(246, 236, 218, .92); backdrop-filter: blur(6px); border-bottom: 1.5px solid rgba(107, 67, 37, .25); }
+  .top .wrap { display: flex; align-items: center; gap: 28px; height: 68px; font-family: "Alegreya", serif; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 21px; text-decoration: none; }
+  .brand svg { width: 28px; height: 25px; }
+  .links { display: flex; gap: 24px; font-weight: 700; font-size: 17px; }
+  .links a { text-decoration: none; }
+  .tools { margin-left: auto; display: flex; gap: 10px; }
+  .chip { height: 38px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--umber); border-radius: 999px; background: #FFF8EC; font: 700 15px "Alegreya", serif; color: var(--ink); text-decoration: none; cursor: pointer; }
+  .chip svg { width: 12px; height: 12px; }
+  .chip[aria-pressed="true"] { background: #F1DDB6; }
+  .chip b { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+  .chip span { opacity: .55; }
+  .chip.dark { background: var(--rust); border-color: var(--rust); color: var(--cream); }
+
+  /* shared */
+  section { padding: 64px 0; }
+  .sec-head { margin-bottom: 28px; }
+  .sec-head h2 { font-size: 46px; line-height: 1.05; }
+  .sec-head p { margin: 6px 0 0; font: italic 700 22px/1.3 "Alegreya", serif; color: var(--umber); }
+  .btn { height: 50px; padding: 0 22px; display: inline-flex; align-items: center; gap: 10px; border-radius: 12px; border: 2px solid var(--rust); font: 800 17px "Alegreya Sans", sans-serif; color: var(--rust); background: rgba(255, 249, 238, .85); box-shadow: 0 3px 0 rgba(90, 40, 20, .4); text-decoration: none; cursor: pointer; }
+  .btn.primary { background: var(--rust); color: var(--cream); }
+  .btn svg { width: 13px; height: 13px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 12px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; }
+  .painting { border: 22px solid transparent; border-image: url('/files/frame-wide.png') 84 / 22px stretch; background: #EAD3AC; box-shadow: 0 14px 24px -12px rgba(60, 30, 15, .5); }
+  .painting img { width: 100%; height: 100%; object-fit: cover; }
+  .tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+  .tags li, .tag { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border: 1.5px solid var(--umber); border-radius: 999px; background: rgba(255, 249, 238, .8); font: 700 15px "Alegreya Sans", sans-serif; color: var(--ink); }
+  .tags i { width: 7px; height: 7px; background: var(--brass); outline: 1.5px solid var(--umber); }
+
+  /* hero */
+  .hero { padding: 56px 0 40px; }
+  .badge { display: inline-flex; align-items: center; gap: 9px; height: 34px; padding: 0 14px 0 11px; border-radius: 999px; border: 1.5px solid rgba(107, 67, 37, .5); background: #FFF6E6; font-weight: 700; font-size: 15px; color: #4A2E1C; }
+  .badge svg { width: 11px; height: 11px; }
+  .hero h1 { font-size: 76px; line-height: .98; margin: 18px 0 8px; letter-spacing: -.01em; }
+  .hero .role { font: italic 700 30px/1.15 "Alegreya", serif; color: var(--umber); margin: 0 0 16px; }
+  .hero .lead { font-size: 20px; max-width: 54ch; margin: 0 0 26px; }
+  .hero .painting { margin-top: 40px; height: 360px; }
+  .hero .painting img { object-position: 30% 100%; }
+
+  /* about */
+  .about-grid { display: grid; grid-template-columns: 280px 1fr; gap: 56px; align-items: center; }
+  .photo .frame { position: relative; aspect-ratio: 1026 / 1407; }
+  .photo .frame > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .photo .pic { position: absolute; left: 9.84%; top: 10.31%; width: 80.41%; height: 79.31%; display: grid; place-items: center; text-align: center; padding: 16px; background: linear-gradient(160deg, #E8CFA6, #CFA877); color: var(--umber); font: italic 700 18px/1.3 "Alegreya", serif; }
+  .photo .sig { margin: 10px auto 0; width: 210px; height: 46px; display: grid; place-items: center; padding-bottom: 3px; background: url('/files/plate-catch.png') center / 100% 100% no-repeat; font: 600 24px/1 "Caveat", cursive; color: var(--title); }
+  .bio .path { font: italic 700 23px/1.25 "Alegreya", serif; color: var(--umber); margin: 0 0 12px; }
+  .bio .story { max-width: 58ch; margin: 0 0 18px; }
+  .princ { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 12px; max-width: 64ch; }
+  .princ li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; font-size: 17px; line-height: 1.45; }
+  .princ svg { width: 22px; height: 22px; margin-top: 3px; }
+
+  /* projects */
+  .project { display: grid; grid-template-columns: 170px 1fr 430px; grid-template-areas: "poster text dev"; gap: 40px; align-items: center; padding: 36px 0; border-top: 1.5px solid rgba(107, 67, 37, .25); }
+  .project:first-of-type { border-top: 0; padding-top: 8px; }
+  .poster { grid-area: poster; position: relative; aspect-ratio: 1026 / 1407; }
+  .poster img { position: absolute; }
+  .poster .art { left: 9.84%; top: 10.31%; width: 80.41%; height: 79.31%; object-fit: cover; }
+  .poster .fr { inset: 0; width: 100%; height: 100%; }
+  .p-text { grid-area: text; }
+  .p-head { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .p-head .thumb { display: none; width: 64px; flex: none; }
+  .p-text h3 { font-size: 46px; line-height: 1; }
+  .p-text h3 .dot { color: var(--hoodie); }
+  .p-text .tagline { margin: 6px 0 0; font: italic 700 21px/1.25 "Alegreya", serif; color: var(--umber); }
+  .p-text .desc { margin: 0 0 14px; max-width: 52ch; }
+  .p-text .tags { margin-bottom: 18px; }
+  .p-dev { grid-area: dev; }
+
+  /* skills */
+  .skills .board { border: 26px solid transparent; border-image: url('/files/frame-wide.png') 84 / 26px stretch; background: radial-gradient(120% 90% at 50% 30%, #FAEFD9, #F0DDBC 75%, #E6CCA2); padding: 22px 26px; box-shadow: 0 14px 24px -12px rgba(60, 30, 15, .5); }
+  .groups { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 36px; }
+  .group h3 { display: flex; align-items: center; gap: 8px; font-size: 20px; color: #4A2E1C; margin-bottom: 10px; }
+  .group h3 svg { width: 11px; height: 11px; }
+  .tag { position: relative; cursor: help; }
+  .tag.exploring i { background: transparent; }
+  .tip { position: absolute; z-index: 5; left: 50%; bottom: calc(100% + 11px); transform: translateX(-50%); width: min(250px, 80vw); padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--umber); background: #FFF6E6; box-shadow: 0 6px 14px rgba(60, 30, 15, .25); font: 500 15px/1.4 "Alegreya Sans", sans-serif; text-align: left; display: none; pointer-events: none; }
+  .tag:hover .tip, .tag:focus-visible .tip, .tag.show .tip { display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; font-weight: 700; font-size: 14px; color: var(--wood); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend i { width: 9px; height: 9px; background: var(--brass); outline: 1.5px solid var(--umber); }
+  .legend i.o { background: transparent; }
+
+  /* contact: the night chapter */
+  .contact { position: relative; padding: 72px 0 0; color: #F6E7CF; background: linear-gradient(180deg, #232444, #3D3762 70%); overflow: hidden; }
+  .contact .scene { display: block; width: 100%; height: 300px; object-fit: cover; object-position: 30% 100%; margin-top: -40px; }
+  .contact .card { position: relative; z-index: 1; max-width: 640px; border: 26px solid transparent; border-image: url('/files/frame-wide.png') 84 / 26px stretch; background: radial-gradient(120% 90% at 50% 30%, #FAEFD9, #F0DDBC 75%, #E6CCA2); color: var(--ink); padding: 20px 24px 16px; box-shadow: 0 0 80px rgba(255, 190, 110, .2); }
+  .contact h2 { font-size: 40px; line-height: 1.05; margin-bottom: 12px; }
+  .mail { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 6px 6px 6px 14px; border: 1.5px solid var(--umber); border-radius: 12px; background: rgba(255, 249, 238, .85); }
+  .mail span { flex: 1; font-weight: 700; overflow-wrap: anywhere; }
+  .copy { height: 40px; padding: 0 13px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 9px; background: var(--rust); color: var(--cream); font: 800 15px "Alegreya Sans", sans-serif; cursor: pointer; }
+  .copy svg { width: 13px; height: 13px; }
+  .contact .acts .btn { height: 44px; padding: 0 14px; font-size: 16px; }
+  .copyright { margin: 12px 0 0; font-size: 14px; color: #6B4F3A; }
+
+  /* phones: Quick view is the only mode below 768px */
+  @media (max-width: 767px) {
+    body { font-size: 17px; }
+    .top .wrap { height: 58px; gap: 12px; }
+    .links, .tools .quick { display: none; }
+    .brand { font-size: 18px; }
+    .chip { height: 34px; padding: 0 11px; font-size: 14px; }
+    section { padding: 44px 0; }
+    .sec-head h2 { font-size: 34px; }
+    .sec-head p { font-size: 19px; }
+    .hero { padding: 32px 0 28px; }
+    .hero h1 { font-size: 46px; }
+    .hero .role { font-size: 24px; }
+    .hero .lead { font-size: 18px; }
+    .hero .painting { height: 210px; margin-top: 28px; border-width: 14px; border-image-width: 14px; }
+    .about-grid { grid-template-columns: 1fr; gap: 28px; }
+    .photo { width: 210px; margin: 0 auto; }
+    .project { grid-template-columns: 1fr; grid-template-areas: "dev" "text"; gap: 18px; padding: 28px 0; }
+    .poster { display: none; }
+    .p-head .thumb { display: block; }
+    .p-text h3 { font-size: 36px; }
+    .skills .board { border-width: 16px; border-image-width: 16px; padding: 14px 12px; }
+    .groups { grid-template-columns: 1fr; gap: 18px; }
+    .contact { padding-top: 44px; }
+    .contact .card { border-width: 16px; border-image-width: 16px; padding: 14px 14px 12px; }
+    .contact h2 { font-size: 30px; }
+    .mail span { font-size: 16px; }
+    .contact .scene { height: 200px; margin-top: -24px; }
+    .btn { height: 46px; padding: 0 16px; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#hero"><svg class="px" data-px="cat"></svg>Viktoriya Gromova</a>
+  <nav class="links"><a href="#projects">Проекты</a><a href="#skills">Навыки</a><a href="#about">Обо мне</a><a href="#contact">Контакты</a></nav>
+  <div class="tools">
+    <button class="chip quick" aria-pressed="true"><svg class="px" data-px="check" data-c="#8E3A22"></svg>Быстрый просмотр</button>
+    <button class="chip">EN<span>·</span><b>RU</b></button>
+    <a class="chip dark" href="#">Резюме</a>
+  </div>
+</div></header>
+
+<main>
+  <section class="hero" id="hero"><div class="wrap">
+    <span class="badge"><svg class="px" data-px="dot"></svg>Открыта к предложениям</span>
+    <h1>Привет, я Виктория.</h1>
+    <p class="role">Frontend-разработчик</p>
+    <p class="lead">Создаю продуманные цифровые интерфейсы на React и TypeScript — с архитектурным вниманием к структуре и деталям. До frontend я занималась архитектурным проектированием и генпланами.</p>
+    <div class="acts">
+      <a class="btn primary" href="#projects">Посмотреть проекты</a>
+      <a class="btn" href="#about">Обо мне</a>
+      <a class="btn" href="#">Скачать резюме<svg class="px" data-px="down" data-c="#8E3A22"></svg></a>
+    </div>
+    <div class="painting"><img src="/files/qv-strip-hero.jpg" alt="Белый грузовичок с котом в кузове едет по дороге на фоне гор Алматы и Кок-Тобе"></div>
+  </div></section>
+
+  <section id="about"><div class="wrap about-grid">
+    <div class="photo">
+      <div class="frame"><div class="pic">Здесь будет твоё фото</div><img src="/files/frame-poster.png" alt=""></div>
+      <div class="sig">Viktoriya · Almaty</div>
+    </div>
+    <div class="bio">
+      <div class="sec-head" style="margin-bottom:10px"><h2>Обо мне</h2></div>
+      <p class="path">Архитектор-генпланист → Frontend-разработчик</p>
+      <p class="story">До frontend я проектировала генпланы и городскую среду. Теперь переношу тот же системный подход в цифровые продукты: понятная структура, масштабируемая архитектура и удобные сценарии.</p>
+      <ul class="princ">
+        <li><svg class="px" data-px="plan" data-c="#8E3A22"></svg><span><b>Архитектурное мышление.</b> Чистая структура приложения по Feature-Sliced Design, предсказуемый стейт и масштабируемые компоненты.</span></li>
+        <li><svg class="px" data-px="hand"></svg><span><b>Чутьё к продукту и интерфейсу.</b> Типографика, микровзаимодействия и сценарии, в которых пользователю удобно.</span></li>
+        <li><svg class="px" data-px="code" data-c="#8E3A22"></svg><span><b>Инженерная дисциплина.</b> Строгий TypeScript, продуманный серверный кэш (TanStack Query, RTK Query) и внимание к производительности.</span></li>
+      </ul>
+      <div class="acts"><a class="btn primary" href="#">Скачать резюме<svg class="px" data-px="down" data-c="#FBEFDC"></svg></a><a class="btn" href="#contact">Написать мне</a></div>
+    </div>
+  </div></section>
+
+  <section id="projects"><div class="wrap">
+    <div class="sec-head"><h2>Избранные проекты</h2><p>То, что я создала</p></div>
+    <div id="projectList"></div>
+  </div></section>
+
+  <section class="skills" id="skills"><div class="wrap">
+    <div class="sec-head"><h2>Мой стек и инструменты</h2><p>Фундамент в кузове — современный продакшен-стек внутри</p></div>
+    <div class="board">
+      <div class="groups" id="groups"></div>
+      <div class="legend"><span><i></i>в работе и pet-проектах</span><span><i class="o"></i>изучаю сейчас</span></div>
+    </div>
+  </div></section>
+
+  <section class="contact" id="contact">
+    <div class="wrap"><div class="card">
+      <h2>Давайте создадим что‑нибудь интересное.</h2>
+      <p style="margin:0 0 16px">Ищете frontend-разработчика в команду или на проект? Есть интересная задача или предложение? Буду рада пообщаться.</p>
+      <div class="mail"><span>email@example.com</span><button class="copy"><svg class="px" data-px="copy" data-c="#FBEFDC"></svg>Копировать</button></div>
+      <div class="acts">
+        <a class="btn" href="#">Telegram<svg class="px" data-px="out" data-c="#8E3A22"></svg></a>
+        <a class="btn" href="#">LinkedIn<svg class="px" data-px="out" data-c="#8E3A22"></svg></a>
+        <a class="btn" href="#">GitHub<svg class="px" data-px="out" data-c="#8E3A22"></svg></a>
+        <a class="btn primary" href="#">Резюме, PDF<svg class="px" data-px="down" data-c="#FBEFDC"></svg></a>
+      </div>
+      <p class="copyright">© Viktoriya Gromova · Алматы · 2026</p>
+    </div></div>
+    <img class="scene" src="/files/qv-strip-contact.jpg" alt="Грузовичок припаркован у ограждения, впереди ночные огни Алматы и табличка «Спасибо, что заглянули!»">
+  </section>
+</main>
+<script>
+  const P = [
+    { id: 'ritm', title: 'Ritm<span class="dot">.</span>', tagline: 'Твоя тренировка. Твой ритм.', desc: 'Веб-приложение для зала: шаблоны тренировок, история рабочих весов, таймеры отдыха и замеры прогресса. Ставится на телефон как приложение.',
+      tags: ['React', 'TypeScript', 'TanStack Query', 'PWA', 'SCSS Modules'], acts: '<a class="btn primary" href="https://ritmfit.app/welcome">Открыть приложение</a><a class="btn" href="#">О проекте</a>' },
+    { id: 'tmdb', title: 'TMDB', tagline: 'Поиск и подбор фильмов', desc: 'Каталог фильмов на данных TMDB: подборки, фильтры по жанрам и рейтингу, поиск, избранное и подробная страница фильма с актёрами.',
+      tags: ['React', 'TypeScript', 'RTK Query', 'REST API', 'Ant Design'], acts: '<a class="btn primary" href="https://gromova-tmdb.vercel.app/">Открыть демо</a><a class="btn" href="#">GitHub<svg class="px" data-px="out" data-c="#8E3A22"></svg></a>' },
+    { id: 'catch', title: 'Catch the Google', tagline: 'Пиксельная мини-игра на двоих', desc: 'Игра на чистом JavaScript: двое ловят логотип Google на поле, пока он прыгает по клеткам. Свой игровой цикл, таймеры, пауза и подсчёт очков.',
+      tags: ['JavaScript ES6+', 'DOM API', 'Game Loop', 'Event Handling', 'CSS Animations'], acts: '<a class="btn primary" href="#">Играть</a><a class="btn" href="#">GitHub<svg class="px" data-px="out" data-c="#8E3A22"></svg></a>' },
+  ];
+  document.getElementById('projectList').innerHTML = P.map((p) => `
+    <article class="project">
+      <div class="poster"><img class="art" src="/files/poster-${p.id}.jpg" alt=""><img class="fr" src="/files/frame-poster.png" alt=""></div>
+      <div class="p-text">
+        <div class="p-head"><img class="thumb" src="/files/poster-${p.id}.jpg" alt=""><div><h3>${p.title}</h3><p class="tagline">${p.tagline}</p></div></div>
+        <p class="desc">${p.desc}</p>
+        <ul class="tags">${p.tags.map((t) => `<li><i></i>${t}</li>`).join('')}</ul>
+        <div class="acts">${p.acts}</div>
+      </div>
+      <img class="p-dev" src="/files/qv-dev-${p.id}.png" alt="Экраны ${p.id === 'ritm' ? 'Ritm' : p.id === 'tmdb' ? 'TMDB' : 'Catch the Google'} на телефоне и ноутбуке">
+    </article>`).join('');
+  const SK = [
+    ['Основа и фреймворки', [['React 19', 0, 'Ritm, TMDB и этот сайт.'], ['TypeScript', 0, 'Строгая типизация во всех проектах.'], ['JavaScript ES6+', 0, 'Catch the Google без фреймворков.'], ['Next.js', 1, 'Изучаю роутинг и серверный рендеринг.'], ['HTML5 / Semantic Web', 0, 'Семантика и доступность.']]],
+    ['Состояние и данные', [['Redux Toolkit', 0, 'Глобальное состояние в TMDB.'], ['RTK Query', 0, 'TMDB: кэш и пагинация.'], ['TanStack Query', 0, 'Кэш, инвалидация и кастомные хуки в Ritm и Task Manager.'], ['REST API / Axios', 0, 'TMDB API.']]],
+    ['Архитектура и стили', [['Feature-Sliced Design', 0, 'Ritm и этот сайт.'], ['SCSS / CSS Modules', 0, 'Ritm и этот сайт.'], ['Ant Design', 0, 'Интерфейс TMDB.'], ['Responsive & Pixel-Perfect UI', 0, 'От телефона до широкого экрана.']]],
+    ['Инструменты', [['Git / GitHub', 0, 'Во всех проектах.'], ['Vite', 0, 'Сборка проектов.'], ['pnpm', 0, 'Пакетный менеджер.'], ['ESLint / Prettier / Husky', 0, 'Проверки перед коммитом.'], ['Figma', 0, 'Макеты и прототипы.']]],
+  ];
+  document.getElementById('groups').innerHTML = SK.map(([g, tags]) => `<div class="group"><h3><svg class="px" data-px="sq"></svg>${g}</h3><ul class="tags" style="gap:7px">${tags.map(([n, ex, tip]) =>
+    `<li style="all:unset"><button class="tag${ex ? ' exploring' : ''}"><i></i>${n}<span class="tip" role="tooltip">${tip}</span></button></li>`).join('')}</ul></div>`).join('');
+  // keep an open tooltip inside the screen: shift it sideways when the tag sits near an edge
+  const clamp = (b) => { const t = b.querySelector('.tip'); t.style.marginLeft = '0px'; const r = t.getBoundingClientRect(); if (!r.width) return;
+    const shift = r.right > innerWidth - 8 ? innerWidth - 8 - r.right : r.left < 8 ? 8 - r.left : 0; t.style.marginLeft = `${shift}px`; };
+  document.querySelectorAll('.tag').forEach((b) => {
+    b.addEventListener('click', () => { document.querySelectorAll('.tag.show').forEach((o) => o !== b && o.classList.remove('show')); b.classList.toggle('show'); clamp(b); });
+    b.addEventListener('mouseenter', () => clamp(b)); b.addEventListener('focus', () => clamp(b));
+  });
+  const PX = {
+    cat: ['#......#..', '##....##..', '########..', '#o####o#..', '########..', '.######...', '.#######.#', '.########.', '.##.##.#..'],
+    dot: ['.GG.', 'GGGG', 'GGGG', '.GG.'], down: ['..##..', '..##..', '..##..', '######', '.####.', '..##..', '......', '######'],
+    out: ['..#####', '.....##', '....#.#', '...#..#', '..#....', '.#.....', '#......'], copy: ['..#####', '..#...#', '#####.#', '#...#.#', '#...###', '#...#..', '#####..'],
+    check: ['......#', '.....##', '#...##.', '##.##..', '.###...', '..#....'], plan: ['###.###', '#.#.#.#', '###.###', '.......', '###.###', '#.#.#.#', '###.###'],
+    hand: ['....##.....', '...#ww#....', '...#ww#....', '...#ww###..', '...#ww#ww##', '##.#ww#ww#w#', '#w##wwwwww#w#', '#ww#wwwwwwww#', '.#wwwwwwwwww#', '..#wwwwwwwww#', '..#wwwwwwww#.', '...#wwwwwww#.', '....#######..'],
+    code: ['...#..##...', '..#...#.#..', '.#...#...#.', '#....#....#', '.#...#...#.', '..#.#...#..', '...##..#...'], sq: ['gg', 'gg'],
+  };
+  const COL = { '#': '#2A1A1C', o: '#EDBE6C', w: '#FBEFDC', G: '#5E9B4A', g: '#C8954A' };
+  document.querySelectorAll('svg[data-px]').forEach((svg) => {
+    const map = PX[svg.dataset.px];
+    svg.setAttribute('viewBox', `0 0 ${Math.max(...map.map((r) => r.length))} ${map.length}`); svg.setAttribute('aria-hidden', 'true');
+    map.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch === '.') return;
+      const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', 1); r.setAttribute('height', 1);
+      r.setAttribute('fill', svg.dataset.c || COL[ch]); svg.appendChild(r);
+    }));
+  });
+</script>
+</body>
+</html>

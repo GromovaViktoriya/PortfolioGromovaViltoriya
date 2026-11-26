@@ -1,0 +1,149 @@
+
+/* Import once globally. Load real Cyrillic + Latin font faces via existing pipeline. */
+:root {
+  --font-display: 'Unbounded', 'Onest', sans-serif;
+  --font-ui: 'Onest', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-note: 'Caveat', cursive;
+  --ink:#251d36; --ink-soft:#443852; --paper:#fff0da; --paper-light:#fff7eb;
+  --lavender:#c5aaeb; --lavender-soft:#e4d5f5; --violet:#76569e; --violet-dark:#584078;
+  --coral:#f47461; --star:#f9d77b; --route-line:#9c86ba;
+  --night-ink:#f9ebd9; --night-muted:#d8cde5; --night-bg:#24243e; --night-surface:#35334f;
+  --ui-text:var(--ink); --ui-muted:var(--ink-soft); --cat-eye:var(--paper);
+  --gutter:clamp(20px,4vw,72px); --header-h:96px;
+  --duration-ui:180ms; --ease-ui:cubic-bezier(.2,.75,.25,1);
+  --pixel-shape:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px),0 8px,4px 8px,4px 4px,8px 4px);
+}
+[data-theme='night'] {--ui-text:var(--night-ink);--ui-muted:var(--night-muted);--route-line:#b5a6d3;--cat-eye:var(--night-bg);}
+@media(max-width:1050px){:root{--header-h:140px;}}
+
+
+
+/* Scoped UI only. Do not apply these styles to the animated world or project frames. */
+.header,.scene,.aboutDialog {font-family:var(--font-ui);color:var(--ui-text);box-sizing:border-box;}
+.header *, .scene *, .aboutDialog * {box-sizing:border-box;}
+.header button,.scene button,.aboutDialog button {font:inherit;cursor:pointer;}
+.header :focus-visible,.scene :focus-visible,.aboutDialog :focus-visible {outline:3px solid var(--violet);outline-offset:5px;}
+[data-theme='night'] .header :focus-visible,.contact :focus-visible {outline-color:var(--star);}
+.pixel,.doodle {display:inline-block;flex:none;pointer-events:none;vertical-align:middle;}
+.star{color:var(--star)} .heart{color:#e9a2b9} .cursor{color:var(--paper)} .paw{color:#e9a2b9} .cat{color:var(--ui-text)}
+.accent{color:var(--coral)}
+/* Header — deliberately no enclosing border or separators. */
+.header{position:fixed;z-index:var(--portfolio-header-z,50);inset:0 0 auto;display:grid;grid-template-columns:minmax(215px,1fr) minmax(260px,1.4fr) auto;align-items:center;gap:clamp(16px,2vw,36px);padding:20px var(--gutter);pointer-events:none;transition:color var(--duration-ui);}
+.header > *{pointer-events:auto;}
+.brand{display:flex;align-items:center;gap:12px;justify-self:start;text-align:left;background:none;border:0;color:inherit;min-height:44px;padding:0;}
+.brandLogo{width:38px;height:38px;object-fit:contain;flex:none;}
+.brand strong{display:block;font-size:clamp(18px,1.65vw,25px);font-weight:800;letter-spacing:-.025em;line-height:1.12;}
+.brand small{display:block;font-size:10px;letter-spacing:.16em;font-weight:500;margin-top:5px;}
+.route ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;}
+.route ol::before{content:'';position:absolute;top:12px;left:12.5%;right:12.5%;border-top:1.5px dashed var(--route-line);pointer-events:none;}
+.route li{min-width:0;position:relative;}
+.route button{display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;min-height:44px;padding:5px 2px 2px;border:0;background:none;color:inherit;font-size:clamp(12px,1.05vw,16px);font-weight:500;line-height:1.15;}
+.route button[aria-current]{font-weight:750;}
+.routeDot{width:15px;height:15px;border:1.5px solid currentColor;border-radius:50%;background:var(--route-dot-bg,#ead0e5);position:relative;z-index:1;}
+.currentDot::after{content:'';position:absolute;inset:2px;border-radius:50%;background:currentColor;}
+[data-theme='night'] .routeDot{background:var(--night-bg);}
+.headerActions{display:flex;gap:10px;align-items:center;justify-content:flex-end;}
+.locale{display:flex;align-items:center;border:1px solid var(--route-line);border-radius:999px;padding:0 6px;gap:1px;}
+.locale button{background:none;border:0;padding:0 6px;min-height:44px;color:inherit;font-size:13px;}
+.locale button[aria-pressed='true']{font-weight:800;text-decoration:underline;text-underline-offset:5px;}
+.cv{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--violet);color:var(--paper-light);font-weight:750;text-decoration:none;white-space:nowrap;}
+.cv:hover{background:var(--violet-dark);}
+.quick{border:0;background:none;text-decoration:underline;text-underline-offset:4px;color:inherit;min-height:44px;font-size:12px!important;max-width:100px;}
+/* Pixel buttons — clip only decorative layers, never the actual focusable element. */
+.button{--fill:var(--ink);--border:var(--paper);--fg:var(--paper-light);--shadow:var(--lavender);position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:12px 24px;border:0;border-radius:10px;color:var(--fg);background:var(--fill);box-shadow:inset 0 0 0 1.5px var(--border),4px 5px 0 var(--shadow);font-family:var(--font-ui);font-size:clamp(15px,1.3vw,18px)!important;font-weight:750!important;line-height:1.2;text-align:center;text-decoration:none;transition:transform var(--duration-ui) var(--ease-ui),filter var(--duration-ui);}
+.button.secondary{--fill:var(--paper);--border:var(--ink);--fg:var(--ink);--shadow:var(--ink);}
+.button.lavender{--fill:var(--lavender);--border:var(--ink);--fg:var(--ink);--shadow:var(--violet-dark);}
+.button.quiet{--fill:transparent;--border:transparent;--shadow:transparent;--fg:var(--ui-text);text-decoration:underline;text-underline-offset:5px;}
+.pixelButton:not(.quiet){background:none;box-shadow:none;filter:drop-shadow(4px 5px 0 var(--shadow));}
+.pixelButton:not(.quiet)::before,.pixelButton:not(.quiet)::after{content:'';position:absolute;z-index:-1;clip-path:var(--pixel-shape);pointer-events:none;}
+.pixelButton:not(.quiet)::before{inset:0;background:var(--border);}
+.pixelButton:not(.quiet)::after{inset:2px;background:var(--fill);}
+.button:hover:not(:disabled){transform:translateY(-2px);}
+.button:active:not(:disabled){transform:translate(2px,3px);}
+.button:disabled{opacity:.55;cursor:not-allowed;}
+.actions{display:flex;align-items:center;gap:clamp(12px,1.6vw,24px);flex-wrap:wrap;}
+/* Title: two independent cut-paper backgrounds, editable semantic text. */
+.title,.plainTitle,.nightTitle{font-family:var(--font-display);font-weight:800;font-size:clamp(32px,4.1vw,72px);line-height:1.08;letter-spacing:-.045em;margin:0;}
+.title{display:flex;align-items:flex-start;flex-direction:column;gap:.08em;color:var(--ink);}
+.heroTitle{font-size:clamp(42px,6.25vw,110px);line-height:1.03;}
+.paperLine{display:inline-block;position:relative;isolation:isolate;padding:.025em .13em .09em;max-width:100%;}
+.paperLine::before,.paperLine::after{content:'';position:absolute;inset:-.02em -.08em -.035em;z-index:-1;clip-path:polygon(1% 5%,99% 0,100% 93%,0 100%);pointer-events:none;}
+.paperLine::before{background:var(--lavender);transform:translate(.045em,.13em) rotate(-1.4deg);}
+.paperLine::after{background:var(--paper) var(--paper-texture,none) repeat;transform:rotate(-1.8deg);}
+.paperLine:nth-child(even){margin-left:.55em;}
+.paperLine:nth-child(even)::after{transform:rotate(-1deg);clip-path:polygon(2% 6%,99% 0,100% 95%,0 100%);}
+.roleBubble{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-height:62px;padding:11px 20px 21px;color:var(--ink);font-family:var(--font-mono);font-size:clamp(15px,1.8vw,29px);line-height:1.3;text-align:center;}
+.bubbleShape{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none;}
+/* UI overlays — only mount inside a viewport-space layer, never inside translated panorama. */
+.scene{position:absolute;inset:0;pointer-events:none;}
+.scene button,.scene a{pointer-events:auto;}
+.heroContent{position:absolute;top:clamp(125px,18vh,190px);left:30%;right:11%;display:flex;flex-direction:column;align-items:center;gap:clamp(22px,3vh,38px);}
+.heroHeading{position:relative;align-self:stretch;width:max-content;max-width:100%;}
+.heroStar{position:absolute;right:12%;top:-20px;transform:rotate(4deg);}
+.heroSmallStar{position:absolute;right:21%;top:22px;}
+.heroRays{position:absolute;right:-27px;bottom:36%;transform:rotate(160deg);}
+.roleRow{display:flex;align-items:center;gap:14px;max-width:100%;}
+.roleRow>.doodle{width:35px;}
+.codeNote{position:absolute;top:19%;right:3%;transform:rotate(-7deg);padding:15px 17px;border:1px solid var(--violet);background:rgba(255,240,218,.65);border-radius:9px;color:var(--ink);pointer-events:none;}
+.codeNote code{font:400 clamp(10px,.85vw,14px)/1.55 var(--font-mono);white-space:pre;display:grid;}
+.codeNote b{color:var(--violet-dark);font-weight:500}.codeNote em{color:#a83d37;font-style:normal;}
+.noteHeart{position:absolute;right:-16px;bottom:-18px;filter:drop-shadow(2px 2px 0 var(--paper));}
+.stamp{position:absolute;top:17%;right:3%;width:clamp(80px,10vw,150px);transform:rotate(-9deg);pointer-events:none;}
+/* About — native dialog, scrollable interior, separate backing shape. */
+.aboutDialog{border:0;background:transparent;padding:18px 22px 24px;color:var(--ink);width:min(92vw,1120px);max-width:none;max-height:calc(100dvh - 32px);overflow:auto;margin:auto;}
+.aboutDialog::backdrop{background:rgba(37,29,54,.32);}
+.aboutBacking{position:relative;isolation:isolate;}
+.aboutBacking::before{content:'';position:absolute;inset:0;transform:translate(10px,12px) rotate(1deg);background:var(--lavender);clip-path:polygon(1% 3%,17% 0,32% 3%,49% 0,77% 3%,98% 0,100% 88%,98% 98%,69% 100%,43% 97%,1% 100%);z-index:-1;}
+.aboutPaper{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.35fr);gap:clamp(26px,4vw,60px);align-items:center;padding:clamp(28px,5vw,64px);}
+.aboutPaper::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--paper) var(--paper-texture,none) repeat;clip-path:polygon(1% 3%,15% 0,31% 3%,50% 0,78% 2%,98% 0,100% 35%,98% 95%,71% 99%,48% 97%,29% 100%,0 95%,1% 55%);}
+.close{position:absolute;top:14px;right:16px;width:44px;height:44px;display:grid;place-items:center;color:var(--ink);background:var(--paper-light);border:2px solid var(--ink);border-radius:9px;box-shadow:3px 4px 0 var(--lavender);font-size:28px!important;line-height:1;z-index:2;}
+.polaroid{position:relative;margin:0;background:var(--paper-light);padding:12px 12px 18px;box-shadow:3px 6px 18px #251d3629;transform:rotate(-5deg);}
+.photo,.photoPlaceholder{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--lavender-soft);}
+.photoPlaceholder{display:grid;place-items:center;color:var(--ink-soft);text-align:center;font-size:14px;}
+.polaroid figcaption{text-align:center;font:600 clamp(19px,2vw,28px)/1.2 var(--font-note);margin-top:10px;}
+.tape,.tapeImage{position:absolute;z-index:1;top:-15px;left:28%;width:44%;transform:rotate(-5deg);}
+.tape{background:var(--lavender);color:var(--paper-light);padding:7px;text-align:center;clip-path:polygon(0 0,98% 3%,95% 25%,100% 45%,96% 70%,100% 100%,1% 95%,4% 70%,0 50%,5% 25%);}
+.photoHeart{position:absolute;bottom:35px;right:-10px;filter:drop-shadow(2px 2px 0 var(--paper));}
+.aboutCopy{min-width:0;display:grid;justify-items:start;gap:16px;}
+.aboutCopy .plainTitle{font-size:clamp(34px,4.6vw,76px);}
+.aboutCopy .roleBubble{font-size:clamp(13px,1.3vw,20px);min-height:49px;}
+.aboutCopy p{font-size:clamp(16px,1.25vw,19px);line-height:1.55;margin:0;}
+.tags,.skillChoices{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px;}
+.tags li,.skillChoices button{display:flex;align-items:center;gap:7px;color:var(--ink);background:var(--paper-light);border:1px solid var(--ink-soft);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;}
+.tagIcon{display:inline-flex;align-items:center;}
+.tagIcon svg{width:17px;height:17px;}
+/* Projects / Skills: keep UI over sky and actual interactive posters / boxes in world. */
+.sceneIntro{inset:auto;top:clamp(130px,18vh,200px);left:var(--scene-intro-left,12%);right:var(--scene-intro-right,15%);max-width:850px;}
+.sceneIntro p{font-size:clamp(16px,1.4vw,20px);line-height:1.5;max-width:46ch;color:var(--ui-text);}
+.eyebrow{display:block;font:500 13px/1.3 var(--font-mono);letter-spacing:.12em;margin-bottom:15px;}
+.skillsPanel{position:absolute;top:var(--skills-top,23%);right:var(--skills-right,6%);width:min(38vw,440px);color:var(--ink);font-family:var(--font-ui);display:grid;gap:16px;pointer-events:none;}
+.skillsPanel h3{font-size:15px;margin:0 0 8px;}
+.skillChoices button{cursor:pointer;min-height:44px;pointer-events:auto;font-family:var(--font-ui);}
+.skillChoices button[aria-pressed='true']{background:var(--lavender);box-shadow:2px 3px 0 var(--ink);}
+.skillNote{padding:15px 19px;background:var(--paper);border:1px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--lavender);}
+.skillNote p{line-height:1.5;margin:5px 0 0;font-size:15px;}
+/* Night Contact: no new background image, just readable UI. */
+.contactContent{position:absolute;top:clamp(140px,19vh,205px);left:12%;right:12%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;color:var(--night-ink);}
+.nightTitle{font-size:clamp(34px,5vw,86px);max-width:16ch;color:var(--night-ink);}
+.contactContent p{max-width:55ch;line-height:1.55;font-size:clamp(16px,1.5vw,22px);margin:0;color:var(--night-muted);}
+.contactStar{position:absolute;right:14%;top:-16px;}
+.emailRow{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:10px;padding:6px 8px 6px 16px;border:1px solid var(--lavender);border-radius:12px;background:var(--night-surface);max-width:100%;}
+.emailRow a{color:var(--night-ink);overflow-wrap:anywhere;text-underline-offset:4px;font-weight:600;}
+.emailRow button{min-height:44px;padding:8px 14px;border:0;border-radius:8px;background:var(--lavender);color:var(--ink);font-weight:700;}
+.copyStatus{min-height:1.2em;font-size:13px;color:var(--night-muted);}
+.backHome{min-height:44px;padding:8px;border:0;background:none;color:var(--night-ink);text-decoration:underline;text-underline-offset:5px;}
+.nightStars{position:absolute;inset:12% 3% 25%;pointer-events:none;}
+.nightStars span{position:absolute;left:var(--x);top:var(--y);width:var(--sz);height:var(--sz);border-radius:50%;background:var(--night-ink);opacity:.6;}
+@media(max-width:1200px){.codeNote,.stamp{display:none}.heroContent{right:8%}.heroTitle{font-size:clamp(38px,6.4vw,100px)}.heroStar{width:34px;height:34px}.heroSmallStar{display:none}}
+@media(max-width:1050px){.header{grid-template-columns:1fr auto;gap:6px 16px;padding-block:12px}.route{grid-row:2;grid-column:1/-1}.headerActions{grid-column:2;grid-row:1}.heroContent{left:22%;right:7%;top:calc(var(--header-h) + 20px)}.sceneIntro,.contactContent{top:calc(var(--header-h) + 24px)}.skillsPanel{top:var(--skills-top-mobile,36%);width:min(42vw,400px)} }
+@media(max-width:650px){.header{padding-inline:14px}.brand{gap:6px}.brandLogo{width:26px;height:26px}.brand strong{font-size:16px}.brand small{font-size:8px;letter-spacing:.08em}.headerActions{gap:4px;flex-wrap:wrap}.locale{padding-inline:1px}.locale button{padding-inline:4px;font-size:11px}.cv{padding-inline:10px;font-size:12px}.quick{max-width:75px;font-size:10px!important}.route button{font-size:11px}.heroContent{left:6%;right:6%;gap:20px;top:calc(var(--header-h) + 12px)}.heroTitle{font-size:clamp(28px,8vw,48px)}.paperLine:nth-child(even){margin-left:.15em}.heroRays,.heroStar,.roleRow>.doodle{display:none}.roleBubble{min-height:52px;font-size:14px;padding-inline:14px}.actions{justify-content:center;gap:12px}.button{padding-inline:16px;min-height:48px}.aboutDialog{width:98vw;padding:10px 14px 18px}.aboutPaper{grid-template-columns:1fr;padding:52px 24px 30px;gap:26px}.polaroid{width:min(52vw,230px);justify-self:center}.photo,.photoPlaceholder{aspect-ratio:4/3}.aboutCopy{gap:12px}.sceneIntro{left:6%;right:6%;}.sceneIntro .title{font-size:clamp(26px,7vw,44px)}.skillsPanel{position:absolute;left:6%;right:6%;width:auto;top:var(--skills-top-mobile,40%);max-height:36%;overflow:auto;pointer-events:auto;background:rgba(255,240,218,.93);padding:12px;border-radius:10px;}.contactContent{left:6%;right:6%;gap:14px}.contactStar{display:none}.nightTitle{font-size:clamp(30px,8vw,50px)} }
+/* For short/mobile viewports the host should choose its accessible static quick-view layout. */
+@media(max-height:620px) and (min-width:651px){.heroContent{top:calc(var(--header-h) + 5px);gap:14px}.heroTitle{font-size:clamp(35px,5.5vw,68px)}.roleBubble{min-height:48px;font-size:17px}.contactContent{top:calc(var(--header-h) + 4px);gap:10px}.nightTitle{font-size:clamp(32px,4vw,52px)}}
+@media(prefers-reduced-motion:reduce){.header,.button{transition:none}.button:hover,.button:active{transform:none}}
+
+/* Optional HTML lettering over the EXISTING world-space sign PNG. Adjust fractions to actual sign. */
+.roadsideSign{position:relative;width:100%;font-family:var(--font-ui);color:var(--paper-light);pointer-events:none;}
+.roadsideSign img{display:block;width:100%;height:auto;}
+.roadsideSign span{position:absolute;inset:var(--sign-text-inset,12% 10% 43%);display:grid;place-items:center;text-align:center;font-weight:800;font-size:var(--sign-text-size,clamp(10px,1.2vw,20px));line-height:1.15;text-shadow:0 1px 1px var(--ink);}
+
