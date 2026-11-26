@@ -33,4 +33,18 @@ describe('decor components', () => {
     const halo = render(<div><span ref={anchor}>x</span><SlashBars anchor={anchor} from="center" bars={bars} halo /></div>);
     expect(halo.container.querySelectorAll('rect')).toHaveLength(4);
   });
+
+  it('inherits visibility so hidden stop blocks hide their decor too', () => {
+    const anchor = createRef<HTMLSpanElement>();
+    const { container } = render(
+      <div>
+        <span ref={anchor}>x</span>
+        <Burst anchor={anchor} corner="tr" dx={0} dy={0} angle={-40} />
+        <SlashBars anchor={anchor} from="center" bars={[[0, 0, 10, 4, 0]]} />
+      </div>,
+    );
+    for (const el of container.querySelectorAll<HTMLElement>('span[aria-hidden="true"]')) {
+      expect(el.style.visibility).not.toBe('visible');
+    }
+  });
 });
