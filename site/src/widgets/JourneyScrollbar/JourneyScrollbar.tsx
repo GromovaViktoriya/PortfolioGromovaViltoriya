@@ -111,10 +111,10 @@ const ScrollbarView = ({ range, version = 0, theme, hidden = false, label, value
       {hint && !started && (
         <div className={css.hint} aria-hidden="true">
           <span className={css.hintText}>{hint}</span>
-          {/* hand-drawn looped arrow (after the approved sketch): from the note, with a loop, to the truck */}
-          <svg className={css.arrow} viewBox="0 0 120 50" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 44C18 22 46 8 68 15C81 19 84 33 72 37C60 41 55 29 64 22C77 12 98 10 113 10" />
-            <path d="M105 4.5L113 10L105.5 16" />
+          {/* hand-drawn looped arrow (after the approved sketch): from the end of the note, a loop, down to the truck */}
+          <svg className={css.arrow} viewBox="0 0 90 50" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 8C24 1 46 6 51 21C55 33 43 39 38 31C33 23 47 18 59 24C69 29 77 35 84 40" />
+            <path d="M75.5 39.5L84 40L80.5 32" />
           </svg>
         </div>
       )}
