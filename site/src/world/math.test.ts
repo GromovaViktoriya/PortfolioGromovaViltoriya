@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { snapPx, worldScale } from './scale';
-import { GALLERY_TRUCK_X, STOPS, TUNNEL_CRUISE, buildRoute, cameraXFor, progressAtTruckX, routeAt, scrollLengthPx } from './route';
+import { GALLERY_STOPS, GALLERY_TRUCK_X, ROUTE, STOPS, buildRoute, cameraXFor, progressAtTruckX, routeAt, scrollLengthPx } from './route';
+import { litPoster } from './gallery';
 import { wheelRotationDeg } from './wheel';
 import { ENTRY_X, EXIT_FRONT_X, EXIT_X, FADE, NIGHT_FADE, NIGHT_ON_X, headlightsAt, tunnelState } from './tunnel';
 
@@ -25,31 +26,22 @@ describe('snapPx', () => {
 describe('buildRoute / routeAt', () => {
   const route = buildRoute(STOPS);
 
-  it('stops only at hero, skills and contact — the tunnel gallery has no stops', () => {
-    const dwells = route.segments.filter((s) => s.kind === 'dwell').map((s) => s.stop);
-    expect(dwells).toEqual(['hero', 'skills', 'contact']);
-    expect(route.segments.filter((s) => s.kind === 'travel').map((s) => s.ease)).toEqual(['in', 'linear', 'out', 'inOut']);
+  const dwells = route.segments.filter((s) => s.kind === 'dwell');
+
+  it('stops at hero, briefly before each poster, then at skills and contact', () => {
+    expect(dwells.map((d) => d.stop ?? null)).toEqual(['hero', null, null, null, 'skills', 'contact']);
+    expect(dwells.slice(1, 4).map((d) => d.from)).toEqual(GALLERY_STOPS);
     expect(route.totalUnits).toBeCloseTo(route.segments.reduce((a, s) => a + (s.end - s.start), 0), 6);
   });
 
-  const speedAt = (x: number, side: -1 | 1) => {
-    const p = progressAtTruckX(route, x);
-    const h = 1e-5 * side;
-    return Math.abs(routeAt(route, p + h).truckX - routeAt(route, p).truckX) / Math.abs(h);
-  };
-
-  it('enters and leaves the gallery cruise without a jump in speed', () => {
-    for (const x of [TUNNEL_CRUISE.from, TUNNEL_CRUISE.to]) {
-      const before = speedAt(x - 0.5, -1);
-      const after = speedAt(x + 0.5, 1);
-      expect(Math.abs(before - after) / after).toBeLessThan(0.03);
-    }
+  it('keeps the poster stops light and the skills stop long', () => {
+    for (const d of dwells.slice(1, 4)) expect(d.end - d.start).toBeCloseTo(ROUTE.posterDwellUnits, 6);
+    const skills = dwells[4];
+    expect(skills.end - skills.start).toBeGreaterThanOrEqual(2 * (dwells[0].end - dwells[0].start));
   });
 
-  it('drives through the gallery at a constant speed', () => {
-    const v = [2300, 3000, 3700].map((x) => speedAt(x, 1));
-    expect(Math.abs(v[0] - v[1]) / v[1]).toBeLessThan(0.01);
-    expect(Math.abs(v[2] - v[1]) / v[1]).toBeLessThan(0.01);
+  it('parks each poster stop with that poster lit', () => {
+    GALLERY_STOPS.forEach((x, i) => expect(litPoster(x)).toBe(i));
   });
 
   it('finds the progress where the truck stands before the first poster', () => {

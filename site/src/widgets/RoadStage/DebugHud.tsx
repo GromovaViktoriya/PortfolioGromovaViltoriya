@@ -30,7 +30,7 @@ export const DebugHud = ({ state }: { state: RefObject<RideState> }) => {
       <div>s {s.s.toFixed(3)} · {window.innerWidth}×{window.innerHeight}</div>
       <div>stop {s.stop ?? '—'}</div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6, maxWidth: 260 }}>
-        {route.segments.filter((g) => g.kind === 'dwell').map((g) => (
+        {route.segments.filter((g) => g.kind === 'dwell' && g.stop).map((g) => (
           <button key={g.stop} type="button" onClick={() => jump(g.start)}>{g.stop}</button>
         ))}
       </div>

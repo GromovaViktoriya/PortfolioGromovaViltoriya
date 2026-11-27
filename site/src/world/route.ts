@@ -10,13 +10,25 @@ export const STOPS: Stop[] = [
 ];
 
 /** Scroll budget in "units" (1 unit = one viewport height of scroll). */
-export const ROUTE = { travelUnitsPer1000px: 1, dwellUnits: 0.7, tunnelTravelUnitsPer1000px: 1.4 };
+export const ROUTE = {
+  travelUnitsPer1000px: 1,
+  dwellUnits: 0.7,
+  /** the skills screen has the most to read: a longer stop */
+  skillsDwellUnits: 1.6,
+  /** a light pause in front of each poster in the tunnel gallery */
+  posterDwellUnits: 0.35,
+  tunnelTravelUnitsPer1000px: 1.4,
+};
 
-/** The poster gallery: the truck drives this stretch at one even speed, with no stops (spec §6.4). */
-export const TUNNEL_CRUISE = { from: 2150, to: 3800 } as const;
+/** Poster centres in the tunnel (world x) — same as world/gallery.ts GALLERY_SLOTS. */
+const POSTER_CENTRES = [3190.7, 3461.3, 3737.5];
+const TRUCK_LEN = 484;
 
-/** Where the truck stands just before the first poster (poster centre − 84 − truck length). */
-export const GALLERY_TRUCK_X = 3190.7 - 84 - 484;
+/** Where the truck pauses before each poster: its nose 84px short of the poster centre (that poster lit). */
+export const GALLERY_STOPS = POSTER_CENTRES.map((x) => x - 84 - TRUCK_LEN);
+
+/** Where the truck stands just before the first poster. */
+export const GALLERY_TRUCK_X = GALLERY_STOPS[0];
 
 export type Ease = 'inOut' | 'in' | 'out' | 'linear';
 
@@ -32,38 +44,28 @@ export interface Segment {
 
 export interface Route { segments: Segment[]; totalUnits: number }
 
-/**
- * Units for a travel. A sine ease-in/out reaches its peak speed (π/2)·len/duration at the joint, so giving
- * it duration (π/2)·len·cruiseRate makes that peak equal the linear cruise speed: no jump in speed.
- */
-const unitsFor = (len: number, ease: Ease): number => {
-  const cruise = (len / 1000) * ROUTE.tunnelTravelUnitsPer1000px;
-  if (ease === 'linear') return cruise;
-  if (ease === 'in' || ease === 'out') return (Math.PI / 2) * cruise;
-  return (len / 1000) * ROUTE.travelUnitsPer1000px;
-};
+interface Waypoint { x: number; stop?: StopId; dwell: number }
 
-export const buildRoute = (stops: Stop[], cruise: { from: number; to: number } = TUNNEL_CRUISE): Route => {
+/** The road: hero → three light poster pauses (slower travel inside the tunnel) → skills → contact. */
+export const buildRoute = (stops: Stop[], gallery: number[] = GALLERY_STOPS): Route => {
+  const points: Waypoint[] = [
+    ...stops.map((s) => ({ x: s.truckX, stop: s.id, dwell: s.id === 'skills' ? ROUTE.skillsDwellUnits : ROUTE.dwellUnits })),
+    ...gallery.map((x) => ({ x, dwell: ROUTE.posterDwellUnits })),
+  ].sort((a, b) => a.x - b.x);
+  const inTunnel = (x: number) => x >= gallery[0] && x <= gallery[gallery.length - 1];
+
   const segments: Segment[] = [];
   let u = 0;
-  const travel = (from: number, to: number, ease: Ease) => {
-    const len = unitsFor(Math.abs(to - from), ease);
-    segments.push({ kind: 'travel', from, to, start: u, end: u + len, ease });
-    u += len;
-  };
-  stops.forEach((stop, i) => {
+  points.forEach((p, i) => {
     if (i > 0) {
-      const from = stops[i - 1].truckX;
-      if (from < cruise.from && stop.truckX > cruise.to) {
-        travel(from, cruise.from, 'in');
-        travel(cruise.from, cruise.to, 'linear');
-        travel(cruise.to, stop.truckX, 'out');
-      } else {
-        travel(from, stop.truckX, 'inOut');
-      }
+      const from = points[i - 1].x;
+      const rate = inTunnel(from) && inTunnel(p.x) ? ROUTE.tunnelTravelUnitsPer1000px : ROUTE.travelUnitsPer1000px;
+      const len = (Math.abs(p.x - from) / 1000) * rate;
+      segments.push({ kind: 'travel', from, to: p.x, start: u, end: u + len, ease: 'inOut' });
+      u += len;
     }
-    segments.push({ kind: 'dwell', from: stop.truckX, to: stop.truckX, start: u, end: u + ROUTE.dwellUnits, stop: stop.id });
-    u += ROUTE.dwellUnits;
+    segments.push({ kind: 'dwell', from: p.x, to: p.x, start: u, end: u + p.dwell, ...(p.stop ? { stop: p.stop } : {}) });
+    u += p.dwell;
   });
   return { segments, totalUnits: u };
 };
