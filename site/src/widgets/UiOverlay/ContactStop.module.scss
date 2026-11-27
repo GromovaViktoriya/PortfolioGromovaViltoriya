@@ -3,7 +3,8 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 122px;
+  /* on tall screens move down toward the truck; 122px at 1440×900 as in the mockup */
+  top: clamp(122px, calc(var(--truck-top) - 470px), 340px);
   display: flex;
   flex-direction: column;
   align-items: center;
