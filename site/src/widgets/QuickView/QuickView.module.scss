@@ -16,12 +16,15 @@
 
 .about { padding: 56px 16px 64px; background: linear-gradient(180deg, #f7c5ba 0%, #efbbd2 70%, #edbbd3 100%); }
 
-.skillsSection {
-  padding-top: 56px;
+/* the sky gradient sits only behind the text and ends in the strip's own sky colour, so the text and the
+   picture below read as one screen */
+.skillsSky {
+  padding: 56px 0 28px;
   background: linear-gradient(180deg, #b5a0d9 0%, #cbabe4 45%, #deb5e0 100%);
 }
 
-.night {
+.nightSky {
+  padding-bottom: 8px;
   background: linear-gradient(180deg, #202039 0%, #2d2d50 45%, #3e3a62 100%);
   color: var(--night-ink);
 }
@@ -86,8 +89,8 @@
   .strip > img { aspect-ratio: 720 / 470; }
   .hero { --x0: 0.12; }
   .hero > img { object-position: 24% 50%; }
-  .gallery { --x0: 0.305; }
-  .gallery > img { object-position: 61% 50%; }
+  .gallery { --x0: 0.25; }
+  .gallery > img { object-position: 50% 50%; }
   .skills { --x0: 0.12; }
   .skills > img { object-position: 24% 50%; }
   .contact { --x0: 0.36; }
