@@ -130,6 +130,8 @@
 }
 
 @media (max-width: 900px) {
+  /* the title wraps here and its burst collapses into a stray line */
+  .titleBurst { display: none; }
   .sk { grid-template-columns: 1fr; padding: 0 16px; }
   .practice { width: 100%; }
 }

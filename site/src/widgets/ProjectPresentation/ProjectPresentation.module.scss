@@ -252,7 +252,8 @@
 
 /* one column: copy first, the media box scaled to the width (narrow dialog, Quick view) */
 .narrow {
-  .stageWrap { height: auto; padding: 24px 16px 40px; }
+  /* room above the title for its stars and strokes */
+  .stageWrap { height: auto; padding: 64px 16px 40px; }
 
   .stage {
     position: relative;
