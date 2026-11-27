@@ -41,19 +41,23 @@ describe('AboutDialog', () => {
     expect(screen.getByRole('heading', { name: 'Обо мне.' })).toBeInTheDocument();
   });
 
-  it('closes on Escape, unlocks the ride and returns focus', () => {
+  it('closes on Escape after its fade-out, unlocks the ride and returns focus', async () => {
     const onClose = vi.fn();
     const { container } = render(<Harness onClose={onClose} />);
     act(() => { fireEvent(container.querySelector('dialog')!, new Event('cancel', { cancelable: true })); });
+    expect(container.querySelector('dialog')).toHaveAttribute('data-closing');
+    expect(onClose).not.toHaveBeenCalled();
+    await act(async () => { await new Promise((r) => setTimeout(r, 200)); });
     expect(onClose).toHaveBeenCalled();
     expect(unlockRide).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'opener' })).toHaveFocus();
   });
 
-  it('closes and drives to the gallery from «Смотреть проекты»', () => {
+  it('closes and drives to the gallery from «Смотреть проекты»', async () => {
     const onClose = vi.fn();
     render(<Harness onClose={onClose} />);
     act(() => screen.getByRole('button', { name: 'Смотреть проекты ↗' }).click());
+    await act(async () => { await new Promise((r) => setTimeout(r, 200)); });
     expect(onClose).toHaveBeenCalled();
     expect(scrollToGallery).toHaveBeenCalled();
   });

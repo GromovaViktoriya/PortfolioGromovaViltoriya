@@ -12,7 +12,7 @@
   color: var(--ui-text);
   font-family: var(--font-ui);
   pointer-events: none;
-  transition: color var(--duration-ui);
+  transition: color var(--duration-ui) ease;
 
   > * { pointer-events: auto; }
   button { cursor: pointer; }

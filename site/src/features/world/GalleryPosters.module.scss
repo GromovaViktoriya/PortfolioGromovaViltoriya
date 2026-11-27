@@ -13,7 +13,7 @@
   pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 210, 140, 0.55), rgba(255, 180, 100, 0.18) 60%, rgba(255, 170, 90, 0));
   mix-blend-mode: screen;
-  transition: opacity 0.5s;
+  transition: opacity 300ms ease;
 }
 
 .poster {
@@ -27,7 +27,7 @@
   cursor: pointer;
   pointer-events: auto;
   filter: brightness(0.7) saturate(0.78);
-  transition: filter 0.5s;
+  transition: filter 300ms ease;
 
   img { position: absolute; display: block; }
   &:focus-visible { outline: 3px solid #fff3da; outline-offset: 5px; }
@@ -48,18 +48,24 @@
   font: 700 11px/1 var(--font-ui);
   white-space: nowrap;
   filter: brightness(0.72) drop-shadow(0 2px 1px rgba(30, 15, 8, 0.45));
-  transition: filter 0.5s;
+  transition: filter 300ms ease;
 }
 
 .spark { position: absolute; width: 14px; height: 14px; opacity: 0; pointer-events: none; }
 .a { right: -9px; top: -9px; }
 .b { left: -9px; bottom: 30px; }
 
-.hand { position: absolute; left: 92px; top: 118px; width: 24px; height: 28px; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.hand { position: absolute; left: 92px; top: 118px; width: 24px; height: 28px; opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
 
 .slot[data-lit] .halo { opacity: 1; }
-.slot[data-lit] .poster, .poster:hover, .poster:focus-visible {
+.slot[data-lit] .poster, .poster:focus-visible {
   filter: brightness(1.05) saturate(1.05) drop-shadow(0 0 5px rgba(255, 200, 120, 0.95)) drop-shadow(0 0 16px rgba(255, 170, 80, 0.55));
+}
+/* hover glow only with a real pointer: a tap on a phone would leave it stuck on */
+@media (hover: hover) and (pointer: fine) {
+  .poster:hover {
+    filter: brightness(1.05) saturate(1.05) drop-shadow(0 0 5px rgba(255, 200, 120, 0.95)) drop-shadow(0 0 16px rgba(255, 170, 80, 0.55));
+  }
 }
 .slot[data-lit] .plate { filter: drop-shadow(0 2px 1px rgba(30, 15, 8, 0.45)) drop-shadow(0 0 6px rgba(255, 200, 120, 0.6)); }
 .slot[data-lit] .spark { animation: blink 1.1s steps(1) infinite; }
@@ -72,4 +78,5 @@
 @media (prefers-reduced-motion: reduce) {
   .slot[data-lit] .spark, .slot[data-lit] .hand { animation: none; }
   .slot[data-lit] .spark { opacity: 1; }
+  .halo, .poster, .plate, .hand { transition: none; }
 }

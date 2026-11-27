@@ -14,6 +14,10 @@ import css from './AboutDialog.module.scss';
 
 const TREE = layout.layers.find((l) => l.id === 'apple-tree')!;
 const HERO_X = 420;
+/** The canopy's right edge as a fraction of the tree image width (apple-tree.webp, at the photo's height). */
+const CANOPY_RIGHT = 0.96;
+/** About opens in 200 ms and closes in 160 ms (AboutDialog.module.scss). */
+const CLOSE_MS = 160;
 
 const CHIP_ICONS = [
   <svg key="arch" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5l6.5 3.7v7.6L9 16.5l-6.5-3.7V5.2z" fill="#c5aaeb" stroke="#251d36" strokeWidth="1.5" strokeLinejoin="round" /><path d="M2.5 5.2L9 9l6.5-3.8M9 9v7.5" fill="none" stroke="#251d36" strokeWidth="1.5" /></svg>,
@@ -77,8 +81,8 @@ export const AboutCard = ({ onViewProjects, onClose, cardRef, place, inline = fa
               <Burst anchor={button} corner="tr" dx={6} dy={7} angle={-36} />
             </div>
           </div>
-          <Sticker src={ui.sticker.starGoldLarge} width={46} style={{ right: 46, top: 232 }} />
-          <Sticker src={ui.sticker.starGoldSmall} width={24} style={{ right: 88, top: 286 }} />
+          <Sticker src={ui.sticker.starGoldLarge} width={46} className={css.starLarge} />
+          <Sticker src={ui.sticker.starGoldSmall} width={24} className={css.starSmall} />
         </div>
       </div>
     </div>
@@ -94,6 +98,39 @@ export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
   const afterClose = useRef<(() => void) | null>(null);
   const [tree, setTree] = useState(treeBox);
   const [place, setPlace] = useState<{ left: number; top: number; scale: number } | null>(null);
+  /** narrow screens: how far the tree in front of the card moves left so it never covers the photo */
+  const [treeShift, setTreeShift] = useState(0);
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  /** Fade the card out, then close (instant with reduced motion). */
+  const requestClose = () => {
+    if (closing) return;
+    setClosing(true);
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    closeTimer.current = window.setTimeout(() => {
+      setClosing(false);
+      onClose();
+    }, reduced ? 0 : CLOSE_MS);
+  };
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const photo = card.current?.querySelector('figure')?.getBoundingClientRect();
+    if (!photo || photo.width === 0) return; // not laid out yet
+    setTreeShift(Math.max(0, Math.round(tree.left + CANOPY_RIGHT * tree.width - photo.left + 12)));
+  }, [open, place, tree]);
+
+  // the same tree is painted in the world behind the card: hide it while the front one is moved aside
+  useEffect(() => {
+    if (!open || treeShift <= 0) return;
+    const world = document.querySelector<HTMLElement>('[data-id="apple-tree"]');
+    if (world) world.style.visibility = 'hidden';
+    return () => {
+      if (world) world.style.visibility = '';
+    };
+  }, [open, treeShift]);
 
   useEffect(() => {
     const d = dialog.current;
@@ -136,7 +173,7 @@ export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
 
   const viewProjects = () => {
     afterClose.current = scrollToGallery;
-    onClose();
+    requestClose();
   };
 
   return (
@@ -144,21 +181,22 @@ export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
       ref={dialog}
       className={css.dialog}
       aria-labelledby="about-title"
+      data-closing={closing ? '' : undefined}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        requestClose();
       }}
     >
       {open && (
         <>
-          <AboutCard cardRef={card} place={place} onClose={onClose} onViewProjects={viewProjects} />
+          <AboutCard cardRef={card} place={place} onClose={requestClose} onViewProjects={viewProjects} />
           <img
             data-about-tree=""
             className={css.tree}
             src={assetUrl(TREE.file2x ?? TREE.file)}
             alt=""
             aria-hidden="true"
-            style={{ left: `${tree.left}px`, top: `${tree.top}px`, width: `${tree.width}px`, height: `${tree.height}px` }}
+            style={{ left: `${tree.left - treeShift}px`, top: `${tree.top}px`, width: `${tree.width}px`, height: `${tree.height}px` }}
           />
         </>
       )}

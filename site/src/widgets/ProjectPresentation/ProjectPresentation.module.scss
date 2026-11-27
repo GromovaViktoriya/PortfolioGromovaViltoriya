@@ -291,6 +291,5 @@
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .dialog[open], .stage { animation: fadeIn 200ms linear; }
-  .media, .copy { animation: fadeIn 200ms linear both; }
+  .dialog[open], .dialog[data-closing], .stage, .body > *, .media, .copy { animation: none; }
 }
