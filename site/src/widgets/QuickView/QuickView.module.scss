@@ -12,7 +12,7 @@
   line-height: 1.45;
 }
 
-.heroSky { background: linear-gradient(180deg, #cbb8e8 0%, #dec0e7 45%, #edbbd3 100%); }
+.heroSky { background: linear-gradient(180deg, #cbb8e8 0%, #ddc0e7 100%); }
 
 .about { padding: 56px 16px 64px; background: linear-gradient(180deg, #f7c5ba 0%, #efbbd2 70%, #edbbd3 100%); }
 
@@ -20,12 +20,13 @@
    picture below read as one screen */
 .skillsSky {
   padding: 56px 0 28px;
-  background: linear-gradient(180deg, #b5a0d9 0%, #cbabe4 45%, #deb5e0 100%);
+  /* transparent over the last stretch, where the strip's own sky slides underneath */
+  background: linear-gradient(180deg, #b5a0d9 0%, #cbabe4 45%, #deb5e0 calc(100% - var(--overlap)), rgb(222 181 224 / 0) 100%);
 }
 
 .nightSky {
   padding-bottom: 8px;
-  background: linear-gradient(180deg, #202039 0%, #2d2d50 45%, #3e3a62 100%);
+  background: linear-gradient(180deg, #202039 0%, #2d2d50 45%, #3e3a62 calc(100% - var(--overlap)), rgb(62 58 98 / 0) 100%);
   color: var(--night-ink);
 }
 
@@ -39,6 +40,16 @@
 
   > img { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 470; object-fit: cover; }
 }
+
+/* the hero strip starts higher (the whole apple tree) */
+.hero > img { aspect-ratio: 1440 / 680; }
+
+/* text and picture as one screen: the strip's own sky slides under the text above it */
+.page { --skills-overlap: 5.5vw; --night-overlap: 2.5vw; }
+.skillsSky { --overlap: var(--skills-overlap); position: relative; z-index: 1; }
+.nightSky { --overlap: var(--night-overlap); position: relative; z-index: 1; }
+.skills { margin-top: calc(-1 * var(--skills-overlap)); }
+.contact { margin-top: calc(-1 * var(--night-overlap)); }
 
 .poster {
   position: absolute;
@@ -87,6 +98,8 @@
   /* zoom 2× into the interesting part of each strip: posters, the sign, the truck */
   .strip { --z: 2; }
   .strip > img { aspect-ratio: 720 / 470; }
+  .hero > img { aspect-ratio: 720 / 680; }
+  .page { --skills-overlap: 11vw; --night-overlap: 5vw; }
   .hero { --x0: 0.12; }
   .hero > img { object-position: 24% 50%; }
   .gallery { --x0: 0.25; }

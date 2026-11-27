@@ -12,7 +12,8 @@ import { ContactStop } from '../UiOverlay/ContactStop';
 import { STRIP_SCALE, overlayStyle, posterBoxes, signBox } from './strips';
 import css from './QuickView.module.scss';
 
-const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
 const noop = () => {};
 /** font size over a strip: world px × strip scale, as a share of the strip width (and the narrow-screen zoom) */
 const stripFont = (px: number) => `calc(${((px * STRIP_SCALE) / 1440) * 100}cqw * var(--z, 1))`;
@@ -21,7 +22,7 @@ type StripKind = 'hero' | 'gallery' | 'skills' | 'contact';
 
 const Strip = ({ kind, children }: { kind: StripKind; children?: React.ReactNode }) => (
   <div className={`${css.strip} ${css[kind]}`}>
-    <img src={ui.quick[kind]} alt="" width={1440} height={470} loading="lazy" decoding="async" />
+    <img src={ui.quick[kind]} alt="" width={2880} height={kind === 'hero' ? 1360 : 940} loading="lazy" decoding="async" />
     {children}
   </div>
 );
@@ -34,7 +35,17 @@ const GalleryStrip = () => {
       {projects.map((p, i) => {
         const name = p.titleLines.join(' ');
         return (
-          <a key={p.id} href={`#quick-${p.id}`} className={css.poster} style={overlayStyle(posterBoxes[i])} aria-label={t.projects.posterLabel.replace('{name}', name)}>
+          <a
+            key={p.id}
+            href={`#quick-${p.id}`}
+            className={css.poster}
+            style={overlayStyle(posterBoxes[i])}
+            aria-label={t.projects.posterLabel.replace('{name}', name)}
+            onClick={(e) => {
+              e.preventDefault();
+              goTo(`quick-${p.id}`);
+            }}
+          >
             <img className={css.art} src={p.poster} alt="" />
             <img className={css.frame} src={ui.gallery.frame} alt="" />
             <span className={css.plate} style={{ backgroundImage: `url(${p.plate})`, width: `${(p.plateWidth / 121) * 100}%`, fontSize: stripFont(11) } as CSSProperties}>
