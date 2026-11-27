@@ -104,16 +104,19 @@
   /* the tunnel continues the About block's sky */
   .galleryChapter { min-height: 0; }
 
-  /* About + tunnel fill one screen: the card centred between the pinned header and the hill over the tunnel */
+  /*
+   * About + tunnel fill one screen. useAboutFit places the card (top offset + zoom) centred between the pinned
+   * header and the tunnel's stone roof; it is drawn over the hill above the roof.
+   */
   .about {
-    --header-h: 86px; /* the pinned header: 20px padding + 46px row + 20px */
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     min-height: calc(100vh - max(1920px, 100vw) * var(--gal-ratio));
-    padding: calc(var(--header-h) + 24px) 16px 0; /* the strip starts with 24px of sky above the hill */
+    position: relative;
+    padding: 0 16px;
   }
+  .aboutPlace { position: absolute; z-index: 2; }
 }
 
 /* ---- posters and the sign on the strips ---- */

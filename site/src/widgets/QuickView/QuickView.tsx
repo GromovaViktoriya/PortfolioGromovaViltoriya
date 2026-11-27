@@ -51,28 +51,35 @@ const useQuickRegion = (): Region => {
   return region;
 };
 
+/** The tunnel's stone roof in the gallery strip, as a fraction of the strip's height from its top. */
+const TUNNEL_ROOF = 0.46;
+
 /**
- * Wide screens: About and the tunnel share one screen, so the card is zoomed to the room between the pinned
- * header and the hill over the tunnel (never above its natural size, never below 0.75; a short window scrolls instead).
+ * Wide screens: About and the tunnel share one screen. The card is centred between the pinned header's bottom
+ * edge and the tunnel's stone roof (it may overlap the hill above the roof) and zoomed to fit that room
+ * (never above its natural size, never below 0.75; a short window scrolls instead).
  */
 const useAboutFit = () => {
   const box = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(1);
+  const [fit, setFit] = useState({ zoom: 1, top: 0 });
   useEffect(() => {
-    const fit = () => {
+    const place = () => {
       const el = box.current;
-      const strip = el?.parentElement?.nextElementSibling as HTMLElement | null;
+      const about = el?.parentElement?.parentElement;
+      const strip = about?.nextElementSibling as HTMLElement | null | undefined;
       const header = document.querySelector('[data-quick] header');
-      if (!el || !strip || !header || window.innerWidth < 1024) return setZoom(1);
+      if (!el || !about || !strip || !header || window.innerWidth < 1024) return setFit({ zoom: 1, top: 0 });
+      const h = header.getBoundingClientRect().height;
+      const roof = about.offsetHeight + strip.offsetHeight * TUNNEL_ROOF;
       const natural = el.offsetHeight / (Number(el.style.zoom) || 1);
-      const room = window.innerHeight - header.getBoundingClientRect().height - strip.offsetHeight - 48;
-      setZoom(Math.round(Math.min(1, Math.max(0.75, room / natural)) * 1000) / 1000);
+      const zoom = Math.round(Math.min(1, Math.max(0.75, (roof - h - 32) / natural)) * 1000) / 1000;
+      setFit({ zoom, top: Math.round((h + roof) / 2 - (natural * zoom) / 2) });
     };
-    fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
   }, []);
-  return { box, zoom };
+  return { box, ...fit };
 };
 
 type StripKind = 'hero' | 'gallery' | 'skills' | 'contact';
@@ -160,8 +167,10 @@ export const QuickView = () => {
       {/* «Проекты» opens one screen: About in the sky, the tunnel with the posters below it */}
       <section id="quick-projects" aria-label={t.quick.projects} style={{ '--gal-ratio': stripHeight('gallery') / STRIP_WIDTH } as CSSProperties}>
         <div id="quick-about" className={css.about}>
-          <div ref={about.box} style={{ zoom: about.zoom }}>
-            <AboutCard inline onViewProjects={() => goTo(`quick-${projects[0].id}`)} />
+          <div className={css.aboutPlace} style={{ top: about.top }}>
+            <div ref={about.box} style={{ zoom: about.zoom }}>
+              <AboutCard inline onViewProjects={() => goTo(`quick-${projects[0].id}`)} />
+            </div>
           </div>
         </div>
         <div className={`${css.chapter} ${css.galleryChapter}`}>
