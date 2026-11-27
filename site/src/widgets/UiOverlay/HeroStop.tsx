@@ -34,6 +34,19 @@ export const HeroContent = ({ onAbout, aboutButtonRef, flow = false, onViewProje
           <Sticker src={ui.sticker.starGoldLarge} width={48} className={css.star} />
           <Sticker src={ui.sticker.starGoldSmall} width={23} className={css.smallStar} />
           <SlashBars anchor={accent} from="center" halo bars={[[6, -59, 35, 11, 30], [27, -45, 37, 11, 40]]} />
+          {/* the code note sits right beside the title, as in the mockup */}
+          {!flow && (
+          <div className={css.codeNote} data-appear="" style={i(3)} aria-hidden="true">
+            <code>
+              <span>{'const portfolio = {'}</span>
+              <span>{'  frontend: '}<b>true</b>,</span>
+              <span>{'  creativity: '}<em>100</em>,</span>
+              <span>{'  journey: '}<em>{'"on"'}</em></span>
+              <span>{'}'}</span>
+            </code>
+            <Sticker src={ui.sticker.heartPink} width={56} className={css.noteHeart} />
+          </div>
+          )}
         </div>
         <div className={css.roleRow} data-appear="" style={i(1)}>
           <Bubble shape="pixel" bubbleRef={bubble}>{t.hero.role}</Bubble>
@@ -47,18 +60,6 @@ export const HeroContent = ({ onAbout, aboutButtonRef, flow = false, onViewProje
         </div>
         )}
       </div>
-      {!flow && (
-      <div className={css.codeNote} data-appear="" style={i(3)} aria-hidden="true">
-        <code>
-          <span>{'const portfolio = {'}</span>
-          <span>{'  frontend: '}<b>true</b>,</span>
-          <span>{'  creativity: '}<em>100</em>,</span>
-          <span>{'  journey: '}<em>{'"on"'}</em></span>
-          <span>{'}'}</span>
-        </code>
-        <Sticker src={ui.sticker.heartPink} width={56} className={css.noteHeart} />
-      </div>
-      )}
     </>
   );
 };

@@ -49,10 +49,11 @@
 .cursor { left: calc(50% - 40px); top: 100%; margin-top: -14px; }
 
 .codeNote {
+  /* beside the title's top line, as in the mockup (inside .heading) */
   position: absolute;
-  top: 19%;
-  /* clear of the journey scrollbar's 52px lane at the right edge (its heart sticker hangs out by 24px) */
-  right: max(3%, 84px);
+  left: calc(100% + 28px);
+  top: -4px;
+  width: max-content;
   padding: 15px 17px;
   border: 1px solid rgba(118, 86, 158, 0.7);
   border-radius: 9px;
