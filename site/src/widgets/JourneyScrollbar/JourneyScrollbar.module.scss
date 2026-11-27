@@ -121,9 +121,10 @@
 .hint {
   position: absolute;
   right: 50px;
-  top: 16px;
+  top: 0;
   width: 170px;
-  color: var(--journey-ink);
+  /* the header's letter colour (day ink / night cream) */
+  color: var(--ui-text);
   /* handwritten, like the notes on the stickers */
   font-family: var(--font-note);
   font-size: 17px;
@@ -133,9 +134,12 @@
   pointer-events: none;
   animation: journey-hint-in 450ms ease both;
 }
-.hint span {
+.arrow {
   display: block;
-  font-size: 19px;
+  width: 70px;
+  height: auto;
+  margin: 2px 0 0 auto;
+  overflow: visible;
   animation: journey-hint-arrow 1.6s ease-in-out infinite;
 }
 @keyframes journey-hint-in { from { opacity: 0; } to { opacity: 1; } }
