@@ -7,7 +7,7 @@ import { STOPS, buildRoute, routeAt, scrollLengthPx, type StopId } from '../../w
 import { wheelRotationDeg } from '../../world/wheel';
 import { headlightsAt, tunnelState } from '../../world/tunnel';
 import { stageGeometry } from './geometry';
-import { nightAmount, skyAt, skyGradient } from '../../world/sky';
+import { nightAmount, nightFilter, skyAt, skyGradient } from '../../world/sky';
 import { GALLERY_SLOTS, POSTER, litPoster } from '../../world/gallery';
 import { applyGeometry, type StageRefs } from './applyGeometry';
 import { rideStore } from '../../shared/ride/rideStore';
@@ -29,6 +29,27 @@ export const route = buildRoute(STOPS);
 const TRUCK_LEN = layout.truck.parts['truck-body'].w;
 const WHEEL_R = layout.truck.wheels.front.r;
 
+/**
+ * A night-tinted copy over the dusk forest tile (the firs left of the contact stop). Only its lower part is
+ * kept (mask): the painted sky stays as it is, and the tint fades out toward the tile's right edge, so no
+ * seam shows against the night tile next to it. The ride sets its opacity = nightAmount.
+ */
+const makeDuskTint = (world: HTMLElement | null): HTMLElement | null => {
+  const tile = world?.querySelector<HTMLImageElement>('[data-id="panorama-07"]');
+  if (!tile) return null;
+  const copy = tile.cloneNode() as HTMLImageElement;
+  copy.dataset.id = 'panorama-07-night';
+  Object.assign(copy.style, {
+    filter: nightFilter(1),
+    opacity: '0',
+    maskImage: 'linear-gradient(to bottom, transparent 50%, #000 64%), linear-gradient(to left, transparent 0, #000 220px)',
+    maskComposite: 'intersect',
+    pointerEvents: 'none',
+  });
+  tile.after(copy);
+  return copy;
+};
+
 /** One pinned, scrubbed ScrollTrigger drives the whole ride; every frame writes straight to the DOM. */
 export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: StageRefs) => {
   const state = useRef<RideState>({ progress: 0, truckX: STOPS[0].truckX, cameraX: 0, s: 1, stop: 'hero', scrollStart: 0, scrollEnd: 0 });
@@ -39,6 +60,8 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
       const proxy = { p: 0 };
       let lastSky = '';
       let lastStars = '';
+      let lastNight = '';
+      let duskTint: HTMLElement | null = null;
       let lastLit = -2;
       const lastInert: boolean[] = [];
 
@@ -58,6 +81,14 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         if (sky !== lastSky && refs.sky.current) { refs.sky.current.style.background = sky; lastSky = sky; }
         const stars = nightAmount(truckX).toFixed(3);
         if (stars !== lastStars && refs.stars.current) { refs.stars.current.style.opacity = stars; lastStars = stars; }
+        // night tint on the daylight-painted art: truck (driver, cat) and the dusk forest tile (the firs on the left)
+        if (stars !== lastNight) {
+          const f = nightFilter(Number(stars));
+          if (refs.truckLayer.current) refs.truckLayer.current.style.filter = f;
+          duskTint ??= makeDuskTint(refs.backWorld.current);
+          if (duskTint) duskTint.style.opacity = stars;
+          lastNight = stars;
+        }
         if (refs.stars.current && refs.stars.current.style.getPropertyValue('--s') !== String(g.s)) refs.stars.current.style.setProperty('--s', String(g.s));
         const gallery = refs.gallery.current;
         if (gallery) {

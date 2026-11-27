@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio, nightAmount, SKY_KEYS, skyAt, starField } from './sky';
+import { contrastRatio, nightAmount, nightFilter, SKY_KEYS, skyAt, starField } from './sky';
 
 const range = (a: number, b: number, step = 100) => Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, i) => a + i * step);
 
@@ -35,5 +35,13 @@ describe('night', () => {
     expect(a).toHaveLength(16);
     expect(starField(16, 1)).toEqual(a);
     for (const s of a) expect(s.x > 17 && s.x < 83 && s.y > 4).toBe(false);
+  });
+});
+
+describe('nightFilter', () => {
+  it('leaves daylight untouched and dims at night', () => {
+    expect(nightFilter(0)).toBe('none');
+    expect(nightFilter(1)).toBe('brightness(0.66) saturate(0.7) hue-rotate(-8deg)');
+    expect(nightFilter(0.5)).toBe('brightness(0.83) saturate(0.85) hue-rotate(-4deg)');
   });
 });
