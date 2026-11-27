@@ -9,3 +9,21 @@ moodboard/
 refs/
 .claude/
 .idea/
+
+# working docs (specs, plans, mockups, briefs) stay local
+docs/
+
+# layers in layout.json the site doesn't draw (spare clouds, dust, prop library)
+assets-build/library/
+assets-build/fx/
+assets-build/sky/
+
+# environment, editors, OS, tool output
+.env
+.env.*
+.vscode/
+coverage/
+graphify-out/
+*.log
+Thumbs.db
+desktop.ini

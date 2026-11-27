@@ -19,8 +19,6 @@ MAP = {
     'stickers/star-lavender.webp': S / 'star-lavender.png',
     'stickers/star-cream.webp': S / 'star-cream.png',
     'stickers/heart-pink.webp': S / 'heart-pink.png',
-    'stickers/heart-lavender.webp': S / 'heart-lavender.png',
-    'stickers/paw-pink.webp': S / 'paw-pink.png',
     'stickers/cursor-cream.webp': S / 'cursor-cream.png',
     # brand
     'brand/cat-dark.webp': M / 'kit-cat-dark.png',

@@ -11,8 +11,6 @@ export const ui = {
     starLavender: uiUrl('stickers/star-lavender.webp'),
     starCream: uiUrl('stickers/star-cream.webp'),
     heartPink: uiUrl('stickers/heart-pink.webp'),
-    heartLavender: uiUrl('stickers/heart-lavender.webp'),
-    pawPink: uiUrl('stickers/paw-pink.webp'),
     cursorCream: uiUrl('stickers/cursor-cream.webp'),
   },
   scrollbar: { truck: uiUrl('scrollbar/truck.webp') },
