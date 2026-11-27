@@ -18,15 +18,18 @@ interface Props {
   variant: 'ride' | 'dialog' | 'quick';
   /** dialog variant: the dialog closes itself first, then navigates */
   onNavigate?: (region: Region) => void;
+  /** quick variant: the chapter in view and its sky (Quick view tracks them itself) */
+  region?: Region | null;
+  theme?: 'day' | 'night';
 }
 
 /** One calm header for the whole route: name, 4-point route, quick view, RU/EN, CV (spec §6.6). */
-export const Header = ({ variant, onNavigate }: Props) => {
+export const Header = ({ variant, onNavigate, region: quickRegion = null, theme: quickTheme = 'day' }: Props) => {
   const { t, locale, setLocale } = useLocale();
   const { mode, forced, setMode } = useViewMode();
   const ride = useRide();
-  const region = variant === 'dialog' ? 'projects' : variant === 'quick' ? null : ride.region;
-  const theme = variant === 'ride' ? ride.theme : 'day';
+  const region = variant === 'dialog' ? 'projects' : variant === 'quick' ? quickRegion : ride.region;
+  const theme = variant === 'ride' ? ride.theme : variant === 'quick' ? quickTheme : 'day';
 
   const go = (r: Region) => {
     if (onNavigate) onNavigate(r);

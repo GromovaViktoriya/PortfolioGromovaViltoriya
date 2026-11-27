@@ -1,4 +1,5 @@
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import type { Region } from '../../shared/ride/rideStore';
 import { useLocale } from '../../shared/i18n/LocaleProvider';
 import { useViewMode } from '../../app/ViewModeProvider';
 import { projects } from '../../shared/content/projects';
@@ -15,6 +16,36 @@ import css from './QuickView.module.scss';
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
 const noop = () => {};
+
+const REGIONS: Region[] = ['start', 'projects', 'skills', 'contacts'];
+
+/** The chapter under the header's reading line (a third down the screen): drives the header's route dots. */
+const useQuickRegion = (): Region => {
+  const [region, setRegion] = useState<Region>('start');
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const line = window.innerHeight / 3;
+      let current: Region = 'start';
+      for (const r of REGIONS) {
+        const el = document.getElementById(`quick-${r}`);
+        if (el && el.getBoundingClientRect().top <= line) current = r;
+      }
+      setRegion(current);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+  return region;
+};
 
 type StripKind = 'hero' | 'gallery' | 'skills' | 'contact';
 
@@ -78,13 +109,19 @@ export const QuickView = () => {
   const { t } = useLocale();
   const { forced } = useViewMode();
   const aboutButton = useRef<HTMLButtonElement>(null);
+  const region = useQuickRegion();
   return (
     <main data-quick="" className={css.page}>
+      {/* pinned to the top on wide screens; its dots follow the chapter in view */}
+      <div className={css.bar}>
+        <Header variant="quick" region={region} theme={region === 'contacts' ? 'night' : 'day'} />
+      </div>
       <section id="quick-start" className={`${css.chapter} ${css.sunset} ${css.heroChapter}`} aria-label={t.quick.start}>
-        <div className={css.top}>
-          <Header variant="quick" />
-          {forced && <p className={css.note}>{t.quick.note}</p>}
-        </div>
+        {forced && (
+          <div className={css.top}>
+            <p className={css.note}>{t.quick.note}</p>
+          </div>
+        )}
         <div className={css.text}>
           <HeroContent flow onAbout={() => goTo('quick-about')} onViewProjects={() => goTo('quick-projects')} aboutButtonRef={aboutButton} />
         </div>

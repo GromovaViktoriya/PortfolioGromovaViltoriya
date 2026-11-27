@@ -44,9 +44,11 @@ export interface Layout {
  * Placement changes made after the PSD export (world px). Kept here so a re-export of
  * assets-build/layout.json doesn't silently undo them.
  */
-const OVERRIDES: Record<string, Partial<Placed>> = {
+const OVERRIDES: Record<string, Partial<WorldLayerEntry>> = {
   // the truck parks just before the city lights; the sign stands 45px ahead of its nose
   'thank-you-sign-blank': { x: 11779 },
+  // the hill over the tunnel covers the truck while it drives in and out (it fades away inside)
+  'tunnel-hill-cover': { plane: 'front-of-truck' },
 };
 
 const data = raw as unknown as Layout;

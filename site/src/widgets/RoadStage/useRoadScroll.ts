@@ -38,7 +38,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
 
   useGSAP(
     () => {
-      const hill = refs.backWorld.current?.querySelector<HTMLElement>('[data-id="tunnel-hill-cover"]') ?? null;
+      const hill = refs.frontWorld.current?.querySelector<HTMLElement>('[data-id="tunnel-hill-cover"]') ?? null;
       const proxy = { p: 0 };
       let lastSky = '';
       let lastStars = '';
