@@ -18,8 +18,10 @@ const useLayout = (embedded: boolean) => {
   const read = () => {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const narrow = vw < (embedded ? 1200 : 900);
-    const k = embedded ? Math.min(1, vw / 1440) : Math.min(1.15, Math.max(0.85, Math.min(vw / 1440, vh / 900)));
+    const narrow = vw < (embedded ? 1200 : 960);
+    // the whole 1440×900 frame fits the window (1024×768 → 0.71, 1366×650 → 0.72, so the pager stays in view);
+    // 0.66 is the floor at the 960px switch to one column
+    const k = embedded ? Math.min(1, vw / 1440) : Math.min(1.15, Math.max(0.66, Math.min(vw / 1440, vh / 900)));
     // narrow: the media box (with Catch's coin reaching ~690px) fits inside the side margins
     const mk = Math.min(1, (vw - 48) / 700);
     return { narrow, k, mk };

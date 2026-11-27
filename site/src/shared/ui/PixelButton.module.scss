@@ -28,7 +28,10 @@
   }
   &::before { inset: 0; background: var(--border); }
   &::after { inset: 2px; background: var(--fill); }
-  &:hover { transform: translateY(-2px); }
+  /* lift on hover only with a real pointer (a tap would leave it stuck); press feedback everywhere */
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { transform: translateY(-2px); }
+  }
   &:active { transform: translate(2px, 3px); }
 }
 

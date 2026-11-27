@@ -74,7 +74,8 @@
     > header {
       background: rgba(203, 184, 232, 0.8);
       backdrop-filter: blur(10px);
-      transition: background-color 0.3s, color 0.3s;
+      /* same timing as the header's own colour change: day and night switch as one */
+      transition: color var(--duration-ui) ease, background-color var(--duration-ui) ease;
     }
     > header[data-theme='night'] { background: rgba(32, 32, 57, 0.82); }
   }
@@ -125,11 +126,17 @@
   z-index: 1;
   display: block;
   filter: brightness(0.78) saturate(0.82);
-  transition: filter 0.4s;
+  transition: filter 200ms ease;
 
   img { position: absolute; display: block; }
-  &:hover, &:focus-visible {
+  &:focus-visible {
     filter: brightness(1.05) saturate(1.05) drop-shadow(0 0 5px rgba(255, 200, 120, 0.95)) drop-shadow(0 0 16px rgba(255, 170, 80, 0.55));
+  }
+  /* hover glow only with a real pointer: a tap on a phone would leave it stuck on */
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      filter: brightness(1.05) saturate(1.05) drop-shadow(0 0 5px rgba(255, 200, 120, 0.95)) drop-shadow(0 0 16px rgba(255, 170, 80, 0.55));
+    }
   }
   &:focus-visible { outline: 3px solid #fff3da; outline-offset: 3px; }
 }
@@ -184,4 +191,8 @@
 
   .chapter > .text { padding-bottom: 8px; }
   .skillsSky > .text { padding-top: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster, .bar > header { transition: none; }
 }

@@ -13,7 +13,10 @@
   cursor: pointer;
   transition: transform var(--duration-ui) var(--ease-ui);
 
-  &:hover { transform: translateY(-2px); }
+  /* lift on hover only with a real pointer (a tap would leave it stuck); press feedback everywhere */
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { transform: translateY(-2px); }
+  }
   &:active { transform: translate(2px, 3px); }
 }
 
