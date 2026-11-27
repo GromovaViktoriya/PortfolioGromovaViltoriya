@@ -6,6 +6,7 @@ import { ViewModeProvider, useViewMode } from './app/ViewModeProvider';
 import { Header } from './widgets/Header/Header';
 import { UiOverlay } from './widgets/UiOverlay/UiOverlay';
 import { ProjectPresentation } from './widgets/ProjectPresentation/ProjectPresentation';
+import { JourneyScrollbar } from './widgets/JourneyScrollbar/JourneyScrollbar';
 
 const Ride = () => {
   // which project presentation is open (the poster that opened it gets focus back on close)
@@ -21,6 +22,7 @@ const Ride = () => {
         }}
       />
       <UiOverlay />
+      <JourneyScrollbar />
       <ProjectPresentation index={presentation} onChange={setPresentation} onClose={() => setPresentation(null)} returnFocusTo={opener} />
     </>
   );

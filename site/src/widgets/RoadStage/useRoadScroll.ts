@@ -11,7 +11,7 @@ import { nightAmount, nightFilter, skyAt, skyGradient } from '../../world/sky';
 import { GALLERY_SLOTS, POSTER, litPoster } from '../../world/gallery';
 import { applyGeometry, type StageRefs } from './applyGeometry';
 import { rideStore } from '../../shared/ride/rideStore';
-import { registerRide } from '../../shared/ride/rideControl';
+import { notifyRideRefresh, registerRide } from '../../shared/ride/rideControl';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -104,6 +104,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
             state.current.scrollStart = self.start;
             state.current.scrollEnd = self.end;
             render();
+            notifyRideRefresh();
           },
         },
       });

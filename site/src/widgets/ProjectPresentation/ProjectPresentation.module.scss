@@ -39,8 +39,11 @@
 .cloud1 { right: 28px; top: 150px; width: 300px; opacity: 0.9; }
 .cloud2 { left: -30px; top: 330px; width: 230px; opacity: 0.85; }
 .cloud3 { right: 330px; top: 468px; width: 200px; opacity: 0.7; }
-/* natural height: both layers have transparent tops, so nothing is cropped on wide screens */
-.mountains { left: 0; bottom: 60px; width: 100%; height: auto; }
+/*
+ * natural height: both layers have transparent tops, so nothing is cropped on wide screens. The mountains reach the
+ * bottom edge: the foreground has a clearing in the middle, and a gap under the mountains showed the beige sky there.
+ */
+.mountains { left: 0; bottom: 0; width: 100%; height: auto; }
 .foreground { left: -2%; bottom: -36px; width: 104%; height: auto; }
 
 .stageWrap {

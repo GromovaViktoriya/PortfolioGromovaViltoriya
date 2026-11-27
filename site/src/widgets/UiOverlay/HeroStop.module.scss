@@ -51,7 +51,8 @@
 .codeNote {
   position: absolute;
   top: 19%;
-  right: 3%;
+  /* clear of the journey scrollbar's 52px lane at the right edge (its heart sticker hangs out by 24px) */
+  right: max(3%, 84px);
   padding: 15px 17px;
   border: 1px solid rgba(118, 86, 158, 0.7);
   border-radius: 9px;
