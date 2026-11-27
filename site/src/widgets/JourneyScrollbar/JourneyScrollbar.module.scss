@@ -119,10 +119,13 @@
 }
 
 .hint {
+  /* the note sits to the left of the truck at the top of the road; the arrow ends at the truck's nose level */
   position: absolute;
-  right: 50px;
-  top: 0;
-  width: 170px;
+  right: calc(var(--journey-thumb-size) / 2 + var(--journey-truck-size) / 2 + 2px);
+  top: calc(var(--journey-thumb-size) / 2 - 9px);
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
   /* the header's letter colour (day ink / night cream) */
   color: var(--ui-text);
   /* handwritten, like the notes on the stickers */
@@ -134,16 +137,19 @@
   pointer-events: none;
   animation: journey-hint-in 450ms ease both;
 }
+
+.hintText { width: 150px; transform: translateY(10px); }
+
 .arrow {
   display: block;
-  width: 70px;
+  flex: none;
+  width: 100px;
   height: auto;
-  margin: 2px 0 0 auto;
   overflow: visible;
   animation: journey-hint-arrow 1.6s ease-in-out infinite;
 }
 @keyframes journey-hint-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes journey-hint-arrow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+@keyframes journey-hint-arrow { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
 
 /* Hide the native root scrollbar ONLY after the custom control is available. */
 @media (min-width: 768px) and (pointer: fine) {
@@ -154,7 +160,6 @@
 /* wide screens: a bigger truck (hover/press keep the same steps) */
 @media (min-width: 1600px) {
   .bar { --journey-thumb-size: 60px; --journey-truck-size: 50px; }
-  .hint { right: 64px; }
   .input:hover::-webkit-slider-thumb { background-size: 55px auto; }
   .input:hover::-moz-range-thumb { background-size: 55px auto; }
   .input:active::-webkit-slider-thumb { background-size: 47px auto; }
