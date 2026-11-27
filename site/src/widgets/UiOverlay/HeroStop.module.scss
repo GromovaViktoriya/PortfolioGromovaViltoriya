@@ -15,6 +15,10 @@
 
 .flow { position: relative; top: auto; left: auto; right: auto; height: auto; justify-content: flex-start; align-items: flex-start; padding: 40px 24px 24px; }
 .flow .heading { width: auto; }
+@media (min-width: 768px) {
+  .flow { align-items: center; padding-top: 64px; }
+  .flow .heading { width: max-content; align-self: center; }
+}
 .flow .title { font-size: clamp(36px, 9vw, 96px); }
 
 .heading {

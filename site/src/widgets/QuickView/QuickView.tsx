@@ -89,13 +89,17 @@ export const QuickView = () => {
           ))}
         </section>
 
-        <section id="quick-skills" className={css.skillsSection} aria-label={t.quick.skills}>
-          <SkillsStop embedded />
+        <section id="quick-skills" aria-label={t.quick.skills}>
+          <div className={css.skillsSky}>
+            <SkillsStop embedded />
+          </div>
           <Strip kind="skills" />
         </section>
 
-        <section id="quick-contacts" className={css.night} aria-label={t.quick.contacts} data-theme="night">
-          <ContactStop embedded />
+        <section id="quick-contacts" aria-label={t.quick.contacts} data-theme="night">
+          <div className={css.nightSky}>
+            <ContactStop embedded />
+          </div>
           <ContactStrip />
         </section>
       </main>

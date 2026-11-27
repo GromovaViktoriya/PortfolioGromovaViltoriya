@@ -7,7 +7,7 @@ Ported from docs/superpowers/specs/2026-11-26-stage-b/mockup-frames-renderer.py.
 import json
 import sys
 from pathlib import Path
-from PIL import Image, ImageEnhance
+from PIL import Image, ImageChops, ImageEnhance
 
 A = Path(sys.argv[1])
 OUT = Path(sys.argv[2])
@@ -21,8 +21,10 @@ s = min(1.05, max(0.68, VH / 950))
 t = L['truck']
 body = t['parts']['truck-body']
 
-# (name, truckX, sky, hide hill cover, night cat); the gallery shot is drawn without the truck so it can't cover a poster
-SHOTS = [('hero', 420, 'sunset', False, False), ('gallery', 3000, 'sunset', True, False),
+# (name, truckX, sky, hide hill cover, night cat); in the gallery shot the posters are centred and the truck
+# drives in from the left without covering them (strips.ts uses the same camera)
+GALLERY_CAM_CENTRE = (3190.7 + 3737.5) / 2
+SHOTS = [('hero', 420, 'sunset', False, False), ('gallery', 2560, 'sunset', True, False),
          ('skills', 6200, 'skills', False, False), ('contact', 11250, 'night', False, True)]
 SKIES = {  # site/src/world/sky.ts
     'sunset': ['#cbb8e8', '#dec0e7', '#efbbd2', '#f7c5ba', '#ffe3bc'],
@@ -40,6 +42,8 @@ def img(p):
 
 
 def camera(name, tx):
+    if name == 'gallery':
+        return GALLERY_CAM_CENTRE - VW / 2 / s
     base = min(max(tx - 0.25 * VW / s, 0), WW - VW / s)
     if name == 'contact':
         need = min(WW - VW / s, 12210 + 40 - VW / s)
@@ -67,7 +71,17 @@ def night(im):
     return out
 
 
-def paste(frame, p, wx, wy, cam, alpha=1.0, tint=False):
+def dusk_mask(w, h):
+    v = Image.linear_gradient('L').resize((1, h))  # 0 at top → 255 at bottom
+    v = v.point(lambda y: max(0, min(255, int((y / 255 - 0.5) / 0.14 * 255)))).resize((w, h))
+    fade = max(1, round(220 * s))
+    hz = Image.linear_gradient('L').rotate(-90, expand=True).resize((fade, 1)).resize((fade, h))  # 255 at left → 0 at the tile's right edge
+    full = Image.new('L', (w, h), 255)
+    full.paste(hz, (w - fade, 0))
+    return ImageChops.multiply(v, full)
+
+
+def paste(frame, p, wx, wy, cam, alpha=1.0, tint=False, soft_tint=False):
     x = (wx - cam) * s
     y = VH - (WH - wy) * s
     w, h = max(1, round(p['w'] * s)), max(1, round(p['h'] * s))
@@ -76,6 +90,8 @@ def paste(frame, p, wx, wy, cam, alpha=1.0, tint=False):
     im = img(p).resize((w, h), Image.LANCZOS)
     if tint:
         im = night(im)
+    if soft_tint:
+        im = Image.composite(night(im), im, dusk_mask(*im.size))
     if alpha < 1:
         im.putalpha(im.getchannel('A').point(lambda v: int(v * alpha)))
     frame.paste(im, (round(x), round(y)), im)
@@ -85,12 +101,12 @@ for name, tx, sky_key, no_hill, night_cat in SHOTS:
     cam = camera(name, tx)
     frame = sky(sky_key)
     for i, tile in enumerate(L['panorama']):
-        paste(frame, {**tile, 'w': tile['w'] + (1 if i < 7 else 0)}, tile['x'], tile['y'], cam, tint=night_cat and i == 6)
+        paste(frame, {**tile, 'w': tile['w'] + (1 if i < 7 else 0)}, tile['x'], tile['y'], cam)
     layers = [{**l, **OVERRIDES.get(l['id'], {})} for l in L['layers'] if l['visible']]
     for l in sorted([l for l in layers if l['plane'] == 'behind-truck'], key=lambda l: l['z']):
         paste(frame, l, l['x'], l['y'], cam, 0.0 if (no_hill and l['id'] == 'tunnel-hill-cover') else 1.0)
     ox, oy = tx - body['x'], t['anchor']['y']
-    for part in ([] if name == 'gallery' else t['order']):
+    for part in t['order']:
         if part == 'driver':
             ps = [t['driver']['idle']]
         elif part == 'cat':
