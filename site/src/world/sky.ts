@@ -46,6 +46,12 @@ export const skyGradient = (s: string[]): string =>
 /** Stars appear through the forest (headlights come on at 9200). */
 export const nightAmount = (x: number): number => Math.min(1, Math.max(0, (x - 9200) / 700));
 
+const r2 = (v: number) => String(Math.round(v * 100) / 100);
+
+/** Night tint for daylight-painted art (truck, driver, cat, the dusk forest tile) at night amount n (0..1). */
+export const nightFilter = (n: number): string =>
+  n <= 0 ? 'none' : `brightness(${r2(1 - 0.34 * n)}) saturate(${r2(1 - 0.3 * n)}) hue-rotate(${r2(-8 * n)}deg)`;
+
 const lum = (h: string) => {
   const [r, g, b] = rgb(h).map((v) => {
     const c = v / 255;

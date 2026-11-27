@@ -7,7 +7,7 @@ Ported from docs/superpowers/specs/2026-11-26-stage-b/mockup-frames-renderer.py.
 import json
 import sys
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageEnhance
 
 A = Path(sys.argv[1])
 OUT = Path(sys.argv[2])
@@ -59,13 +59,23 @@ def sky(key):
     return g.resize((VW, VH))
 
 
-def paste(frame, p, wx, wy, cam, alpha=1.0):
+def night(im):
+    """Same tint as nightFilter(1) in site/src/world/sky.ts: brightness .66, saturation .7."""
+    a = im.getchannel('A')
+    out = ImageEnhance.Color(ImageEnhance.Brightness(im).enhance(0.66)).enhance(0.7)
+    out.putalpha(a)
+    return out
+
+
+def paste(frame, p, wx, wy, cam, alpha=1.0, tint=False):
     x = (wx - cam) * s
     y = VH - (WH - wy) * s
     w, h = max(1, round(p['w'] * s)), max(1, round(p['h'] * s))
     if x > VW or x + w < 0 or alpha <= 0:
         return
     im = img(p).resize((w, h), Image.LANCZOS)
+    if tint:
+        im = night(im)
     if alpha < 1:
         im.putalpha(im.getchannel('A').point(lambda v: int(v * alpha)))
     frame.paste(im, (round(x), round(y)), im)
@@ -75,7 +85,7 @@ for name, tx, sky_key, no_hill, night_cat in SHOTS:
     cam = camera(name, tx)
     frame = sky(sky_key)
     for i, tile in enumerate(L['panorama']):
-        paste(frame, {**tile, 'w': tile['w'] + (1 if i < 7 else 0)}, tile['x'], tile['y'], cam)
+        paste(frame, {**tile, 'w': tile['w'] + (1 if i < 7 else 0)}, tile['x'], tile['y'], cam, tint=night_cat and i == 6)
     layers = [{**l, **OVERRIDES.get(l['id'], {})} for l in L['layers'] if l['visible']]
     for l in sorted([l for l in layers if l['plane'] == 'behind-truck'], key=lambda l: l['z']):
         paste(frame, l, l['x'], l['y'], cam, 0.0 if (no_hill and l['id'] == 'tunnel-hill-cover') else 1.0)
@@ -90,7 +100,7 @@ for name, tx, sky_key, no_hill, night_cat in SHOTS:
         else:
             ps = [t['parts'][part]]
         for p in ps:
-            paste(frame, p, ox + p['x'], oy + p['y'], cam)
+            paste(frame, p, ox + p['x'], oy + p['y'], cam, tint=night_cat)
     for l in sorted([l for l in layers if l['plane'] == 'front-of-truck'], key=lambda l: l['z']):
         paste(frame, l, l['x'], l['y'], cam)
     frame.crop((0, STRIP_TOP, VW, VH)).convert('RGB').save(OUT / f'{name}.webp', 'WEBP', quality=82, method=6)
