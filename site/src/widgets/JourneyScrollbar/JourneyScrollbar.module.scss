@@ -119,13 +119,13 @@
 }
 
 .hint {
-  /* the note sits to the left of the truck at the top of the road; the arrow ends at the truck's nose level */
+  /* the note sits up and to the left of the truck; the arrow runs from its first line down to the truck */
   position: absolute;
   right: calc(var(--journey-thumb-size) / 2 + var(--journey-truck-size) / 2 + 2px);
-  top: calc(var(--journey-thumb-size) / 2 - 9px);
+  top: calc(var(--journey-thumb-size) / 2 - 34px);
   display: flex;
-  align-items: flex-end;
-  gap: 2px;
+  align-items: flex-start;
+  gap: 4px;
   /* the header's letter colour (day ink / night cream) */
   color: var(--ui-text);
   /* handwritten, like the notes on the stickers */
@@ -138,12 +138,12 @@
   animation: journey-hint-in 450ms ease both;
 }
 
-.hintText { width: 150px; transform: translateY(10px); }
+.hintText { width: 150px; transform: translateY(-6px); }
 
 .arrow {
   display: block;
   flex: none;
-  width: 100px;
+  width: 76px;
   height: auto;
   overflow: visible;
   animation: journey-hint-arrow 1.6s ease-in-out infinite;
