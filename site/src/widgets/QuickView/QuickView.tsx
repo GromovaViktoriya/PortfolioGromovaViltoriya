@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { useLocale } from '../../shared/i18n/LocaleProvider';
 import { useViewMode } from '../../app/ViewModeProvider';
 import { projects } from '../../shared/content/projects';
@@ -9,25 +9,24 @@ import { AboutCard } from '../AboutDialog/AboutDialog';
 import { ProjectPresentation } from '../ProjectPresentation/ProjectPresentation';
 import { SkillsStop } from '../UiOverlay/SkillsStop';
 import { ContactStop } from '../UiOverlay/ContactStop';
-import { STRIP_SCALE, overlayStyle, posterBoxes, signBox } from './strips';
+import { STRIP_WIDTH, overlayStyle, posterBoxes, signBox, stripFont, stripHeight } from './strips';
 import css from './QuickView.module.scss';
 
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
 const noop = () => {};
-/** font size over a strip: world px × strip scale, as a share of the strip width (and the narrow-screen zoom) */
-const stripFont = (px: number) => `calc(${((px * STRIP_SCALE) / 1440) * 100}cqw * var(--z, 1))`;
 
 type StripKind = 'hero' | 'gallery' | 'skills' | 'contact';
 
-const Strip = ({ kind, children }: { kind: StripKind; children?: React.ReactNode }) => (
-  <div className={`${css.strip} ${css[kind]}`}>
-    <img src={ui.quick[kind]} alt="" width={2880} height={kind === 'hero' ? 1360 : 940} loading="lazy" decoding="async" />
+/** The landscape at the bottom of a chapter, at the ride's scale; its sky is the chapter's CSS gradient. */
+const Strip = ({ kind, children }: { kind: StripKind; children?: ReactNode }) => (
+  <div className={`${css.strip} ${css[kind]}`} style={{ '--sh': stripHeight(kind), '--sw': STRIP_WIDTH } as CSSProperties}>
+    <img src={ui.quick[kind]} alt="" width={STRIP_WIDTH * 2} height={stripHeight(kind) * 2} loading="lazy" decoding="async" />
     {children}
   </div>
 );
 
-/** The tunnel strip with her posters on the wall; each one jumps to its project below. */
+/** The tunnel with her posters on the wall; each one scrolls to its project. */
 const GalleryStrip = () => {
   const { t } = useLocale();
   return (
@@ -48,7 +47,7 @@ const GalleryStrip = () => {
           >
             <img className={css.art} src={p.poster} alt="" />
             <img className={css.frame} src={ui.gallery.frame} alt="" />
-            <span className={css.plate} style={{ backgroundImage: `url(${p.plate})`, width: `${(p.plateWidth / 121) * 100}%`, fontSize: stripFont(11) } as CSSProperties}>
+            <span className={css.plate} style={{ backgroundImage: `url(${p.plate})`, width: `${(p.plateWidth / 121) * 100}%`, fontSize: stripFont(11) }}>
               {name}
             </span>
           </a>
@@ -71,49 +70,53 @@ const ContactStrip = () => {
   );
 };
 
-/** Quick view: the whole site as one vertical page, no pinned ride (spec §6.9). Same components and data. */
+/**
+ * Quick view: the whole site as one vertical page, no pinned ride (spec §6.9). On wide screens every chapter is
+ * one screen like a ride frame — sky gradient, text, the landscape with the truck at the bottom. Same components.
+ */
 export const QuickView = () => {
   const { t } = useLocale();
   const { forced } = useViewMode();
   const aboutButton = useRef<HTMLButtonElement>(null);
   return (
-    <>
-      <div className={css.top}>
-        <Header variant="quick" />
-        {forced && <p className={css.note}>{t.quick.note}</p>}
+    <main data-quick="" className={css.page}>
+      <section id="quick-start" className={`${css.chapter} ${css.sunset} ${css.heroChapter}`} aria-label={t.quick.start}>
+        <div className={css.top}>
+          <Header variant="quick" />
+          {forced && <p className={css.note}>{t.quick.note}</p>}
+        </div>
+        <div className={css.text}>
+          <HeroContent flow onAbout={() => goTo('quick-about')} onViewProjects={() => goTo('quick-projects')} aboutButtonRef={aboutButton} />
+        </div>
+        <Strip kind="hero" />
+      </section>
+
+      <div id="quick-about" className={css.about}>
+        <AboutCard inline onViewProjects={() => goTo('quick-projects')} />
       </div>
-      <main data-quick="" className={css.page}>
-        <section id="quick-start" aria-label={t.quick.start}>
-          <div className={css.heroSky}>
-            <HeroContent flow onAbout={() => goTo('quick-about')} onViewProjects={() => goTo('quick-projects')} aboutButtonRef={aboutButton} />
-          </div>
-          <Strip kind="hero" />
-          <div id="quick-about" className={css.about}>
-            <AboutCard inline onViewProjects={() => goTo('quick-projects')} />
-          </div>
-        </section>
 
-        <section id="quick-projects" aria-label={t.quick.projects}>
+      <section id="quick-projects" aria-label={t.quick.projects}>
+        <div className={`${css.chapter} ${css.sunset} ${css.galleryChapter}`}>
           <GalleryStrip />
-          {projects.map((p, i) => (
-            <ProjectPresentation key={p.id} embedded index={i} onChange={noop} onClose={noop} />
-          ))}
-        </section>
+        </div>
+        {projects.map((p, i) => (
+          <ProjectPresentation key={p.id} embedded index={i} onChange={noop} onClose={noop} />
+        ))}
+      </section>
 
-        <section id="quick-skills" aria-label={t.quick.skills}>
-          <div className={css.skillsSky}>
-            <SkillsStop embedded />
-          </div>
-          <Strip kind="skills" />
-        </section>
+      <section id="quick-skills" className={`${css.chapter} ${css.skillsSky}`} aria-label={t.quick.skills}>
+        <div className={css.text}>
+          <SkillsStop embedded />
+        </div>
+        <Strip kind="skills" />
+      </section>
 
-        <section id="quick-contacts" aria-label={t.quick.contacts} data-theme="night">
-          <div className={css.nightSky}>
-            <ContactStop embedded />
-          </div>
-          <ContactStrip />
-        </section>
-      </main>
-    </>
+      <section id="quick-contacts" className={`${css.chapter} ${css.nightSky}`} aria-label={t.quick.contacts} data-theme="night">
+        <div className={css.text}>
+          <ContactStop embedded />
+        </div>
+        <ContactStrip />
+      </section>
+    </main>
   );
 };

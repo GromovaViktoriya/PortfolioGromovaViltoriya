@@ -4,7 +4,7 @@
   left: 0;
   right: 0;
   /* on tall screens move down toward the truck (like the hero); 108px at 1440×900 as in the mockup */
-  top: clamp(108px, calc(var(--truck-top) - 520px), 300px);
+  top: clamp(108px, calc(var(--truck-top) - 500px), 360px);
   transform-origin: 50% 0;
 }
 
