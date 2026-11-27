@@ -5,3 +5,7 @@ dist/
 .superpowers/
 site/public/assets/
 design/
+moodboard/
+refs/
+.claude/
+.idea/
