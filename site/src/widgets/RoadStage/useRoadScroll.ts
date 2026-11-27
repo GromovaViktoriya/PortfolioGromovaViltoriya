@@ -58,6 +58,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         if (sky !== lastSky && refs.sky.current) { refs.sky.current.style.background = sky; lastSky = sky; }
         const stars = nightAmount(truckX).toFixed(3);
         if (stars !== lastStars && refs.stars.current) { refs.stars.current.style.opacity = stars; lastStars = stars; }
+        if (refs.stars.current && refs.stars.current.style.getPropertyValue('--s') !== String(g.s)) refs.stars.current.style.setProperty('--s', String(g.s));
         const gallery = refs.gallery.current;
         if (gallery) {
           const lit = litPoster(truckX);
@@ -98,9 +99,9 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         scrollEnd: () => state.current.scrollEnd,
         finishScrub: () => {
           // freeze where the visitor sees the truck: drop the catch-up and bring the scroll to it
+          // (don't kill the scrub tween: ScrollTrigger never recreates it and the ride stops responding)
           const st = tween.scrollTrigger;
           if (!st) return;
-          st.getTween()?.kill();
           window.scrollTo({ top: st.start + proxy.p * (st.end - st.start), behavior: 'instant' });
         },
         route,
