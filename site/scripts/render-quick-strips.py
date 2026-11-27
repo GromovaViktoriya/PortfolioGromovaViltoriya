@@ -1,7 +1,7 @@
 """Render the Quick view illustration strips from the world layout (same math as the ride).
 
 usage: python site/scripts/render-quick-strips.py assets-build assets-build/quick
-Writes 1440x360 WebP crops of the lower world band at four points of the route, each under its own sky.
+Writes 1440x470 WebP crops (from y 430: keeps the mountain peaks) of the lower world band at four points of the route, each under its own sky.
 Ported from docs/superpowers/specs/2026-11-26-stage-b/mockup-frames-renderer.py.
 """
 import json
@@ -15,12 +15,13 @@ OUT.mkdir(parents=True, exist_ok=True)
 VW, VH = 1440, 900
 L = json.loads((A / 'layout.json').read_text(encoding='utf-8'))
 WW, WH = L['world']['width'], L['world']['height']
+STRIP_TOP = 430  # site/src/widgets/QuickView/strips.ts uses the same frame
 OVERRIDES = {'thank-you-sign-blank': {'x': 11779}}  # same as site/src/world/layout.ts
 s = min(1.05, max(0.68, VH / 950))
 t = L['truck']
 body = t['parts']['truck-body']
 
-# (name, truckX, sky, hide hill cover, night cat)
+# (name, truckX, sky, hide hill cover, night cat); the gallery shot is drawn without the truck so it can't cover a poster
 SHOTS = [('hero', 420, 'sunset', False, False), ('gallery', 3000, 'sunset', True, False),
          ('skills', 6200, 'skills', False, False), ('contact', 11250, 'night', False, True)]
 SKIES = {  # site/src/world/sky.ts
@@ -79,7 +80,7 @@ for name, tx, sky_key, no_hill, night_cat in SHOTS:
     for l in sorted([l for l in layers if l['plane'] == 'behind-truck'], key=lambda l: l['z']):
         paste(frame, l, l['x'], l['y'], cam, 0.0 if (no_hill and l['id'] == 'tunnel-hill-cover') else 1.0)
     ox, oy = tx - body['x'], t['anchor']['y']
-    for part in t['order']:
+    for part in ([] if name == 'gallery' else t['order']):
         if part == 'driver':
             ps = [t['driver']['idle']]
         elif part == 'cat':
@@ -92,5 +93,5 @@ for name, tx, sky_key, no_hill, night_cat in SHOTS:
             paste(frame, p, ox + p['x'], oy + p['y'], cam)
     for l in sorted([l for l in layers if l['plane'] == 'front-of-truck'], key=lambda l: l['z']):
         paste(frame, l, l['x'], l['y'], cam)
-    frame.crop((0, VH - 360, VW, VH)).convert('RGB').save(OUT / f'{name}.webp', 'WEBP', quality=82, method=6)
+    frame.crop((0, STRIP_TOP, VW, VH)).convert('RGB').save(OUT / f'{name}.webp', 'WEBP', quality=82, method=6)
     print(name, 'ok')

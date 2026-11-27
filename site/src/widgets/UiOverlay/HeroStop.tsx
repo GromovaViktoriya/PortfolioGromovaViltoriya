@@ -39,11 +39,13 @@ export const HeroContent = ({ onAbout, aboutButtonRef, flow = false, onViewProje
           <Bubble shape="pixel" bubbleRef={bubble}>{t.hero.role}</Bubble>
           <Burst anchor={bubble} corner="tl" dx={-4} dy={24} angle={180} />
         </div>
+        {!flow && (
         <div className={css.actions} data-appear="" style={i(2)}>
           <PixelButton variant="primary" onClick={onViewProjects}>{t.hero.viewProjects}</PixelButton>
           <PixelButton variant="secondary" onClick={onAbout} buttonRef={aboutButtonRef}>{t.hero.about}</PixelButton>
           <Sticker src={ui.sticker.cursorCream} width={30} className={css.cursor} />
         </div>
+        )}
       </div>
       {!flow && (
       <div className={css.codeNote} data-appear="" style={i(3)} aria-hidden="true">

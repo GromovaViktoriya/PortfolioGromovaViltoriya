@@ -1,5 +1,6 @@
-import { useRef } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import { useLocale } from '../../shared/i18n/LocaleProvider';
+import { useViewMode } from '../../app/ViewModeProvider';
 import { projects } from '../../shared/content/projects';
 import { ui } from '../../shared/assets/ui';
 import { Header } from '../Header/Header';
@@ -8,60 +9,94 @@ import { AboutCard } from '../AboutDialog/AboutDialog';
 import { ProjectPresentation } from '../ProjectPresentation/ProjectPresentation';
 import { SkillsStop } from '../UiOverlay/SkillsStop';
 import { ContactStop } from '../UiOverlay/ContactStop';
+import { STRIP_SCALE, overlayStyle, posterBoxes, signBox } from './strips';
 import css from './QuickView.module.scss';
 
 const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 const noop = () => {};
+/** font size over a strip: world px × strip scale, as a share of the strip width (and the narrow-screen zoom) */
+const stripFont = (px: number) => `calc(${((px * STRIP_SCALE) / 1440) * 100}cqw * var(--z, 1))`;
 
-/** The contact strip shows the wooden sign; its lettering is HTML, placed where the ride puts it. */
-const SignText = () => {
+type StripKind = 'hero' | 'gallery' | 'skills' | 'contact';
+
+const Strip = ({ kind, children }: { kind: StripKind; children?: React.ReactNode }) => (
+  <div className={`${css.strip} ${css[kind]}`}>
+    <img src={ui.quick[kind]} alt="" width={1440} height={470} loading="lazy" decoding="async" />
+    {children}
+  </div>
+);
+
+/** The tunnel strip with her posters on the wall; each one jumps to its project below. */
+const GalleryStrip = () => {
   const { t } = useLocale();
   return (
-    <span className={css.sign}>
-      <span>{t.contact.sign[0]}</span>
-      <span>{t.contact.sign[1]}</span>
-    </span>
+    <Strip kind="gallery">
+      {projects.map((p, i) => {
+        const name = p.titleLines.join(' ');
+        return (
+          <a key={p.id} href={`#quick-${p.id}`} className={css.poster} style={overlayStyle(posterBoxes[i])} aria-label={t.projects.posterLabel.replace('{name}', name)}>
+            <img className={css.art} src={p.poster} alt="" />
+            <img className={css.frame} src={ui.gallery.frame} alt="" />
+            <span className={css.plate} style={{ backgroundImage: `url(${p.plate})`, width: `${(p.plateWidth / 121) * 100}%`, fontSize: stripFont(11) } as CSSProperties}>
+              {name}
+            </span>
+          </a>
+        );
+      })}
+    </Strip>
   );
 };
 
-const Strip = ({ src, sign = false }: { src: string; sign?: boolean }) => (
-  <div className={`${css.strip} ${sign ? css.signStrip : ''}`}>
-    <img src={src} alt="" width={1440} height={360} loading="lazy" decoding="async" />
-    {sign && <SignText />}
-  </div>
-);
+/** The contact strip's wooden sign with its lettering, as in the ride. */
+const ContactStrip = () => {
+  const { t } = useLocale();
+  return (
+    <Strip kind="contact">
+      <span className={css.sign} style={{ ...overlayStyle(signBox), fontSize: stripFont(24) }}>
+        <span>{t.contact.sign[0]}</span>
+        <span>{t.contact.sign[1]}</span>
+      </span>
+    </Strip>
+  );
+};
 
 /** Quick view: the whole site as one vertical page, no pinned ride (spec §6.9). Same components and data. */
 export const QuickView = () => {
   const { t } = useLocale();
+  const { forced } = useViewMode();
   const aboutButton = useRef<HTMLButtonElement>(null);
   return (
     <>
-      <Header variant="quick" />
+      <div className={css.top}>
+        <Header variant="quick" />
+        {forced && <p className={css.note}>{t.quick.note}</p>}
+      </div>
       <main data-quick="" className={css.page}>
-        <section id="quick-start" className={css.day} aria-label={t.quick.start}>
-          <HeroContent flow onAbout={() => goTo('quick-about')} onViewProjects={() => goTo('quick-projects')} aboutButtonRef={aboutButton} />
-          <Strip src={ui.quick.hero} />
+        <section id="quick-start" aria-label={t.quick.start}>
+          <div className={css.heroSky}>
+            <HeroContent flow onAbout={() => goTo('quick-about')} onViewProjects={() => goTo('quick-projects')} aboutButtonRef={aboutButton} />
+          </div>
+          <Strip kind="hero" />
           <div id="quick-about" className={css.about}>
             <AboutCard inline onViewProjects={() => goTo('quick-projects')} />
           </div>
         </section>
 
         <section id="quick-projects" aria-label={t.quick.projects}>
-          <Strip src={ui.quick.gallery} />
+          <GalleryStrip />
           {projects.map((p, i) => (
             <ProjectPresentation key={p.id} embedded index={i} onChange={noop} onClose={noop} />
           ))}
         </section>
 
-        <section id="quick-skills" className={css.skills} aria-label={t.quick.skills}>
+        <section id="quick-skills" className={css.skillsSection} aria-label={t.quick.skills}>
           <SkillsStop embedded />
-          <Strip src={ui.quick.skills} />
+          <Strip kind="skills" />
         </section>
 
         <section id="quick-contacts" className={css.night} aria-label={t.quick.contacts} data-theme="night">
           <ContactStop embedded />
-          <Strip src={ui.quick.contact} sign />
+          <ContactStrip />
         </section>
       </main>
     </>

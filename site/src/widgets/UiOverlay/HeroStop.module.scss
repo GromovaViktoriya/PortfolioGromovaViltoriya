@@ -1,7 +1,10 @@
 /* Hero from mockup-kit.css + mockup-kit2.html; sizes also clamp by height to stay above the truck. */
 .content {
   position: absolute;
-  top: clamp(110px, 18vh, 190px);
+  /* centred in the sky between the header and the truck (--truck-top from StopBlock) */
+  top: var(--header-h);
+  height: calc(var(--truck-top) - 12px - var(--header-h));
+  justify-content: center;
   left: 30%;
   right: 11%;
   display: flex;
@@ -10,7 +13,7 @@
   gap: clamp(14px, 3vh, 38px);
 }
 
-.flow { position: relative; top: auto; left: auto; right: auto; align-items: flex-start; padding: 40px 24px 24px; }
+.flow { position: relative; top: auto; left: auto; right: auto; height: auto; justify-content: flex-start; align-items: flex-start; padding: 40px 24px 24px; }
 .flow .heading { width: auto; }
 .flow .title { font-size: clamp(36px, 9vw, 96px); }
 

@@ -31,7 +31,7 @@ const SkillsContent = ({ embedded }: { embedded: boolean }) => {
               <span ref={line2} className={css.line}>{t.skills.line2}<span className={css.dot}>.</span></span>
             </h2>
             <Sticker src={ui.sticker.starGoldLarge} width={46} className={css.star} />
-            <Burst anchor={line2} corner="tr" dx={6} dy={-4} angle={-55} />
+            <Burst anchor={line2} corner="tr" dx={6} dy={-4} angle={-55} className={css.titleBurst} />
           </div>
           <p className={css.text}>{t.skills.text}</p>
           <div className={css.stars}>

@@ -20,7 +20,8 @@ const useLayout = (embedded: boolean) => {
     const vh = window.innerHeight;
     const narrow = vw < (embedded ? 1200 : 900);
     const k = embedded ? Math.min(1, vw / 1440) : Math.min(1.15, Math.max(0.85, Math.min(vw / 1440, vh / 900)));
-    const mk = Math.min(1, (vw - 32) / 640);
+    // narrow: the media box (with Catch's coin reaching ~690px) fits inside the side margins
+    const mk = Math.min(1, (vw - 48) / 700);
     return { narrow, k, mk };
   };
   const [m, setM] = useState(read);
@@ -193,7 +194,7 @@ export const ProjectPresentation = ({ index, onChange, onClose, returnFocusTo, e
 
   if (embedded) {
     return index === null ? null : (
-      <section className={css.embeddedSection}>
+      <section id={`quick-${projects[index].id}`} className={css.embeddedSection}>
         <Scene index={index} embedded />
       </section>
     );

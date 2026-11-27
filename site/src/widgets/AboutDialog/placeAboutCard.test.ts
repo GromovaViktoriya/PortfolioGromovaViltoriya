@@ -6,10 +6,13 @@ describe('placeAboutCard', () => {
     expect(placeAboutCard({ vw: 1440, vh: 900, h: 488, truckTop: 628 }).left).toBe(720);
   });
 
-  it('on a tall screen grows a little and sits just above the truck', () => {
+  it('on a tall screen grows a little and sits centred between the header and the truck', () => {
     const p = placeAboutCard({ vw: 1920, vh: 1080, h: 488, truckTop: 779 });
     expect(p.scale).toBeCloseTo(1.12, 6);
-    expect(p.top + 488 * p.scale).toBeCloseTo(779 - 40, 6);
+    const above = p.top - 104;
+    const below = 779 - 12 - (p.top + 488 * p.scale);
+    expect(above).toBeCloseTo(below, 6);
+    expect(above).toBeGreaterThan(0);
   });
 
   it('on a short window shrinks (not below 82%) and stays under the header', () => {

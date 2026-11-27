@@ -79,6 +79,7 @@ export const en: Dict = {
     sign: ['To be', 'continued…'],
   },
   quick: {
+    note: 'On a large screen this is an animated ride across Almaty. This is the quick view: everything important on one page.',
     start: 'Hello',
     projects: 'Projects',
     skills: 'Skills',

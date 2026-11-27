@@ -1,47 +1,95 @@
-/* Quick view: one vertical page in the kit style (mockup-quickview.html restyled). */
+/* Quick view: one vertical page in the kit style. Section backgrounds end in the sky colour at the top of
+   the strip that follows, so sky and illustration join without a seam. */
 .page { overflow-x: hidden; }
 
-.day { background: linear-gradient(180deg, #cbb8e8 0%, #dec0e7 30%, #efbbd2 60%, #f7c5ba 100%); }
+.top { background: #cbb8e8; }
 
-.strip {
-  position: relative;
-  container-type: inline-size;
-
-  img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 1; object-fit: cover; }
+.note {
+  margin: 0;
+  padding: 4px 24px 12px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.45;
 }
 
-/* lettering over the blank sign in the contact strip (strip = 1440×360 crop of the contact frame) */
+.heroSky { background: linear-gradient(180deg, #cbb8e8 0%, #dec0e7 45%, #edbbd3 100%); }
+
+.about { padding: 56px 16px 64px; background: linear-gradient(180deg, #f7c5ba 0%, #efbbd2 70%, #edbbd3 100%); }
+
+.skillsSection {
+  padding-top: 56px;
+  background: linear-gradient(180deg, #b5a0d9 0%, #cbabe4 45%, #deb5e0 100%);
+}
+
+.night {
+  background: linear-gradient(180deg, #202039 0%, #2d2d50 45%, #3e3a62 100%);
+  color: var(--night-ink);
+}
+
+/* ---- strips (1440×470) and what sits on them ---- */
+.strip {
+  --x0: 0;
+  --z: 1;
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+
+  > img { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 470; object-fit: cover; }
+}
+
+.poster {
+  position: absolute;
+  display: block;
+
+  img { position: absolute; display: block; height: auto; }
+  &:focus-visible { outline: 3px solid #fff3da; outline-offset: 3px; }
+}
+
+.art { left: 9.84%; top: 10.31%; width: 80.41%; height: 79.31% !important; object-fit: cover; }
+.frame { inset: 0; width: 100%; height: 100% !important; }
+
+.plate {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 3%);
+  display: grid;
+  place-items: center;
+  aspect-ratio: 121 / 26.35;
+  background: center / 100% 100% no-repeat;
+  color: #3a2218;
+  font-weight: 700;
+  font-family: var(--font-ui);
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
 .sign {
   position: absolute;
-  left: 60.28%;
-  top: 69.7%;
-  width: 11.39%;
-  height: 15.08%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   color: #fff0da;
-  font: 700 1.58cqw/0.98 var(--font-note);
+  font-family: var(--font-note);
+  font-weight: 700;
+  line-height: 0.8;
   text-align: center;
   text-shadow: 0 1px 2px #251d36, 0 0 6px rgba(37, 29, 54, 0.6);
   transform: rotate(-1.5deg);
   pointer-events: none;
 }
 
-.about { padding: 56px 16px 64px; background: #f7c5ba; }
-
-.skills {
-  padding-top: 56px;
-  background: linear-gradient(180deg, #b5a0d9 0%, #d2afe8 33%, #edbed7 68%, #ffd3ae 100%);
-}
-
-.night {
-  background: linear-gradient(180deg, #202039 0%, #2d2d50 40%, #403c64 100%);
-  color: var(--night-ink);
-}
-
 @media (max-width: 767px) {
-  /* the sign strip keeps its full 4:1 frame so the lettering stays on the board */
-  .strip:not(.signStrip) img { aspect-ratio: 2 / 1; object-position: 30% 50%; }
+  /* zoom 2× into the interesting part of each strip: posters, the sign, the truck */
+  .strip { --z: 2; }
+  .strip > img { aspect-ratio: 720 / 470; }
+  .hero { --x0: 0.12; }
+  .hero > img { object-position: 24% 50%; }
+  .gallery { --x0: 0.305; }
+  .gallery > img { object-position: 61% 50%; }
+  .skills { --x0: 0.12; }
+  .skills > img { object-position: 24% 50%; }
+  .contact { --x0: 0.36; }
+  .contact > img { object-position: 72% 50%; }
 }

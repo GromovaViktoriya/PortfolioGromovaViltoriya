@@ -17,7 +17,7 @@ describe('Quick view', () => {
   it('lays the whole site out as one page on a phone', () => {
     setViewport(390, 844);
     const { container } = render(<App />);
-    const ids = [...container.querySelectorAll('main section[id^="quick-"]')].map((s) => s.id);
+    const ids = [...container.querySelectorAll('main > section[id^="quick-"]')].map((s) => s.id);
     expect(ids).toEqual(['quick-start', 'quick-projects', 'quick-skills', 'quick-contacts']);
     for (const name of ['Ritm.', 'TMDB.', 'Catch the Google.']) {
       expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
@@ -28,6 +28,16 @@ describe('Quick view', () => {
     expect(contacts).toHaveTextContent('следует…');
     expect(screen.queryByRole('button', { name: 'Быстрый просмотр' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Поездка' })).toBeNull();
+  });
+
+  it('on a phone: no hero buttons (About follows right away), posters on the tunnel strip, a note about the ride', () => {
+    setViewport(390, 844);
+    const { container } = render(<App />);
+    expect(screen.queryByRole('button', { name: 'Обо мне' })).toBeNull();
+    const posters = [...container.querySelectorAll<HTMLAnchorElement>('#quick-projects a[href^="#quick-"]')];
+    expect(posters.map((a) => a.getAttribute('href'))).toEqual(['#quick-ritm', '#quick-tmdb', '#quick-catch']);
+    for (const id of ['quick-ritm', 'quick-tmdb', 'quick-catch']) expect(container.querySelector(`#${id}`)).not.toBeNull();
+    expect(screen.getByText(/анимированная поездка/)).toBeInTheDocument();
   });
 
   it('lets a desktop visitor switch back to the ride', () => {
