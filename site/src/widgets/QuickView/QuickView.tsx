@@ -19,14 +19,18 @@ const noop = () => {};
 
 const REGIONS: Region[] = ['start', 'projects', 'skills', 'contacts'];
 
-/** The chapter under the header's reading line (a third down the screen): drives the header's route dots. */
+/**
+ * The chapter under the header's bottom edge drives its route dots; the header turns to night the moment its
+ * bottom edge meets the night sky of the contacts chapter.
+ */
 const useQuickRegion = (): Region => {
   const [region, setRegion] = useState<Region>('start');
   useEffect(() => {
     let raf = 0;
     const update = () => {
       raf = 0;
-      const line = window.innerHeight / 3;
+      const bar = document.querySelector('[data-quick] header');
+      const line = Math.max(1, bar?.getBoundingClientRect().bottom ?? 0);
       let current: Region = 'start';
       for (const r of REGIONS) {
         const el = document.getElementById(`quick-${r}`);
@@ -45,6 +49,30 @@ const useQuickRegion = (): Region => {
     };
   }, []);
   return region;
+};
+
+/**
+ * Wide screens: About and the tunnel share one screen, so the card is zoomed to the room between the pinned
+ * header and the hill over the tunnel (never above its natural size, never below 0.75; a short window scrolls instead).
+ */
+const useAboutFit = () => {
+  const box = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+  useEffect(() => {
+    const fit = () => {
+      const el = box.current;
+      const strip = el?.parentElement?.nextElementSibling as HTMLElement | null;
+      const header = document.querySelector('[data-quick] header');
+      if (!el || !strip || !header || window.innerWidth < 1024) return setZoom(1);
+      const natural = el.offsetHeight / (Number(el.style.zoom) || 1);
+      const room = window.innerHeight - header.getBoundingClientRect().height - strip.offsetHeight - 48;
+      setZoom(Math.round(Math.min(1, Math.max(0.75, room / natural)) * 1000) / 1000);
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+  return { box, zoom };
 };
 
 type StripKind = 'hero' | 'gallery' | 'skills' | 'contact';
@@ -110,6 +138,7 @@ export const QuickView = () => {
   const { forced } = useViewMode();
   const aboutButton = useRef<HTMLButtonElement>(null);
   const region = useQuickRegion();
+  const about = useAboutFit();
   return (
     <main data-quick="" className={css.page}>
       {/* pinned to the top on wide screens; its dots follow the chapter in view */}
@@ -128,11 +157,13 @@ export const QuickView = () => {
         <Strip kind="hero" />
       </section>
 
-      <div id="quick-about" className={css.about}>
-        <AboutCard inline onViewProjects={() => goTo('quick-projects')} />
-      </div>
-
-      <section id="quick-projects" aria-label={t.quick.projects}>
+      {/* «Проекты» opens one screen: About in the sky, the tunnel with the posters below it */}
+      <section id="quick-projects" aria-label={t.quick.projects} style={{ '--gal-ratio': stripHeight('gallery') / STRIP_WIDTH } as CSSProperties}>
+        <div id="quick-about" className={css.about}>
+          <div ref={about.box} style={{ zoom: about.zoom }}>
+            <AboutCard inline onViewProjects={() => goTo(`quick-${projects[0].id}`)} />
+          </div>
+        </div>
         <div className={`${css.chapter} ${css.galleryChapter}`}>
           <GalleryStrip />
         </div>
