@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { placeAboutCard } from './placeAboutCard';
+
+describe('placeAboutCard', () => {
+  it('centres the card under the route in the header', () => {
+    expect(placeAboutCard({ vw: 1440, vh: 900, h: 488, truckTop: 628 }).left).toBe(720);
+  });
+
+  it('on a tall screen grows a little and sits just above the truck', () => {
+    const p = placeAboutCard({ vw: 1920, vh: 1080, h: 488, truckTop: 779 });
+    expect(p.scale).toBeCloseTo(1.12, 6);
+    expect(p.top + 488 * p.scale).toBeCloseTo(779 - 40, 6);
+  });
+
+  it('on a short window shrinks (not below 82%) and stays under the header', () => {
+    const p = placeAboutCard({ vw: 1366, vh: 650, h: 400, truckTop: 454 });
+    expect(p.top).toBe(86);
+    expect(p.top + 400 * p.scale).toBeLessThanOrEqual(454 - 12 + 0.001);
+    expect(placeAboutCard({ vw: 1366, vh: 650, h: 900, truckTop: 454 }).scale).toBe(0.82);
+  });
+});

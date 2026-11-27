@@ -9,11 +9,11 @@ import { Burst } from '../../shared/ui/decor/Burst';
 import { ui } from '../../shared/assets/ui';
 import { assetUrl, layout } from '../../world/layout';
 import { stageGeometry, truckScreenBox, viewportW, worldRectToScreen } from '../RoadStage/geometry';
+import { placeAboutCard } from './placeAboutCard';
 import css from './AboutDialog.module.scss';
 
 const TREE = layout.layers.find((l) => l.id === 'apple-tree')!;
 const HERO_X = 420;
-const CARD_TOP = 104;
 
 const CHIP_ICONS = [
   <svg key="arch" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5l6.5 3.7v7.6L9 16.5l-6.5-3.7V5.2z" fill="#c5aaeb" stroke="#251d36" strokeWidth="1.5" strokeLinejoin="round" /><path d="M2.5 5.2L9 9l6.5-3.8M9 9v7.5" fill="none" stroke="#251d36" strokeWidth="1.5" /></svg>,
@@ -33,19 +33,20 @@ interface CardProps {
   /** dialog only: the close cross */
   onClose?: () => void;
   cardRef?: RefObject<HTMLDivElement | null>;
-  scale?: number;
+  /** dialog only: centre x, top and scale from placeAboutCard */
+  place?: { left: number; top: number; scale: number } | null;
   /** Quick view: in document flow */
   inline?: boolean;
 }
 
 /** The About card itself (mockup-2-about.jpg), used by the dialog and inline in Quick view. */
-export const AboutCard = ({ onViewProjects, onClose, cardRef, scale = 1, inline = false }: CardProps) => {
+export const AboutCard = ({ onViewProjects, onClose, cardRef, place, inline = false }: CardProps) => {
   const { t } = useLocale();
   const polaroid = useRef<HTMLElement>(null);
   const accent = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   return (
-    <div ref={cardRef} className={`${css.card} ${inline ? css.inline : ''}`} style={{ transform: scale < 1 ? `scale(${scale})` : undefined }} data-ui-block="">
+    <div ref={cardRef} className={`${css.card} ${inline ? css.inline : ''}`} style={place ? { left: place.left, top: place.top, transform: `translateX(-50%) scale(${place.scale})` } : undefined} data-ui-block="">
       <div className={css.backing}>
         <div className={css.paper}>
           {onClose && <CloseButton label={t.about.close} onClick={onClose} className={css.close} />}
@@ -92,7 +93,7 @@ export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
   const card = useRef<HTMLDivElement>(null);
   const afterClose = useRef<(() => void) | null>(null);
   const [tree, setTree] = useState(treeBox);
-  const [scale, setScale] = useState(1);
+  const [place, setPlace] = useState<{ left: number; top: number; scale: number } | null>(null);
 
   useEffect(() => {
     const d = dialog.current;
@@ -114,11 +115,10 @@ export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
     if (!open) return;
     const fit = () => {
       setTree(treeBox());
-      // keep the card above the truck where it can; never shrink text below ~82%
       const h = card.current?.offsetHeight ?? 0;
-      const top = card.current?.offsetTop ?? CARD_TOP;
-      const room = truckScreenBox(HERO_X, viewportW(), window.innerHeight).top - 12 - top;
-      setScale(h > 0 ? Math.min(1, Math.max(0.82, room / h)) : 1);
+      const vw = viewportW();
+      const vh = window.innerHeight;
+      setPlace(placeAboutCard({ vw, vh, h, truckTop: truckScreenBox(HERO_X, vw, vh).top }));
     };
     fit();
     // the dialog is shown by an effect that runs after this one: measure again once it is open
@@ -151,7 +151,7 @@ export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
     >
       {open && (
         <>
-          <AboutCard cardRef={card} scale={scale} onClose={onClose} onViewProjects={viewProjects} />
+          <AboutCard cardRef={card} place={place} onClose={onClose} onViewProjects={viewProjects} />
           <img
             data-about-tree=""
             className={css.tree}

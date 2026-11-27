@@ -11,6 +11,8 @@
   border: 0;
   background: transparent;
   overflow: hidden;
+  /* the dialog lives in the pointer-events:none overlay: take clicks back */
+  pointer-events: auto;
   color: var(--ink);
   font-family: var(--font-ui);
 
@@ -20,12 +22,13 @@
 .card {
   position: absolute;
   top: 104px;
-  left: max(24px, calc(50% - 325px));
+  left: 50%;
   width: min(900px, calc(100vw - 48px));
+  transform: translateX(-50%);
   transform-origin: 50% 0;
 }
 
-.inline { position: relative; top: auto; left: auto; width: auto; max-width: 900px; margin: 0 auto; }
+.inline { position: relative; top: auto; left: auto; width: auto; max-width: 900px; margin: 0 auto; transform: none; }
 
 @media (max-width: 760px) {
   .inline .paper { grid-template-columns: 1fr; padding: 48px 22px 28px; gap: 26px; }
@@ -84,7 +87,7 @@
 .tape {
   position: absolute;
   z-index: 1;
-  left: 61px;
+  left: calc(50% - 56px);
   top: -28px;
   width: 112px;
   transform: rotate(7deg) scaleY(0.78);
@@ -161,12 +164,11 @@
 
 /* short laptop windows (e.g. 1366×650): a tighter card so it fits above the truck */
 @media (max-height: 760px) {
-  .card:not(.inline) { top: 86px; }
   .card:not(.inline) .paper { grid-template-columns: 196px minmax(0, 1fr); gap: 32px; padding: 20px 48px 22px 36px; }
   .card:not(.inline) .polaroid { padding: 10px 10px 8px; }
   .card:not(.inline) .polaroid figcaption { font-size: 22px; margin-top: 4px; }
   .card:not(.inline) .heart { width: 46px; bottom: 54px; }
-  .card:not(.inline) .tape { left: 44px; top: -24px; width: 92px; }
+  .card:not(.inline) .tape { left: calc(50% - 46px); top: -24px; width: 92px; }
   .card:not(.inline) .copy { gap: 8px; }
   .card:not(.inline) .copy p { max-width: 460px; font-size: 16px; line-height: 1.45; }
   .card:not(.inline) .title { font-size: 44px; }

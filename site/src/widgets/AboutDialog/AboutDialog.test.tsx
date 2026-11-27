@@ -82,7 +82,7 @@ describe('AboutDialog', () => {
     const { container } = render(<Harness />);
     await act(async () => { await new Promise((r) => requestAnimationFrame(() => r(null))); });
     const card = container.querySelector<HTMLElement>('[data-ui-block]')!;
-    expect(card.style.transform).toBe('scale(0.82)');
+    expect(card.style.transform).toBe('translateX(-50%) scale(0.82)');
   });
 
   it('aligns the tree with the ride, which uses the width without the scrollbar', () => {
