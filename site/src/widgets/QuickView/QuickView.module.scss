@@ -25,6 +25,7 @@
 }
 
 .about { padding: 56px 16px 64px; background: linear-gradient(180deg, #ffe3bc 0%, #f7c5ba 100%); }
+.galleryChapter { background: #f7c5ba; }
 
 /* ---- the strip ---- */
 .strip {
@@ -49,7 +50,10 @@
   }
 }
 
-/* wide screens: one chapter = one screen; the truck sits ~272px above the bottom (like the ride frame) */
+/*
+ * wide screens: one chapter = one screen. The text sits in the sky and the landscape strip follows it in the flow,
+ * so the interface never lies on the truck or the mountains (each strip starts just above its highest art).
+ */
 @media (min-width: 1024px) {
   .chapter {
     min-height: 100vh;
@@ -57,26 +61,22 @@
     flex-direction: column;
   }
 
-  .chapter > .strip {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-  }
-
-  /* text stays in the sky above the truck: hero centred between header and truck, the others just above it */
   .chapter > .text {
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding-bottom: 300px;
+    padding-top: 96px;
+    padding-bottom: 8px;
   }
 
+  /* the hero keeps its frame: text centred between the header and the truck, the tree behind it */
   .heroChapter { min-height: max(100vh, 760px); }
-  .heroChapter > .text { justify-content: center; }
+  .heroChapter > .text { justify-content: center; padding: 0 0 300px; }
+  .heroChapter > .strip { position: absolute; left: 0; right: 0; bottom: 0; }
 
-  .galleryChapter { min-height: 0; height: 560px; }
+  /* the tunnel continues the About block's sky */
+  .galleryChapter { min-height: 0; }
 }
 
 /* ---- posters and the sign on the strips ---- */

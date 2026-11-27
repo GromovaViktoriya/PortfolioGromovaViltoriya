@@ -7,7 +7,10 @@ import { GALLERY_SLOTS, POSTER } from '../../world/gallery';
  * ride's scale, sky left transparent. strips.json holds each strip's camera; overlays are placed in fractions.
  */
 interface StripMeta { cameraX: number; top: number; height: number; truckX: number }
-const meta = raw as { s: number; width: number; strips: Record<'hero' | 'gallery' | 'skills' | 'contact', StripMeta> };
+const meta = raw as { s: number; width: number; version: number; strips: Record<'hero' | 'gallery' | 'skills' | 'contact', StripMeta> };
+
+/** Cache-busting suffix for the strip images (changes with every render). */
+export const STRIP_VERSION = `?v=${meta.version}`;
 
 export const STRIP_SCALE = meta.s;
 export const STRIP_WIDTH = meta.width;
