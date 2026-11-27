@@ -48,4 +48,15 @@ describe('Quick view', () => {
     act(() => screen.getByRole('button', { name: 'Поездка' }).click());
     expect(container.querySelector('[aria-label="Viktoriya\'s road"]')).not.toBeNull();
   });
+
+  it('scrolls smoothly from a tunnel poster to its project', () => {
+    setViewport(390, 844);
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const { container } = render(<App />);
+    const poster = container.querySelector<HTMLAnchorElement>('a[href="#quick-tmdb"]')!;
+    poster.click();
+    expect(scroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(scroll.mock.contexts[0]).toBe(container.querySelector('#quick-tmdb'));
+  });
 });

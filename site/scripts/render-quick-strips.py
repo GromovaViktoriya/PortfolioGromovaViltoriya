@@ -1,7 +1,8 @@
 """Render the Quick view illustration strips from the world layout (same math as the ride).
 
 usage: python site/scripts/render-quick-strips.py assets-build assets-build/quick
-Writes 1440x470 WebP crops (from y 430: keeps the mountain peaks) of the lower world band at four points of the route, each under its own sky.
+Writes 2x WebP crops of a 1440x900 ride frame (rendered at 2880x1800 for sharp wide screens) at four points of the
+route, each under its own sky: from y 430 (keeps the mountain peaks), the hero from y 220 (the whole apple tree).
 Ported from docs/superpowers/specs/2026-11-26-stage-b/mockup-frames-renderer.py.
 """
 import json
@@ -15,7 +16,8 @@ OUT.mkdir(parents=True, exist_ok=True)
 VW, VH = 1440, 900
 L = json.loads((A / 'layout.json').read_text(encoding='utf-8'))
 WW, WH = L['world']['width'], L['world']['height']
-STRIP_TOP = 430  # site/src/widgets/QuickView/strips.ts uses the same frame
+STRIP_TOP = {'hero': 220}  # default 430; site/src/widgets/QuickView/strips.ts uses the same frames
+R = 2  # render scale: output is 2x the 1440x900 frame
 OVERRIDES = {'thank-you-sign-blank': {'x': 11779}}  # same as site/src/world/layout.ts
 s = min(1.05, max(0.68, VH / 950))
 t = L['truck']
@@ -53,14 +55,14 @@ def camera(name, tx):
 
 def sky(key):
     stops = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in SKIES[key]]
-    g = Image.new('RGBA', (1, VH))
-    for y in range(VH):
-        f = y / (VH - 1) * 4
+    g = Image.new('RGBA', (1, VH * R))
+    for y in range(VH * R):
+        f = y / (VH * R - 1) * 4
         j = min(3, int(f))
         a, b = stops[j], stops[j + 1]
         k = f - j
         g.putpixel((0, y), tuple(int(a[i] + (b[i] - a[i]) * k) for i in range(3)) + (255,))
-    return g.resize((VW, VH))
+    return g.resize((VW * R, VH * R))
 
 
 def night(im):
@@ -82,10 +84,10 @@ def dusk_mask(w, h):
 
 
 def paste(frame, p, wx, wy, cam, alpha=1.0, tint=False, soft_tint=False):
-    x = (wx - cam) * s
-    y = VH - (WH - wy) * s
-    w, h = max(1, round(p['w'] * s)), max(1, round(p['h'] * s))
-    if x > VW or x + w < 0 or alpha <= 0:
+    x = (wx - cam) * s * R
+    y = (VH - (WH - wy) * s) * R
+    w, h = max(1, round(p['w'] * s * R)), max(1, round(p['h'] * s * R))
+    if x > VW * R or x + w < 0 or alpha <= 0:
         return
     im = img(p).resize((w, h), Image.LANCZOS)
     if tint:
@@ -119,5 +121,6 @@ for name, tx, sky_key, no_hill, night_cat in SHOTS:
             paste(frame, p, ox + p['x'], oy + p['y'], cam, tint=night_cat)
     for l in sorted([l for l in layers if l['plane'] == 'front-of-truck'], key=lambda l: l['z']):
         paste(frame, l, l['x'], l['y'], cam)
-    frame.crop((0, STRIP_TOP, VW, VH)).convert('RGB').save(OUT / f'{name}.webp', 'WEBP', quality=82, method=6)
+    top = STRIP_TOP.get(name, 430)
+    frame.crop((0, top * R, VW * R, VH * R)).convert('RGB').save(OUT / f'{name}.webp', 'WEBP', quality=80, method=6)
     print(name, 'ok')
