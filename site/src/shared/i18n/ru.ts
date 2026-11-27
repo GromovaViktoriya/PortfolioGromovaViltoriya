@@ -10,6 +10,11 @@ export const ru = {
     cv: 'CV ↗',
     langLabel: 'Язык',
   },
+  scrollbar: {
+    label: 'Прогресс путешествия',
+    value: '{n}% пути',
+    hint: 'Листайте вниз, чтобы отправиться в путь',
+  },
   hero: {
     line1: 'Привет,',
     line2: 'я Виктория',

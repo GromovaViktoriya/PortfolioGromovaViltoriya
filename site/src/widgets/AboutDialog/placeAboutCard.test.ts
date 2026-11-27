@@ -21,4 +21,8 @@ describe('placeAboutCard', () => {
     expect(p.top + 400 * p.scale).toBeLessThanOrEqual(454 - 12 + 0.001);
     expect(placeAboutCard({ vw: 1366, vh: 650, h: 900, truckTop: 454 }).scale).toBe(0.82);
   });
+
+  it('on a narrow window shrinks with the width (1024×768 → vw/1200)', () => {
+    expect(placeAboutCard({ vw: 1024, vh: 768, h: 430, truckTop: 536 }).scale).toBeCloseTo(1024 / 1200, 6);
+  });
 });

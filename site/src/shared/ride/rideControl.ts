@@ -10,8 +10,26 @@ export interface RideHandle {
 }
 
 let ride: RideHandle | null = null;
+
+/** Ride status for UI outside the scene (the journey scrollbar): registered, locked under a dialog, refreshed. */
+export interface RideStatus { handle: RideHandle | null; locked: boolean; version: number }
+let status: RideStatus = { handle: null, locked: false, version: 0 };
+const statusListeners = new Set<() => void>();
+const setStatus = (next: Partial<RideStatus>) => {
+  status = { ...status, ...next, version: status.version + 1 };
+  statusListeners.forEach((fn) => fn());
+};
+export const rideStatus = (): RideStatus => status;
+export const subscribeRideStatus = (fn: () => void): (() => void) => {
+  statusListeners.add(fn);
+  return () => statusListeners.delete(fn);
+};
+/** The ride's ScrollTrigger was refreshed (resize, fonts): its scroll range may have moved. */
+export const notifyRideRefresh = (): void => setStatus({});
+
 export const registerRide = (h: RideHandle | null): void => {
   ride = h;
+  setStatus({ handle: h });
 };
 
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -43,10 +61,12 @@ export const lockRide = (): void => {
   ride?.finishScrub();
   savedY = window.scrollY;
   document.documentElement.style.overflow = 'hidden';
+  setStatus({ locked: true });
 };
 
 export const unlockRide = (): void => {
   if (locks === 0 || --locks > 0) return;
   document.documentElement.style.overflow = '';
   window.scrollTo({ top: savedY, behavior: 'instant' });
+  setStatus({ locked: false });
 };

@@ -15,6 +15,7 @@ export const ui = {
     pawPink: uiUrl('stickers/paw-pink.webp'),
     cursorCream: uiUrl('stickers/cursor-cream.webp'),
   },
+  scrollbar: { truck: uiUrl('scrollbar/truck.webp') },
   brand: { catDark: uiUrl('brand/cat-dark.webp'), catLight: uiUrl('brand/cat-light.webp') },
   about: { tape: uiUrl('about/tape.webp'), paper: uiUrl('about/paper.webp') },
   skills: each(['laptop', 'database', 'palette', 'bulb'] as const, (k) => `skills/${k}.webp`),

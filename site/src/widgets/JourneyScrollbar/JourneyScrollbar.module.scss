@@ -1,0 +1,157 @@
+/* Journey scrollbar from design/journey-scrollbar-kit (class names adapted to a CSS module). */
+.bar {
+  --journey-ink: #251d36;
+  --journey-rail: rgb(37 29 54 / 20%);
+  --journey-fill: #76569e;
+  --journey-thumb-size: 44px;
+  --journey-truck-size: 36px;
+  --journey-progress: 0%;
+  position: fixed;
+  /* below the header's language switch (it ends ~86px down), clear of the road at the bottom */
+  top: max(10dvh, 96px);
+  right: 8px;
+  bottom: 10dvh;
+  width: var(--journey-thumb-size);
+  z-index: 40;
+  isolation: isolate;
+  user-select: none;
+}
+
+.bar[data-theme='night'] {
+  --journey-ink: #fff0da;
+  --journey-rail: rgb(255 240 218 / 22%);
+  --journey-fill: #c5aaeb;
+}
+
+.rail {
+  position: absolute;
+  top: calc(var(--journey-thumb-size) / 2);
+  bottom: calc(var(--journey-thumb-size) / 2);
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--journey-rail);
+  pointer-events: none;
+  transition: background-color 400ms ease;
+}
+
+.fill {
+  width: 100%;
+  height: var(--journey-progress);
+  border-radius: inherit;
+  background: var(--journey-fill);
+  transition: background-color 400ms ease;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  writing-mode: vertical-lr;
+  direction: ltr;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.input:active { cursor: grabbing; }
+
+.input::-webkit-slider-runnable-track {
+  width: var(--journey-thumb-size);
+  height: 100%;
+  background: transparent;
+  border: 0;
+}
+
+.input::-moz-range-track {
+  width: var(--journey-thumb-size);
+  height: 100%;
+  background: transparent;
+  border: 0;
+}
+
+.input::-moz-range-progress { background: transparent; }
+
+.input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--journey-thumb-size);
+  height: var(--journey-thumb-size);
+  border: 0;
+  border-radius: 0;
+  background: var(--journey-truck) center / var(--journey-truck-size) auto no-repeat;
+  transition: background-size 150ms ease;
+}
+
+.input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--journey-thumb-size);
+  height: var(--journey-thumb-size);
+  border: 0;
+  border-radius: 0;
+  background: var(--journey-truck) center / var(--journey-truck-size) auto no-repeat;
+  transition: background-size 150ms ease;
+}
+
+.input:hover::-webkit-slider-thumb { background-size: 40px auto; }
+.input:hover::-moz-range-thumb { background-size: 40px auto; }
+.input:active::-webkit-slider-thumb { background-size: 34px auto; }
+.input:active::-moz-range-thumb { background-size: 34px auto; }
+
+.input:focus { outline: none; }
+.input:focus-visible::-webkit-slider-thumb {
+  outline: 2px dashed var(--journey-ink);
+  outline-offset: -1px;
+  border-radius: 8px;
+}
+.input:focus-visible::-moz-range-thumb {
+  outline: 2px dashed var(--journey-ink);
+  outline-offset: -1px;
+  border-radius: 8px;
+}
+
+.hint {
+  position: absolute;
+  right: 50px;
+  top: 16px;
+  width: 170px;
+  color: var(--journey-ink);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: right;
+  pointer-events: none;
+  animation: journey-hint-in 450ms ease both;
+}
+.hint span {
+  display: block;
+  font-size: 19px;
+  animation: journey-hint-arrow 1.6s ease-in-out infinite;
+}
+@keyframes journey-hint-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes journey-hint-arrow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+/* Hide the native root scrollbar ONLY after the custom control is available. */
+@media (min-width: 768px) and (pointer: fine) {
+  :global(html.journey-scroll-active) { scrollbar-width: none; }
+  :global(html.journey-scroll-active)::-webkit-scrollbar { display: none; }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .bar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar *,
+  .input::-webkit-slider-thumb { animation: none; transition: none; }
+  .input::-moz-range-thumb { transition: none; }
+}

@@ -19,6 +19,11 @@
   color: var(--ink);
 }
 
+/* the ride keeps the journey scrollbar's 52px lane at the right edge free */
+.host:not(.embedded) .sk {
+  padding-right: max(4%, 64px);
+}
+
 .intro { position: relative; padding-top: 14px; container-type: inline-size; }
 
 .headWrap { position: relative; }
@@ -45,7 +50,8 @@
 }
 
 .dot { color: var(--coral); }
-.star { right: 2%; top: -34px; transform: rotate(7deg); }
+/* smaller and lower: it stays inside the content's top line, clear of the header */
+.star { right: 2%; top: -10px; width: 32px; transform: rotate(7deg); }
 .text { max-width: 36ch; margin: 40px 0 0 3%; font-size: 19px; font-weight: 500; line-height: 1.5; }
 .stars { position: relative; height: 60px; margin-top: 4px; }
 

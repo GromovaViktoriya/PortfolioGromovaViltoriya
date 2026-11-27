@@ -12,6 +12,11 @@ export const en: Dict = {
     cv: 'CV ↗',
     langLabel: 'Language',
   },
+  scrollbar: {
+    label: 'Journey progress',
+    value: '{n}% of the journey',
+    hint: 'Scroll to start your journey',
+  },
   hero: {
     line1: 'Hi,',
     line2: "I'm Viktoriya",

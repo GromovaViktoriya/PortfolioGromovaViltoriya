@@ -65,3 +65,10 @@ for dest, src in MAP.items():
     else:
         im.convert('RGB').save(out, 'WEBP', quality=86, method=6)
     print(f'{src.name} -> {dest} ({out.stat().st_size // 1024} KB)')
+
+# the journey scrollbar's truck (design/journey-scrollbar-kit): 96px wide, 2x of its 40px hover size
+SB = ROOT / 'design/journey-scrollbar-kit/assets/scrollbar-truck.png'
+sb = Image.open(SB).convert('RGBA')
+sb = sb.resize((96, round(sb.height * 96 / sb.width)), Image.LANCZOS)
+(OUT / 'scrollbar').mkdir(parents=True, exist_ok=True)
+sb.save(OUT / 'scrollbar/truck.webp', 'WEBP', quality=90, alpha_quality=95, method=6)
