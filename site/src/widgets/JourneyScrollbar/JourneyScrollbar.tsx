@@ -1,62 +1,79 @@
-import { useEffect, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react';
 import { useLocale } from '../../shared/i18n/LocaleProvider';
-import { useRide } from '../../shared/ride/rideStore';
+import { useRide, type Theme } from '../../shared/ride/rideStore';
 import { rideStatus, subscribeRideStatus } from '../../shared/ride/rideControl';
 import { ui } from '../../shared/assets/ui';
 import css from './JourneyScrollbar.module.scss';
 
-/** Slider resolution: 1000 steps over the whole ride. */
+/** Slider resolution: 1000 steps over the whole range. */
 const MAX = 1000;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
+/** The page scroll range the bar maps onto (document px). */
+interface Range { start: () => number; end: () => number }
+
+interface ViewProps {
+  range: Range | null;
+  /** bumped when the range may have moved (ride refresh) */
+  version?: number;
+  theme: Theme;
+  /** hide while a dialog holds the page */
+  hidden?: boolean;
+  label: string;
+  valueText: (pct: number) => string;
+  /** the «scroll to start» note, while it applies */
+  hint?: string | null;
+}
+
 /**
- * The ride's own scrollbar (design/journey-scrollbar-kit): a 2px road with the truck as the thumb. A native
- * vertical range input gives drag, track clicks and the keyboard; it moves the real page scroll inside the
- * ride's ScrollTrigger range, so the scene follows through the existing scrub. Wide screens with a mouse only.
+ * The truck scrollbar (design/journey-scrollbar-kit): a 2px road with the truck as the thumb. A native vertical
+ * range input gives drag, track clicks and the keyboard; it moves the real page scroll, so whatever listens to
+ * the scroll (the ride's scrub, Quick view's header) follows. Wide screens with a mouse only (see the CSS).
  */
-export const JourneyScrollbar = () => {
-  const { t } = useLocale();
-  const ride = useRide();
-  const { handle, locked, version } = useSyncExternalStore(subscribeRideStatus, rideStatus, rideStatus);
+const ScrollbarView = ({ range, version = 0, theme, hidden = false, label, valueText, hint }: ViewProps) => {
   const [value, setValue] = useState(0);
   const [started, setStarted] = useState(false);
 
   useEffect(() => {
-    if (!handle) return;
+    if (!range) return;
     let raf = 0;
     const sync = () => {
       raf = 0;
-      const span = handle.scrollEnd() - handle.scrollStart();
-      const p = span > 0 ? clamp((window.scrollY - handle.scrollStart()) / span, 0, 1) : 0;
+      const span = range.end() - range.start();
+      const p = span > 0 ? clamp((window.scrollY - range.start()) / span, 0, 1) : 0;
       setValue(Math.round(p * MAX));
       if (p > 0.002) setStarted(true);
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(sync); };
     sync();
     window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    // the page grows as images load: keep the thumb where the scroll is
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+    ro?.observe(document.body);
     return () => {
       window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      ro?.disconnect();
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [handle, version]);
+  }, [range, version]);
 
-  // hide the native scrollbar while the ride runs (the CSS keeps it on phones and touch screens); under a dialog
-  // the page doesn't scroll anyway, so the class stays and the width never jumps
+  // hide the native scrollbar while this one stands in for it (the CSS keeps it on phones and touch screens);
+  // under a dialog the page doesn't scroll anyway, so the class stays and the width never jumps
   useEffect(() => {
-    document.documentElement.classList.toggle('journey-scroll-active', Boolean(handle));
+    document.documentElement.classList.toggle('journey-scroll-active', Boolean(range));
     return () => document.documentElement.classList.remove('journey-scroll-active');
-  }, [handle]);
-  const active = Boolean(handle) && !locked;
+  }, [range]);
 
   const moveTo = (next: number) => {
-    if (!handle) return;
-    const span = handle.scrollEnd() - handle.scrollStart();
+    if (!range) return;
+    const span = range.end() - range.start();
     if (span <= 0) return;
     const v = clamp(next, 0, MAX);
     setValue(v);
     if (v > 2) setStarted(true);
-    // drive the real scroll; the ride's scrub moves the truck
-    window.scrollTo({ top: handle.scrollStart() + (v / MAX) * span, behavior: 'instant' });
+    window.scrollTo({ top: range.start() + (v / MAX) * span, behavior: 'instant' });
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -71,11 +88,10 @@ export const JourneyScrollbar = () => {
     moveTo(next);
   };
 
-  if (!active) return null;
-  const pct = Math.round(value / 10);
+  if (!range || hidden) return null;
   const style = { '--journey-progress': `${value / 10}%`, '--journey-truck': `url("${ui.scrollbar.truck}")` } as CSSProperties;
   return (
-    <div className={css.bar} data-theme={ride.theme} style={style}>
+    <div className={css.bar} data-theme={theme} style={style}>
       <div className={css.rail} aria-hidden="true">
         <div className={css.fill} />
       </div>
@@ -88,16 +104,56 @@ export const JourneyScrollbar = () => {
         value={value}
         onChange={(e) => moveTo(e.currentTarget.valueAsNumber)}
         onKeyDown={onKeyDown}
-        aria-label={t.scrollbar.label}
+        aria-label={label}
         aria-orientation="vertical"
-        aria-valuetext={t.scrollbar.value.replace('{n}', String(pct))}
+        aria-valuetext={valueText(Math.round(value / 10))}
       />
-      {ride.stop === 'hero' && !started && (
+      {hint && !started && (
         <div className={css.hint} aria-hidden="true">
-          {t.scrollbar.hint}
+          {hint}
           <span>↓</span>
         </div>
       )}
     </div>
+  );
+};
+
+/** The ride: maps onto the pinned ScrollTrigger's range; the hint shows on the hero until the trip starts. */
+export const JourneyScrollbar = () => {
+  const { t } = useLocale();
+  const ride = useRide();
+  const { handle, locked, version } = useSyncExternalStore(subscribeRideStatus, rideStatus, rideStatus);
+  const range = useMemo<Range | null>(
+    () => (handle ? { start: () => handle.scrollStart(), end: () => handle.scrollEnd() } : null),
+    [handle],
+  );
+  return (
+    <ScrollbarView
+      range={range}
+      version={version}
+      theme={ride.theme}
+      hidden={locked}
+      label={t.scrollbar.label}
+      valueText={(n) => t.scrollbar.value.replace('{n}', String(n))}
+      hint={ride.stop === 'hero' ? t.scrollbar.hint : null}
+    />
+  );
+};
+
+const PAGE_RANGE: Range = {
+  start: () => 0,
+  end: () => document.documentElement.scrollHeight - window.innerHeight,
+};
+
+/** Quick view: the same truck over the whole page; night colours in the contacts chapter. */
+export const PageScrollbar = ({ theme }: { theme: Theme }) => {
+  const { t } = useLocale();
+  return (
+    <ScrollbarView
+      range={PAGE_RANGE}
+      theme={theme}
+      label={t.scrollbar.pageLabel}
+      valueText={(n) => t.scrollbar.pageValue.replace('{n}', String(n))}
+    />
   );
 };

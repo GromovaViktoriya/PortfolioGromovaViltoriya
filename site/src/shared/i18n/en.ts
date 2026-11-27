@@ -16,6 +16,8 @@ export const en: Dict = {
     label: 'Journey progress',
     value: '{n}% of the journey',
     hint: 'Scroll to start your journey',
+    pageLabel: 'Page scroll',
+    pageValue: '{n}% of the page',
   },
   hero: {
     line1: 'Hi,',

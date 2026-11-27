@@ -11,6 +11,7 @@ import { ProjectPresentation } from '../ProjectPresentation/ProjectPresentation'
 import { SkillsStop } from '../UiOverlay/SkillsStop';
 import { ContactStop } from '../UiOverlay/ContactStop';
 import { STRIP_VERSION, STRIP_WIDTH, overlayStyle, posterBoxes, signBox, stripFont, stripHeight } from './strips';
+import { PageScrollbar } from '../JourneyScrollbar/JourneyScrollbar';
 import css from './QuickView.module.scss';
 
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -152,6 +153,7 @@ export const QuickView = () => {
       <div className={css.bar}>
         <Header variant="quick" region={region} theme={region === 'contacts' ? 'night' : 'day'} />
       </div>
+      <PageScrollbar theme={region === 'contacts' ? 'night' : 'day'} />
       <section id="quick-start" className={`${css.chapter} ${css.sunset} ${css.heroChapter}`} aria-label={t.quick.start}>
         {forced && (
           <div className={css.top}>

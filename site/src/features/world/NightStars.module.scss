@@ -14,15 +14,16 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(100% - (900px - 660px) * var(--s) - 300px * var(--s));
-  height: calc(300px * var(--s));
+  /* a low, soft halo: the light starts close above the ridges and stays faint */
+  top: calc(100% - (900px - 660px) * var(--s) - 220px * var(--s));
+  height: calc(220px * var(--s));
   background: linear-gradient(
     180deg,
     rgba(249, 215, 123, 0) 0%,
-    rgba(249, 215, 123, 0.06) 35%,
-    rgba(255, 205, 120, 0.22) 55%,
-    rgba(255, 200, 115, 0.38) 70%,
-    rgba(255, 196, 110, 0.45) 100%
+    rgba(249, 215, 123, 0.04) 45%,
+    rgba(255, 205, 120, 0.16) 68%,
+    rgba(255, 200, 115, 0.28) 85%,
+    rgba(255, 196, 110, 0.34) 100%
   );
 }
 
