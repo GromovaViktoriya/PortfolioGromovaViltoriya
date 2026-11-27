@@ -1,6 +1,7 @@
 {
   "s": 0.9473684210526315,
   "width": 1920,
+  "version": 1795748711,
   "strips": {
     "hero": {
       "cameraX": 0,
@@ -10,20 +11,20 @@
     },
     "gallery": {
       "cameraX": 2450.7666666666664,
-      "top": 430,
-      "height": 470,
+      "top": 376,
+      "height": 524,
       "truckX": 2560
     },
     "skills": {
       "cameraX": 5566.666666666667,
-      "top": 430,
-      "height": 470,
+      "top": 564,
+      "height": 336,
       "truckX": 6200
     },
     "contact": {
       "cameraX": 10525.333333333334,
-      "top": 430,
-      "height": 470,
+      "top": 428,
+      "height": 472,
       "truckX": 11250
     }
   }

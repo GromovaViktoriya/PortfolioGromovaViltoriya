@@ -8,6 +8,7 @@ upscaling. The sky is left transparent: the page paints it as a CSS gradient beh
 Rendered at 2x (3840px) for sharp screens. strips.json records each strip's camera for the page overlays.
 """
 import json
+import time
 import sys
 from pathlib import Path
 from PIL import Image, ImageEnhance
@@ -24,7 +25,8 @@ OVERRIDES = {'thank-you-sign-blank': {'x': 11779}}  # same as site/src/world/lay
 s = min(1.05, max(0.68, VH / 950))
 t = L['truck']
 body = t['parts']['truck-body']
-TOP = {'hero': 220}  # frame y where a strip starts (default 430: keeps the peaks; the hero keeps the whole tree)
+TOP = {'hero': 220}  # frame y where the hero strip starts (keeps the whole tree)
+SKY = 24  # other strips start this far above their highest painted pixel: nothing is cut, little empty sky
 GALLERY_CENTRE = (3190.7 + 3737.5) / 2  # posters centred; the truck comes in from the left
 
 # (name, truckX, night)
@@ -74,7 +76,8 @@ def paste(frame, p, wx, wy, cam, alpha=1.0, tint=False):
     frame.alpha_composite(layer)
 
 
-meta = {'s': s, 'width': FW, 'strips': {}}
+# version: the page adds ?v= to the image URLs, so a re-render is never hidden by the browser cache
+meta = {'s': s, 'width': FW, 'version': int(time.time()), 'strips': {}}
 for name, tx, is_night in SHOTS:
     cam = frame_camera(name, tx) - (FW - VW) / 2 / s
     cam = max(0, min(cam, WW - FW / s))  # never past the world's ends
@@ -98,7 +101,11 @@ for name, tx, is_night in SHOTS:
             paste(frame, p, ox + p['x'], oy + p['y'], cam, tint=is_night)
     for l in sorted([l for l in layers if l['plane'] == 'front-of-truck'], key=lambda l: l['z']):
         paste(frame, l, l['x'], l['y'], cam)
-    top = TOP.get(name, 430)
+    if name in TOP:
+        top = TOP[name]
+    else:
+        rows = [y for y in range(0, VH * R, 2) if frame.crop((0, y, FW * R, y + 1)).getchannel('A').getextrema()[1] > 20]
+        top = max(0, rows[0] // R - SKY)
     frame.crop((0, top * R, FW * R, VH * R)).save(OUT / f'{name}.webp', 'WEBP', quality=82, alpha_quality=90, method=6)
     meta['strips'][name] = {'cameraX': cam, 'top': top, 'height': VH - top, 'truckX': tx}
     print(name, 'ok', round(cam, 1))

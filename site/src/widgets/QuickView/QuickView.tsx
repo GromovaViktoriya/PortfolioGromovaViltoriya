@@ -9,7 +9,7 @@ import { AboutCard } from '../AboutDialog/AboutDialog';
 import { ProjectPresentation } from '../ProjectPresentation/ProjectPresentation';
 import { SkillsStop } from '../UiOverlay/SkillsStop';
 import { ContactStop } from '../UiOverlay/ContactStop';
-import { STRIP_WIDTH, overlayStyle, posterBoxes, signBox, stripFont, stripHeight } from './strips';
+import { STRIP_VERSION, STRIP_WIDTH, overlayStyle, posterBoxes, signBox, stripFont, stripHeight } from './strips';
 import css from './QuickView.module.scss';
 
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -21,7 +21,7 @@ type StripKind = 'hero' | 'gallery' | 'skills' | 'contact';
 /** The landscape at the bottom of a chapter, at the ride's scale; its sky is the chapter's CSS gradient. */
 const Strip = ({ kind, children }: { kind: StripKind; children?: ReactNode }) => (
   <div className={`${css.strip} ${css[kind]}`} style={{ '--sh': stripHeight(kind), '--sw': STRIP_WIDTH } as CSSProperties}>
-    <img src={ui.quick[kind]} alt="" width={STRIP_WIDTH * 2} height={stripHeight(kind) * 2} loading="lazy" decoding="async" />
+    <img src={`${ui.quick[kind]}${STRIP_VERSION}`} alt="" width={STRIP_WIDTH * 2} height={stripHeight(kind) * 2} loading="lazy" decoding="async" />
     {children}
   </div>
 );
@@ -96,7 +96,7 @@ export const QuickView = () => {
       </div>
 
       <section id="quick-projects" aria-label={t.quick.projects}>
-        <div className={`${css.chapter} ${css.sunset} ${css.galleryChapter}`}>
+        <div className={`${css.chapter} ${css.galleryChapter}`}>
           <GalleryStrip />
         </div>
         {projects.map((p, i) => (
