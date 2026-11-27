@@ -21,7 +21,7 @@ FW = 1920  # strip width: the frame plus 240px each side
 R = 2  # render scale
 L = json.loads((A / 'layout.json').read_text(encoding='utf-8'))
 WW, WH = L['world']['width'], L['world']['height']
-OVERRIDES = {'thank-you-sign-blank': {'x': 11779}}  # same as site/src/world/layout.ts
+OVERRIDES = {'thank-you-sign-blank': {'x': 11779}, 'tunnel-hill-cover': {'plane': 'front-of-truck'}}  # same as site/src/world/layout.ts
 s = min(1.05, max(0.68, VH / 950))
 t = L['truck']
 body = t['parts']['truck-body']

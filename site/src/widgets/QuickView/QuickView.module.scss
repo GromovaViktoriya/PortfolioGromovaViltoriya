@@ -3,7 +3,7 @@
  * transparent, so they join without seams. Strip images are 2x renders of a 1920px-wide band at the ride's
  * scale: on wide screens they are shown at that natural size (never stretched), on phones zoomed to the action.
  */
-.page { overflow-x: hidden; }
+.page { overflow-x: clip; } /* clip, not hidden: hidden would break the sticky header */
 
 .sunset { background: linear-gradient(180deg, #cbb8e8 0%, #dec0e7 25%, #efbbd2 50%, #f7c5ba 75%, #ffe3bc 100%); }
 .skillsSky { background: linear-gradient(180deg, #b5a0d9 0%, #d2afe8 33%, #edbed7 68%, #ffd3ae 100%); }
@@ -13,6 +13,10 @@
 }
 
 .chapter { position: relative; }
+
+/* the header: in the flow on phones, pinned over the page on wide screens */
+.bar { position: relative; z-index: 20; background: #cbb8e8; }
+
 .text { position: relative; z-index: 2; }
 .top { position: relative; z-index: 3; }
 
@@ -61,18 +65,40 @@
     flex-direction: column;
   }
 
+  .bar {
+    position: sticky;
+    top: 0;
+    height: 0;
+    background: none;
+
+    > header {
+      background: rgba(203, 184, 232, 0.8);
+      backdrop-filter: blur(10px);
+      transition: background-color 0.3s, color 0.3s;
+    }
+    > header[data-theme='night'] { background: rgba(32, 32, 57, 0.82); }
+  }
+
+  /* skills and contacts start at the same height: the cards' top lines up with the contact heading */
   .chapter > .text {
+    --text-top: clamp(80px, 10vh, 200px);
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    padding-top: 96px;
-    padding-bottom: 8px;
+    justify-content: flex-start;
+    padding-top: var(--text-top);
+    padding-bottom: 32px;
   }
+
+  .skillsSky > .text { padding-top: calc(var(--text-top) + 56px); }
+
+  /* the contact block ends in empty space (status line, padding): the mountains may rise behind it */
+  .nightSky > .text { padding-bottom: 0; }
+  .nightSky > .strip { margin-top: -64px; }
 
   /* the hero keeps its frame: text centred between the header and the truck, the tree behind it */
   .heroChapter { min-height: max(100vh, 760px); }
-  .heroChapter > .text { justify-content: center; padding: 0 0 300px; }
+  .heroChapter > .text { justify-content: center; padding: 96px 0 300px; }
   .heroChapter > .strip { position: absolute; left: 0; right: 0; bottom: 0; }
 
   /* the tunnel continues the About block's sky */
