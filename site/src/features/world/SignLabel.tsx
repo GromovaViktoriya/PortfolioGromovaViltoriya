@@ -10,7 +10,8 @@ export const SignLabel = () => {
   return (
     <span
       className={css.label}
-      style={{ left: SIGN.x + 0.04 * SIGN.w, top: SIGN.y + 0.135 * SIGN.h, width: 0.936 * SIGN.w, height: 0.49 * SIGN.h }}
+      // the board itself spans ~14%–61% of the image height (posts below): centre the two lines on it
+      style={{ left: SIGN.x + 0.04 * SIGN.w, top: SIGN.y + 0.14 * SIGN.h, width: 0.92 * SIGN.w, height: 0.47 * SIGN.h }}
     >
       <span>{t.contact.sign[0]}</span>
       <span>{t.contact.sign[1]}</span>
