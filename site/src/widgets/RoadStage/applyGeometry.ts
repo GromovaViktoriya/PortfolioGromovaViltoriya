@@ -16,6 +16,7 @@ export interface StageRefs {
   stars: RefObject<HTMLDivElement | null>;
   gallery: RefObject<HTMLDivElement | null>;
   city: RefObject<SVGSVGElement | null>;
+  clouds: RefObject<HTMLDivElement | null>;
 }
 
 /** Writes camera/scale/truck placement straight to the DOM (no React render). */

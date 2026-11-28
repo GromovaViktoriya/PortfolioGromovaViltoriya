@@ -14,6 +14,7 @@ import { rideStore } from '../../shared/ride/rideStore';
 import { notifyRideRefresh, registerRide } from '../../shared/ride/rideControl';
 import { createDirector } from '../../features/truck/director';
 import { CITY_BANDS, cityBandLevel } from '../../world/city';
+import { createCloudDrift } from '../../features/world/cloudDrift';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -54,6 +55,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
       const lastInert: boolean[] = [];
       const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       const director = refs.truck.current ? createDirector(refs.truck.current, { reduced: reducedMotion }) : null;
+      const clouds = refs.clouds.current ? createCloudDrift(refs.clouds.current, { reduced: reducedMotion }) : null;
 
       const render = () => {
         const vw = document.documentElement.clientWidth;
@@ -101,6 +103,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
             if (lastCity[b] !== v) { city.style.setProperty(`--on-${b}`, v); lastCity[b] = v; }
           }
         }
+        clouds?.update(g.cameraX, g.s, vw, nightAmount(truckX));
         rideStore.publish(truckX, stop);
         director?.tick(truckX, stop, performance.now());
       };
@@ -153,6 +156,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         window.removeEventListener('resize', render);
         cancelAnimationFrame(introFrame);
         director?.destroy();
+        clouds?.destroy();
         registerRide(null);
         tween.kill();
       };
