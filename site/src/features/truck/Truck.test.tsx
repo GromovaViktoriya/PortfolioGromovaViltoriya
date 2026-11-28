@@ -3,18 +3,42 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Truck } from './Truck';
 import { Headlight } from './Headlight';
+import { showFrame } from './FrameStack';
 
 const renderTruck = () =>
   render(<Truck innerRef={createRef()} wheelRefs={{ front: createRef(), rear: createRef() }} />);
 
+const visible = (root: Element, actor: string) =>
+  [...root.querySelectorAll<HTMLElement>(`[data-actor="${actor}"] > [data-frame]`)].filter((i) => i.style.opacity !== '0').map((i) => i.dataset.frame);
+
 describe('Truck', () => {
-  it('draws its parts in one group, in layout order, boxes sorted by z as in the PSD', () => {
+  it('keeps the layout order: dust, body back, wheels, body front with the boxes and the cat on top', () => {
     const { container } = renderTruck();
-    const parts = [...container.querySelectorAll('img')].map((i) => i.dataset.part);
-    expect(parts).toEqual([
-      'truck-body', 'driver', 'truck-wheel-rear', 'truck-wheel-front', 'truck-cab-overlay',
-      'cargo-html', 'cargo-css', 'cargo-js', 'cargo-git', 'cargo-react', 'truck-cargo-panel', 'cat',
+    const truck = container.firstElementChild!;
+    expect([...truck.children].map((c) => (c as HTMLElement).dataset.part)).toEqual(['dust', 'body-back', 'truck-wheel-rear', 'truck-wheel-front', 'body-front']);
+    const front = truck.querySelector('[data-part="body-front"]')!;
+    expect([...front.children].map((c) => (c as HTMLElement).dataset.part ?? (c as HTMLElement).dataset.actor)).toEqual([
+      'truck-cab-overlay', 'cargo-html', 'cargo-css', 'cargo-js', 'cargo-git', 'cargo-react', 'truck-cargo-panel', 'cat-host',
     ]);
+  });
+
+  it('stacks all 7 driver and 14 cat frames with one visible each', () => {
+    const { container } = renderTruck();
+    expect(container.querySelectorAll('[data-actor="driver"] > [data-frame]')).toHaveLength(7);
+    expect(container.querySelectorAll('[data-actor="cat"] > [data-frame]')).toHaveLength(14);
+    expect(visible(container, 'driver')).toEqual(['idle']);
+    expect(visible(container, 'cat')).toEqual(['idle']);
+  });
+
+  it('shows every box closed, with its open frame waiting', () => {
+    const { container } = renderTruck();
+    for (const box of ['html', 'css', 'js', 'git', 'react']) expect(visible(container, `cargo-${box}`)).toEqual(['closed']);
+  });
+
+  it('switches a frame by visibility, leaving exactly one shown', () => {
+    const { container } = renderTruck();
+    showFrame(container, 'cat', 'blink');
+    expect(visible(container, 'cat')).toEqual(['blink']);
   });
 
   it('gives every image explicit width and height', () => {
@@ -27,10 +51,9 @@ describe('Truck', () => {
 
   it('keeps the boxes where the PSD put them', () => {
     const { container } = renderTruck();
-    const react = container.querySelector<HTMLImageElement>('[data-part="cargo-react"]')!;
+    const react = container.querySelector<HTMLImageElement>('[data-actor="cargo-react"] > [data-frame="closed"]')!;
     expect(react.style.left).toBe('223.8px');
   });
-
 });
 
 describe('Headlight', () => {
