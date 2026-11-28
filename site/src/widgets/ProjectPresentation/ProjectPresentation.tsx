@@ -106,6 +106,8 @@ const Body = ({ project, embedded }: { project: Project; embedded: boolean }) =>
             ref={caseCard}
             className={css.casePanel}
             role="dialog"
+            // focusable: a click on its text keeps focus here, so Escape closes the panel and the arrow keys scroll it
+            tabIndex={-1}
             aria-labelledby={`case-${project.id}`}
             onKeyDown={(e) => {
               if (e.key !== 'Escape') return;

@@ -105,8 +105,8 @@
   cursor: pointer;
 
   &[aria-pressed='true'] { background: var(--lavender); box-shadow: 0 2px 0 var(--ink); }
-  /* a 42px tall hit area around the 36px chip */
-  &::after { content: ''; position: absolute; inset: -3px 0; }
+  /* a 44px tall hit area around the 36px chip */
+  &::after { content: ''; position: absolute; inset: -4px 0; }
 }
 
 .practiceWrap { position: relative; margin: 28px 0 0 3%; }
@@ -155,6 +155,7 @@
   .host:not(.embedded) .tags { gap: 6px; }
   .host:not(.embedded) .tag { padding: 3px 12px; font-size: 14px; }
   .host:not(.embedded) .practice { padding: 8px 16px; gap: 14px; }
+  .host:not(.embedded) .intro .practice { gap: 6px; }
   .host:not(.embedded) .pLabel img { width: 36px; height: 36px; }
   .host:not(.embedded) .pLabel h3 { font-size: 18px; }
   .host:not(.embedded) .note { font-size: 14px; }
