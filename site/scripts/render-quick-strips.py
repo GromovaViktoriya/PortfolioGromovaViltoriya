@@ -6,7 +6,7 @@ Each strip is the lower band of a ride frame at the ride's own scale (s for a 90
 the 1440px frame of that stop plus 240px of world on each side, so wide screens show more world instead of
 upscaling. The sky is left transparent: the page paints it as a CSS gradient behind the strip (no seams).
 Rendered at 2x (3840px) for sharp screens. strips.json records each strip's camera for the page overlays.
-The tunnel also gets gallery-bare.webp: the same crop without the truck, for phones (only its edge fits there).
+Each strip also gets 1920px and 2560px copies (<name>-1x.webp, <name>-2560.webp) for phones. The tunnel also gets gallery-bare.webp: the same crop without the truck, for phones (only its edge fits there).
 """
 import json
 import time
@@ -111,7 +111,14 @@ for shot, tx, is_night in SHOTS:
     else:
         rows = [y for y in range(0, VH * R, 2) if frame.crop((0, y, FW * R, y + 1)).getchannel('A').getextrema()[1] > 20]
         top = max(0, rows[0] // R - SKY)
-    frame.crop((0, top * R, FW * R, VH * R)).save(OUT / f'{shot}.webp', 'WEBP', quality=82, alpha_quality=90, method=6)
+    strip = frame.crop((0, top * R, FW * R, VH * R))
+    strip.save(OUT / f'{shot}.webp', 'WEBP', quality=82, alpha_quality=90, method=6)
+    # phones show about half the strip's width: a 1920px copy is sharp there at a third of the weight
+    # (the tunnel's phone copy is the truck-free one)
+    if shot != 'gallery':
+        strip.resize((FW, VH - top), Image.LANCZOS).save(OUT / f'{shot}-1x.webp', 'WEBP', quality=80, alpha_quality=85, method=6)
+        # 3x phone screens need ~2200px: a 2560px copy keeps the faces and box labels crisp there
+        strip.resize((2560, round((VH - top) * 2560 / FW)), Image.LANCZOS).save(OUT / f'{shot}-2560.webp', 'WEBP', quality=80, alpha_quality=85, method=6)
     if shot == name:
         meta['strips'][name] = {'cameraX': cam, 'top': top, 'height': VH - top, 'truckX': tx}
     print(shot, 'ok', round(cam, 1))

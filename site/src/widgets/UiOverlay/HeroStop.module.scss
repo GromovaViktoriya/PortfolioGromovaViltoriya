@@ -14,7 +14,8 @@
 }
 
 .flow { position: relative; top: auto; left: auto; right: auto; height: auto; justify-content: flex-start; align-items: flex-start; padding: 40px 24px 24px; }
-.flow .heading { width: auto; }
+/* the heading hugs the title, so its stars sit beside «Привет,» and clear of the bars at the dot (as on desktop) */
+.flow .heading { width: max-content; }
 @media (min-width: 768px) {
   .flow { align-items: center; padding-top: 64px; }
   .flow .heading { width: max-content; align-self: center; }
@@ -90,8 +91,13 @@
   .smallStar { display: none; }
 }
 
-/* phones: the bubble steps in from the edge so the burst on its left stays on screen */
-@media (max-width: 600px) {
-  .flow .roleRow { padding-left: 18px; }
+/* the title is left-aligned up to 767px: the bubble steps in from the edge so the burst on its left stays on screen */
+@media (max-width: 767px) {
+  .flow .roleRow { padding-left: 22px; }
   .roleBurst { transform: scale(0.75); }
+}
+
+/* 320px: the title fills the width, so the large star goes a little higher, off «Привет,» */
+@media (max-width: 359px) {
+  .flow .star { top: -40px; right: 3%; }
 }
