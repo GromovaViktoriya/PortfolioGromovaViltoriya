@@ -1,0 +1,43 @@
+import { STOPS, type StopId } from './route';
+
+/** Where the cat is: on the boxes in the cargo bed, or on the cab roof (sitting, riding, asleep). */
+export type CatPlace = 'boxes' | 'roof-sit' | 'roof-ride' | 'roof-sleep';
+
+/** The five cargo boxes (keys of layout.truck.cargo). */
+export type BoxId = 'html' | 'css' | 'js' | 'react' | 'git';
+
+export interface CharacterState { cat: CatPlace; boxesOpen: boolean }
+
+/** What a change between two states plays; `animate: false` means apply the new state at once. */
+export type Step = 'jump-up' | 'jump-down' | 'open-boxes' | 'close-boxes' | 'fall-asleep' | 'wake-up' | 'ride' | 'sit';
+
+const skillsX = STOPS.find((s) => s.id === 'skills')!.truckX;
+
+/**
+ * The state the characters should be in. `settledStop` is the stop the truck stands at (not just passes);
+ * before the skills stop the cat sits on the boxes, from there on it stays on the cab roof.
+ */
+export const characterStateAt = (truckX: number, settledStop: StopId | null, moving: boolean): CharacterState => {
+  if (settledStop === 'skills') return { cat: 'roof-sit', boxesOpen: true };
+  if (truckX < skillsX) return { cat: 'boxes', boxesOpen: false };
+  if (settledStop === 'contact') return { cat: 'roof-sleep', boxesOpen: false };
+  return { cat: moving ? 'roof-ride' : 'roof-sit', boxesOpen: false };
+};
+
+const same = (a: CharacterState, b: CharacterState) => a.cat === b.cat && a.boxesOpen === b.boxesOpen;
+const settle = (to: CharacterState): Step => (to.cat === 'roof-ride' ? 'ride' : 'sit');
+
+/**
+ * Scenes play only when leaving or arriving at a stop the truck stands at; anything else (fast scroll,
+ * a menu jump passing stops) snaps straight to the new state.
+ */
+export const planChange = (from: CharacterState, to: CharacterState, fromSettled: boolean, toSettled: boolean): { animate: boolean; steps: Step[] } => {
+  if (same(from, to)) return { animate: false, steps: [] };
+  if (fromSettled && from.boxesOpen) {
+    return { animate: true, steps: ['close-boxes', to.cat === 'boxes' ? 'jump-down' : settle(to)] };
+  }
+  if (fromSettled && from.cat === 'roof-sleep') return { animate: true, steps: ['wake-up', settle(to)] };
+  if (toSettled && to.boxesOpen) return { animate: true, steps: from.cat === 'boxes' ? ['jump-up', 'open-boxes'] : ['open-boxes'] };
+  if (toSettled && to.cat === 'roof-sleep') return { animate: true, steps: ['fall-asleep'] };
+  return { animate: false, steps: [] };
+};
