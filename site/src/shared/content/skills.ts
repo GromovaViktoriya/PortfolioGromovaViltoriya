@@ -23,7 +23,7 @@ export const skillGroups: SkillGroup[] = [
   {
     id: 'design',
     icon: ui.skills.palette,
-    tags: ['FSD', 'Tailwind CSS', 'Material UI', 'Ant Design', 'Storybook', 'Unit tests / Jest', 'Git / Jira', 'Postman'].map(tag),
+    tags: ['FSD', 'Tailwind CSS', 'Material UI', 'Ant Design', 'Storybook', 'Unit tests / Jest', 'Git / Jira', 'Postman', 'AI agents: Claude Code'].map(tag),
   },
 ];
 
