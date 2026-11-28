@@ -33,9 +33,9 @@ const SkillsContent = ({ embedded }: { embedded: boolean }) => {
   const k = useFitAboveTruck(host, 'skills');
   const oneColumn = useMedia('(max-width: 900px)');
   const roomy = useMedia(ROOMY);
-  // under the cards (mockup) when there is room or in one column; under the intro on smaller windows,
-  // where the twenty-one tags leave no space above the truck
-  const inPanel = roomy || oneColumn;
+  // under the cards, at the right as in the mockup. In the ride the truck stops left at skills (geometry.ts),
+  // so the panel no longer stands over it; Quick view keeps it under the intro on mid-size windows.
+  const inPanel = !embedded || roomy || oneColumn;
   const [selected, setSelected] = useState(DEFAULT_SKILL);
   const group = skillGroups.find((g) => g.tags.some((tg) => tg.id === selected)) ?? skillGroups[1];
   const tag = group.tags.find((tg) => tg.id === selected);
