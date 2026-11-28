@@ -149,6 +149,11 @@
   &:hover { background: var(--violet-dark); }
 }
 
+/* the route and the right-hand buttons meet below ~1360px: the CV pill gives way (the CV stays in Contacts) */
+@media (min-width: 1024px) and (max-width: 1359px) {
+  .cv { display: none; }
+}
+
 @media (max-width: 1023px) {
   .header { grid-template-columns: 1fr auto; }
   .route { display: none; }

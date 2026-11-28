@@ -36,9 +36,17 @@ describe('headlightBox', () => {
 });
 
 describe('screen helpers', () => {
+  it('stops the truck further left at skills, so the cat on the cab roof sits under the free title column', () => {
+    expect(truckScreenBox(6200, 1440, 900).left / 1440).toBeCloseTo(0.1, 2);
+    expect(truckScreenBox(4800, 1440, 900).left / 1440).toBeCloseTo(0.25, 2);
+    expect(truckScreenBox(7600, 1440, 900).left / 1440).toBeCloseTo(0.25, 2);
+    const mid = truckScreenBox(5850, 1440, 900).left / 1440;
+    expect(mid).toBeGreaterThan(0.1);
+    expect(mid).toBeLessThan(0.25);
+  });
   it('raises the truck top by the cat sitting on the cab roof (stops after skills)', () => {
     const plain = truckScreenBox(6200, 1440, 900);
-    const roof = truckScreenBox(6200, 1440, 900, true);
+    const roof = truckScreenBox(6200, 1440, 900, 'sitting');
     const s = stageGeometry(6200, 1440, 900).s;
     expect(plain.top - roof.top).toBeCloseTo((layout.truck.parts['truck-body'].y - (layout.truck.cat.idle.y - 76)) * s, 3);
   });
