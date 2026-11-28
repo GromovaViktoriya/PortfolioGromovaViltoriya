@@ -52,7 +52,7 @@ export const useChipFlight = (host: RefObject<HTMLElement | null>, active: boole
     };
 
     const off = onScene((e) => {
-      if (e.type === 'skills-open') fly(e.boxes, false);
+      if (e.type === 'skills-open') { if (el.dataset.chips !== 'done') fly(e.boxes, false); }
       else if (e.type === 'skills-close' && e.back) fly(e.boxes, true);
     });
     const onPress = () => {
@@ -63,6 +63,7 @@ export const useChipFlight = (host: RefObject<HTMLElement | null>, active: boole
     el.addEventListener('pointerdown', onPress);
 
     let fallback = 0;
+    if (!active) delete el.dataset.chips;
     if (active && el.dataset.chips !== 'done') {
       set('waiting');
       fallback = window.setTimeout(() => { if (el.dataset.chips === 'waiting') set('done'); }, FALLBACK_MS);
@@ -71,8 +72,8 @@ export const useChipFlight = (host: RefObject<HTMLElement | null>, active: boole
       off();
       el.removeEventListener('pointerdown', onPress);
       window.clearTimeout(fallback);
+      tl?.progress(1);
       tl?.kill();
-      if (!active) delete el.dataset.chips;
     };
   }, [host, active, enabled]);
 };

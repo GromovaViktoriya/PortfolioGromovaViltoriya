@@ -92,7 +92,15 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     gsap.set(catHost, where === 'roof' ? { x: o.dx, y: o.dy } : { x: 0, y: 0 });
   };
 
-  const boxRects = () => Object.fromEntries(BOX_ORDER.map((id) => [id, box(id).getBoundingClientRect()])) as Record<BoxId, DOMRect>;
+  /** the visible frame of each box (the actor wrapper itself is a 0×0 anchor at the truck origin) */
+  const boxRects = () => Object.fromEntries(BOX_ORDER.map((id) => {
+    const img = [...box(id).querySelectorAll<HTMLElement>('[data-frame]')].find((f) => f.style.opacity !== '0') ?? box(id);
+    return [id, img.getBoundingClientRect()];
+  })) as Record<BoxId, DOMRect>;
+  BOX_ORDER.forEach((id) => {
+    const p = layout.truck.cargo[id].closed;
+    box(id).style.transformOrigin = `${p.x + p.w / 2}px ${p.y + p.h}px`;
+  });
   let boxesShown = false;
 
   /** Show a state at once (snaps, reduced motion, scene ends). */
@@ -134,7 +142,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
         BOX_ORDER.forEach((id, i) => {
           const at = i * 0.12;
           tl.call(() => showFrame(root, `cargo-${id}`, 'open'), [], at === 0 ? 'lids' : `<+=0.12`)
-            .fromTo(box(id), { scale: 1 }, { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.out', transformOrigin: '50% 100%' }, '<');
+            .fromTo(box(id), { scale: 1 }, { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.out' }, '<');
         });
         break;
       case 'close-boxes':
@@ -194,6 +202,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     const target = characterStateAt(lastX, settledStop, moving);
     const toSettled = settledStop !== null;
     if (target.cat === state.cat && target.boxesOpen === state.boxesOpen) {
+      queue.length = 0;
+      scene?.timeScale(1);
       stateSettled = toSettled || stateSettled && !moving;
       return;
     }

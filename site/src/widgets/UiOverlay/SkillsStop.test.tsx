@@ -77,6 +77,21 @@ describe('SkillsStop', () => {
       off();
     });
 
+    it('leaving mid-flight lands the chips instead of freezing them', () => {
+      renderSkills();
+      act(() => emitScene({ type: 'skills-open', boxes, delayMs: 0 }));
+      act(() => rideStore.publish(6600, null));
+      expect(chip('Zod').style.transform).toBe('');
+      expect(chip('Zod').style.opacity).toBe('');
+    });
+
+    it('a press before the boxes open does not restart the flight later', () => {
+      renderSkills();
+      act(() => { host().dispatchEvent(new Event('pointerdown', { bubbles: true })); });
+      act(() => emitScene({ type: 'skills-open', boxes, delayMs: 0 }));
+      expect(host().dataset.chips).toBe('done');
+    });
+
     it('never hides the chips in Quick view', () => {
       render(<LocaleProvider><SkillsStop embedded /></LocaleProvider>);
       expect(document.querySelector('[data-chips="waiting"]')).toBeNull();
