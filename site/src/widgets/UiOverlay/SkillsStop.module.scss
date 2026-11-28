@@ -12,7 +12,8 @@
 
 .sk {
   display: grid;
-  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  /* the panel gets the wider column: 20 tags */
+  grid-template-columns: minmax(0, 0.74fr) minmax(0, 1.26fr);
   gap: 48px;
   align-items: start;
   padding: 0 4% 0 6%;
@@ -59,7 +60,7 @@
 
 .card {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
   align-items: center;
   gap: 20px;
   padding: 16px 20px;
@@ -91,10 +92,11 @@
 }
 
 .tag {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 6px 15px;
+  min-height: 36px;
+  padding: 4px 14px;
   border: 1px solid #51445f;
   border-radius: 999px;
   background: var(--paper-light);
@@ -103,15 +105,18 @@
   cursor: pointer;
 
   &[aria-pressed='true'] { background: var(--lavender); box-shadow: 0 2px 0 var(--ink); }
+  /* a 42px tall hit area around the 36px chip */
+  &::after { content: ''; position: absolute; inset: -3px 0; }
 }
 
+.practiceWrap { position: relative; margin: 28px 0 0 3%; }
+.panel .practiceWrap { margin: 0; }
+
 .practice {
-  justify-self: end;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 20px;
   align-items: center;
-  width: 88%;
   padding: 12px 22px;
   border: 1.5px solid var(--ink);
   border-radius: 22px;
@@ -130,6 +135,10 @@
 
 .note { padding-left: 18px; border-left: 1px solid #73627d; font-size: 16px; line-height: 1.42; }
 
+/* under the intro the column is narrow: the label sits above the note */
+.intro .practice { grid-template-columns: 1fr; gap: 6px; }
+.intro .note { padding-left: 0; border-left: 0; }
+
 @media (max-width: 1200px) {
   .card { grid-template-columns: 1fr; }
   .tags { padding: 0; border-left: 0; }
@@ -138,12 +147,13 @@
   .host:not(.embedded) { top: clamp(92px, calc(var(--truck-top) - 500px), 360px); }
   .host:not(.embedded) .panel { gap: 10px; }
   .host:not(.embedded) .card { padding: 10px 16px; gap: 8px; }
-  .host:not(.embedded) .cat { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; }
-  .host:not(.embedded) .cat img { width: 44px; height: 44px; }
+  .host:not(.embedded) .cat { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; }
+  .host:not(.embedded) .cat img { width: 32px; height: 32px; }
   .host:not(.embedded) .cat h3 { font-size: 18px; }
-  .host:not(.embedded) .cat p { margin-top: 2px; font-size: 13.5px; }
+  /* twenty tags: the group subtitle gives way to them here (the «Практика» plaque still explains) */
+  .host:not(.embedded) .cat p { display: none; }
   .host:not(.embedded) .tags { gap: 6px; }
-  .host:not(.embedded) .tag { padding: 4px 13px; font-size: 14px; }
+  .host:not(.embedded) .tag { padding: 3px 12px; font-size: 14px; }
   .host:not(.embedded) .practice { padding: 8px 16px; gap: 14px; }
   .host:not(.embedded) .pLabel img { width: 36px; height: 36px; }
   .host:not(.embedded) .pLabel h3 { font-size: 18px; }
@@ -165,7 +175,7 @@
   .host:not(.embedded) .cat { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
   .host:not(.embedded) .cat img { width: 48px; height: 48px; }
   .host:not(.embedded) .cat h3 { font-size: 18px; }
-  .host:not(.embedded) .tag { min-height: 44px; padding: 4px 13px; font-size: 14px; }
+  .host:not(.embedded) .tag { padding: 3px 12px; font-size: 14px; }
   .host:not(.embedded) .tags { gap: 6px; }
   .host:not(.embedded) .practice { padding: 8px 18px; }
   .host:not(.embedded) .text { margin-top: 24px; font-size: 17px; }

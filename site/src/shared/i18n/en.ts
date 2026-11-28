@@ -1,3 +1,4 @@
+import { sec } from './caseText';
 import type { Dict } from './ru';
 
 /** English — a faithful translation of ru.ts, no new claims (spec §4). Draft until the owner reviews it. */
@@ -39,15 +40,94 @@ export const en: Dict = {
   projects: {
     ritm: {
       sub: 'Your training. Your rhythm.',
-      desc: 'A web app for the gym: workout templates, a history of working weights, rest timers and progress measurements. Installs on your phone like an app.',
+      desc: 'A fitness tracker for your phone: workout templates, a rest timer, body measurements, habits and progress photos. It is a PWA: it installs on the home screen like an app.',
+      about: [
+        sec('About', [
+          'ritm is a personal fitness tracker made for the phone. I started it for myself: I wanted to log gym workouts without clutter and see my progress. Now my husband and I use it, one on an iPhone, the other on Android. The app runs at ritmfit.app, in development since October 2026, currently version 0.25.',
+          'First I made an HTML prototype and a design system, then moved everything to React and added my own server. Every new feature starts as a mockup before it goes into code.',
+        ]),
+        sec('What it does', [], [
+          'Template workouts: strength and cardio, supersets and circuits, single-arm or single-leg exercises, bodyweight and assisted.',
+          'Sets: what you did last time and how it felt is right there, plus the exercise record and a «Repeat» button.',
+          'A rest timer with sound and a push notification that fires even with the screen off.',
+          'Workout summary: a fun comparison of the weight lifted («6 t is 10 knights’ horses»), records, growth and a chart. The summary becomes a picture for stories.',
+          'Body measurements with charts and goals, habits with streaks and a yearly log, before-and-after progress photos.',
+          '32 achievements with a congratulation when earned. A workout can be sent to a friend by link.',
+          'Sign-in by email or Google, a dark theme, app updates without reinstalling.',
+        ]),
+        sec('Stack', [], [
+          'Client: React 19, TypeScript, Vite, Redux Toolkit and RTK Query, React Router, CSS Modules and design tokens, light and dark themes switched with View Transitions, dnd-kit, lucide-react.',
+          'PWA with vite-plugin-pwa and Workbox: home-screen install, Web Push, Wake Lock so the screen stays on during a workout.',
+          'Server: Node.js, Fastify, TypeScript, PostgreSQL (Neon) and Drizzle ORM. Password sign-in (Argon2), email codes (Resend), Google OAuth 2.0 with PKCE, rate limiting, photos in Cloudflare R2 via signed links, push via web-push and VAPID.',
+          'Infrastructure: client on Cloudflare Pages, API on Render, database in Neon. 500+ client tests on Vitest, server tests on PGlite (in-memory PostgreSQL), oxlint and strict TypeScript.',
+        ]),
+        sec('Architecture', [
+          'Feature-Sliced Design: layers app → pages → widgets → features → entities → shared, each importing only from the layers below, each module exposed through its own index.ts.',
+          'One API contract, two servers. All data goes through RTK Query. Without an API address, a mock server in the browser (IndexedDB, with a demo account) answers the requests; with one, they go to the real server. Validation rules and error texts are shared by both.',
+          'An unfinished workout lives on the device, in Redux and localStorage, and goes to the server in one request at the end; a repeated request creates no duplicate. Form drafts are kept.',
+          'On the server, dependencies (database, files, email, push) are passed in when the app is created, so tests swap them for in-memory versions. Every request checks the data owner, and someone else’s id answers 404.',
+        ]),
+        sec('Decisions I’m proud of', [], [
+          'A rest-over push that doesn’t get in the way: while the app is open it shows the notification itself and cancels the server one 5 seconds before the end. Otherwise iOS revokes the subscription after a few «silent» pushes.',
+          'The story picture is drawn on canvas in advance, as soon as the summary opens: iPhone allows «Share» only right after a tap.',
+          'A new version switches on by itself when there is no workout in progress. During a workout a banner shows instead.',
+          'Data model changes come with preservation tests: machine settings, history and exercise links are never lost.',
+          'Pull-ups and the assisted machine count the real load, with your own weight from measurements: less counterweight means progress.',
+        ]),
+      ],
     },
     tmdb: {
       sub: 'Find and pick movies',
-      desc: 'A movie catalogue on TMDB data: collections, filters by genre and rating, search, favourites and a detailed movie page with the cast.',
+      desc: 'A movie catalogue on TMDB data: category collections, filters and sorting, search, favourites, a dark theme and a detailed movie page with the cast and similar movies.',
+      about: [
+        sec('About', [
+          'The IT-Incubator test assignment for entering the «Career Booster» programme: a web app for finding and browsing movies on the TMDB API. Completed in full, with the maximum score.',
+        ]),
+        sec('What it does', [], [
+          'Home: a random large backdrop from popular movies, search and four collections — Popular, Top Rated, Upcoming, Now Playing.',
+          'Categories: switching a collection changes the URL, so the chosen category survives a reload.',
+          'Filters and sorting work together: eight sort orders, a 0–10 rating range with a 200 ms debounce, several genres at once and a reset.',
+          'Search by title, with hints for an empty query and for «no matches».',
+          'Favourites in localStorage, dark and light themes with the choice remembered.',
+          'Movie page: poster, year, rating, genres, runtime and overview, the top six cast members and similar movies, a «Back» button.',
+          'Pagination, placeholders for movies and actors without photos, a 404 page.',
+        ]),
+        sec('Stack', [], [
+          'React, TypeScript, Redux Toolkit and RTK Query, React Router, CSS Modules.',
+          'Zod validates the server responses on every request.',
+          'React Toastify for errors, React Loading Skeleton for skeletons, deployed on Vercel.',
+        ]),
+        sec('Reliability', [
+          'Network errors, an invalid token and API 404s are handled. A progress line shows while loading, navigating, filtering and searching; every page except favourites has skeletons.',
+        ]),
+      ],
     },
     catch: {
-      sub: 'A pixel mini-game for two',
-      desc: 'A game in plain JavaScript: two players chase the Google logo as it jumps between cells. Its own game loop, timers, pause and scoring.',
+      sub: 'A real-time browser game for two',
+      desc: 'Catch the Google as it jumps around the board before it scores its own points. Play together at one keyboard or over the network from different computers.',
+      about: [
+        sec('About', [
+          'Every few seconds the Google icon jumps to a new cell. Two players compete to catch it more often. If Google jumps before anyone catches it, it scores the point. The first to reach the target score wins.',
+        ]),
+        sec('Features', [], [
+          'Two modes: together at one keyboard (arrows and WASD) or online from different devices. A caption shows the mode and the player’s role.',
+          'No more than two players: a third one sees that there are no free seats.',
+          'Game settings: a 4×4 to 8×8 board, points to win and to lose, Google’s speed, player names.',
+          'Pause, timer, score, win and lose screens, sounds with a toggle. If a player disconnects mid-game, the game pauses.',
+        ]),
+        sec('Stack', [], [
+          'Frontend: JavaScript (ES6+, modules), HTML, CSS, no frameworks.',
+          'Backend: Node.js, WebSocket (the ws library).',
+          'Tests: Jest and Babel. Deploy: client on GitHub Pages, server on Render.',
+        ]),
+        sec('Architecture & decisions', [], [
+          'All game logic runs on the server; the client only sends commands and draws the state it receives, so the score and the other player’s moves can’t be faked from the client.',
+          'MVC on the client: the View handles the interface and keyboard, the Controller links it to the model.',
+          'GameProxy looks like the game model to the controller but talks to the server over WebSocket inside.',
+          'Observer: the model notifies subscribers and the server broadcasts the new state to every player. The server assigns roles and checks that each player controls only their own character.',
+          'The random number generator is injected into the game, so Google behaves predictably in tests. Position, player and settings are separate classes (Value Object, GRASP).',
+        ]),
+      ],
     },
     actions: {
       openApp: 'Open the app ↗',
@@ -56,7 +136,6 @@ export const en: Dict = {
       github: 'GitHub ↗',
       aboutProject: 'About the project',
     },
-    caseStub: 'A detailed story about the project is coming soon.',
     caseClose: 'Close',
     prev: '← Previous',
     next: 'Next →',
@@ -71,9 +150,22 @@ export const en: Dict = {
     text: 'The technologies, libraries and approaches I use to build convenient, fast and visually pleasing web apps.',
     practice: 'In practice',
     groups: {
-      foundation: { title: 'Core & frameworks', desc: 'Building interfaces and application logic' },
-      data: { title: 'State & data', desc: 'State management, requests and APIs' },
-      design: { title: 'Architecture & styling', desc: 'Structure, design systems and styling' },
+      foundation: { title: 'Core & frameworks', desc: 'Languages, markup and frameworks for interfaces' },
+      data: { title: 'State & data', desc: 'State management, requests, forms and validation' },
+      design: { title: 'Architecture, UI & tools', desc: 'Structure, UI libraries, testing and teamwork' },
+    },
+    notes: {
+      javascript: 'Catch the Google is written in plain JavaScript (ES6+, modules) with no frameworks, and the game server runs on Node.js.',
+      typescript: 'Strict TypeScript in Ritm, on the client and the server, and in TMDB.',
+      html: 'Ritm started as an HTML prototype and a design system before moving to React.',
+      'css-sass': 'CSS Modules and design tokens in Ritm and TMDB, light and dark themes.',
+      react: 'Ritm on React 19, TMDB on React and React Router.',
+      redux: 'In Ritm an unfinished workout lives in Redux and localStorage and goes to the server in one request at the end.',
+      'rtk-query': 'In Ritm all data goes through RTK Query: one contract for both the in-browser mock server and the real API. TMDB is on RTK Query too.',
+      'rest-api': 'TMDB: collections, search, filters and sorting on the TMDB API. Ritm has its own API on Fastify.',
+      zod: 'In TMDB, Zod validates the server responses on every request.',
+      fsd: 'Ritm is split into the app → pages → widgets → features → entities → shared layers, each module exposed through its own index.ts.',
+      'unit-tests-jest': 'Catch the Google is covered with Jest tests: the random number generator is injected, so Google behaves predictably. Ritm has 500+ tests on Vitest.',
     },
   },
   contact: {

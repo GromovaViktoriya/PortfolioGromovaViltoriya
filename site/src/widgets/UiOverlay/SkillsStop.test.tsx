@@ -14,7 +14,7 @@ describe('SkillsStop', () => {
 
   it('shows the three skill groups', () => {
     renderSkills();
-    for (const h of ['Основа и фреймворки', 'Состояние и данные', 'Архитектура и стили']) {
+    for (const h of ['Основа и фреймворки', 'Состояние и данные', 'Архитектура, UI и инструменты']) {
       expect(screen.getByRole('heading', { name: h })).toBeInTheDocument();
     }
   });
@@ -24,19 +24,22 @@ describe('SkillsStop', () => {
     expect(screen.queryByText(/02 —/)).toBeNull();
   });
 
-  it('shows only confirmed skills', () => {
+  it('shows every skill from the owner\'s list', () => {
     renderSkills();
-    expect(screen.queryByRole('button', { name: 'Next.js' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'React' })).toBeInTheDocument();
+    for (const name of ['Next.js', 'React', 'Zod', 'Postman']) expect(screen.getByRole('button', { name })).toBeInTheDocument();
   });
 
   it('selects a tag and explains it on the «Практика» plaque', () => {
     renderSkills();
     const first = screen.getByRole('button', { name: 'RTK Query' });
     expect(first).toHaveAttribute('aria-pressed', 'true');
-    act(() => screen.getByRole('button', { name: 'TanStack Query' }).click());
-    expect(screen.getByRole('button', { name: 'TanStack Query' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('note')).toHaveTextContent('RTK Query');
+    act(() => screen.getByRole('button', { name: 'Zod' }).click());
+    expect(screen.getByRole('button', { name: 'Zod' })).toHaveAttribute('aria-pressed', 'true');
     expect(first).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByRole('note')).toHaveTextContent('Управление состоянием, запросы и работа с API');
+    expect(screen.getByRole('note')).toHaveTextContent('Zod проверяет ответы сервера');
+    // a skill her projects don't show yet: the group line instead of a note
+    act(() => screen.getByRole('button', { name: 'Axios' }).click());
+    expect(screen.getByRole('note')).toHaveTextContent('Управление состоянием, запросы, формы и валидация');
   });
 });

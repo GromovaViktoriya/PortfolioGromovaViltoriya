@@ -8,7 +8,7 @@ export interface Contacts {
 }
 
 export const contacts: Contacts = {
-  email: null,
+  email: 'rockingirl@mail.ru',
   telegram: 'https://t.me/nyawcatmeow',
   linkedin: null,
   github: 'https://github.com/GromovaViktoriya',

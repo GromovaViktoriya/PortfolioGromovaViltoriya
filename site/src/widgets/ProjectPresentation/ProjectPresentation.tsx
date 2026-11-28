@@ -93,32 +93,42 @@ const Body = ({ project, embedded }: { project: Project; embedded: boolean }) =>
         </ul>
         <div className={css.actions}>
           <SoftButton variant="dark" href={project.primary.href} external>{t.projects.actions[project.primary.kind]}</SoftButton>
-          {project.caseStub ? (
+          {project.github && <SoftButton variant="light" href={project.github} external>{t.projects.actions.github}</SoftButton>}
+          {project.about && (
             <span ref={caseButton} className={css.caseAnchor}>
-              <SoftButton variant="light" onClick={() => setCaseOpen((o) => !o)}>{t.projects.actions.aboutProject}</SoftButton>
+              <SoftButton variant="light" onClick={() => setCaseOpen((o) => !o)} expanded={caseOpen}>{t.projects.actions.aboutProject}</SoftButton>
             </span>
-          ) : (
-            <SoftButton variant="light" href={project.github} external>{t.projects.actions.github}</SoftButton>
-          )}
-          {caseOpen && (
-            <div
-              ref={caseCard}
-              className={css.caseCard}
-              role="dialog"
-              aria-label={t.projects.actions.aboutProject}
-              onKeyDown={(e) => {
-                // Escape closes only this card, not the whole presentation
-                if (e.key !== 'Escape') return;
-                e.preventDefault();
-                e.stopPropagation();
-                closeCase();
-              }}
-            >
-              <p>{t.projects.caseStub}</p>
-              <CloseButton label={t.projects.caseClose} onClick={closeCase} className={css.caseClose} />
-            </div>
           )}
         </div>
+        {caseOpen && (
+          // the full story opens over the copy column; it scrolls inside, Escape closes just this panel
+          <div
+            ref={caseCard}
+            className={css.casePanel}
+            role="dialog"
+            aria-labelledby={`case-${project.id}`}
+            onKeyDown={(e) => {
+              if (e.key !== 'Escape') return;
+              e.preventDefault();
+              e.stopPropagation();
+              closeCase();
+            }}
+          >
+            <div className={css.caseHead}>
+              <h3 id={`case-${project.id}`}>{t.projects.actions.aboutProject}: {project.titleLines.join(' ')}</h3>
+              <CloseButton label={t.projects.caseClose} onClick={closeCase} className={css.caseClose} />
+            </div>
+            {text.about.map((section) => (
+              <section key={section.title} className={css.caseSection}>
+                <h4>{section.title}</h4>
+                {section.paras.map((para) => <p key={para}>{para}</p>)}
+                {section.list.length > 0 && (
+                  <ul>{section.list.map((item) => <li key={item}>{item}</li>)}</ul>
+                )}
+              </section>
+            ))}
+          </div>
+        )}
       </div>
       {!embedded && <img className={css.decor} src={project.decor} alt="" aria-hidden="true" />}
     </>

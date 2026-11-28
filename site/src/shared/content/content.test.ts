@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contacts } from './contacts';
 import { projects } from './projects';
-import { skillGroups, visibleTags } from './skills';
+import { DEFAULT_SKILL, skillGroups } from './skills';
 
 const strings = (node: unknown): string[] =>
   typeof node === 'string' ? [node] : node && typeof node === 'object' ? Object.values(node).flatMap(strings) : [];
@@ -18,17 +18,17 @@ describe('content data', () => {
     }
   });
 
-  it('keeps Ritm private: no GitHub, a stub for "О проекте"', () => {
+  it('keeps Ritm private: no GitHub; every project has «О проекте»', () => {
     const ritm = projects[0];
     expect(ritm.github).toBeNull();
-    expect(ritm.caseStub).toBe(true);
+    expect(projects.every((p) => p.about)).toBe(true);
     expect(ritm.primary).toEqual({ kind: 'openApp', href: 'https://ritmfit.app/welcome' });
   });
 
   it('uses the links the owner gave', () => {
     expect(contacts.telegram).toBe('https://t.me/nyawcatmeow');
     expect(contacts.github).toBe('https://github.com/GromovaViktoriya');
-    expect(contacts.email).toBeNull();
+    expect(contacts.email).toBe('rockingirl@mail.ru');
     expect(projects[1].github).toBe('https://github.com/GromovaViktoriya/tmdb-app');
     expect(projects[2].primary.href).toBe('https://gromovaviktoriya.github.io/CatchTheGoogle/');
   });
@@ -37,9 +37,11 @@ describe('content data', () => {
     for (const d of projects.flatMap((p) => p.devices)) expect(d.shots).toHaveLength(d.kind === 'film' ? 3 : 1);
   });
 
-  it('shows only confirmed skills', () => {
-    const foundation = skillGroups.find((g) => g.id === 'foundation')!;
-    expect(visibleTags(foundation).map((t) => t.label)).not.toContain('Next.js');
-    expect(visibleTags(foundation).map((t) => t.label)).toContain('React');
+  it('lists the owner\'s skills once each, with unique ids, starting on RTK Query', () => {
+    const tags = skillGroups.flatMap((g) => g.tags);
+    expect(tags).toHaveLength(20);
+    expect(new Set(tags.map((t) => t.id)).size).toBe(tags.length);
+    expect(tags.map((t) => t.label)).toEqual(expect.arrayContaining(['Next.js', 'Zod', 'FSD', 'Unit tests / Jest', 'Git / Jira']));
+    expect(tags.some((t) => t.id === DEFAULT_SKILL)).toBe(true);
   });
 });

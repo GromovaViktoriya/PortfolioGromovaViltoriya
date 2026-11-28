@@ -8,11 +8,13 @@ interface Props {
   onClick?: () => void;
   external?: boolean;
   className?: string;
+  /** a button that opens a panel: its open state for assistive tech */
+  expanded?: boolean;
   children: ReactNode;
 }
 
 /** Rounded kit button with an offset flat shadow (About / presentations / contacts). */
-export const SoftButton = ({ variant, href, onClick, external = false, className = '', children }: Props) => {
+export const SoftButton = ({ variant, href, onClick, external = false, className = '', expanded, children }: Props) => {
   if (href === null) return null;
   const cls = `${css.soft} ${css[variant]} ${className}`;
   if (href !== undefined) {
@@ -23,7 +25,7 @@ export const SoftButton = ({ variant, href, onClick, external = false, className
     );
   }
   return (
-    <button type="button" className={cls} onClick={onClick}>
+    <button type="button" className={cls} onClick={onClick} aria-expanded={expanded}>
       {children}
     </button>
   );
