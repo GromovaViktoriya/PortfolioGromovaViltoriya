@@ -9,6 +9,7 @@ import { StickerHeading } from '../../shared/ui/StickerHeading';
 import { Burst } from '../../shared/ui/decor/Burst';
 import { StopBlock } from './StopBlock';
 import { useFitAboveTruck } from './useFitAboveTruck';
+import { emitScene } from '../../shared/ride/sceneBus';
 import css from './ContactStop.module.scss';
 
 const i = (n: number) => ({ '--i': n }) as CSSProperties;
@@ -101,6 +102,12 @@ const ContactContent = ({ embedded }: { embedded: boolean }) => {
   );
 };
 
+/** The parked truck in the finale is a button: a double flash of the headlights over the night city (easter egg). */
+const FlashButton = () => {
+  const { t } = useLocale();
+  return <button type="button" className={css.flash} aria-label={t.contact.flashLights} onClick={() => emitScene({ type: 'flash' })} />;
+};
+
 /** Night contact stop (mockup-7-contact.jpg). `embedded` = Quick view. */
 export const ContactStop = ({ embedded = false }: { embedded?: boolean }) =>
   embedded ? (
@@ -108,5 +115,6 @@ export const ContactStop = ({ embedded = false }: { embedded?: boolean }) =>
   ) : (
     <StopBlock stop="contact">
       <ContactContent embedded={false} />
+      <FlashButton />
     </StopBlock>
   );

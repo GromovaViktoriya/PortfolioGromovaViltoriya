@@ -34,3 +34,10 @@
   clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
   mix-blend-mode: screen;
 }
+
+.flash {
+  position: absolute;
+  inset: -10% -20% -10% 0;
+  background: linear-gradient(90deg, rgb(255 244 205 / 1), rgb(255 226 140 / 0.6) 55%, rgb(255 226 140 / 0));
+  clip-path: inherit;
+}

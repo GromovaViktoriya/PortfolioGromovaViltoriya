@@ -5,6 +5,8 @@ import gsap from 'gsap';
 import { Truck } from './Truck';
 import { createDirector, FALL_ASLEEP, type Director } from './director';
 import { mulberry32 } from '../../shared/lib/random';
+import { Headlight } from './Headlight';
+import { emitScene } from '../../shared/ride/sceneBus';
 
 const visible = (root: Element, actor: string) =>
   [...root.querySelectorAll<HTMLElement>(`[data-actor="${actor}"] > [data-frame]`)].filter((i) => i.style.opacity !== '0').map((i) => i.dataset.frame);
@@ -173,5 +175,16 @@ describe('director', () => {
     vi.advanceTimersByTime(1000);
     const frames = [...root.querySelectorAll<HTMLElement>('[data-part="dust"] img')];
     expect(frames.every((f) => f.style.opacity === '0' || f.style.opacity === '')).toBe(true);
+  });
+
+  it('flashes the headlights twice when asked', () => {
+    setup();
+    const { container } = render(createElement(Headlight, { innerRef: createRef<HTMLDivElement>() }));
+    const flash = container.querySelector<HTMLElement>('[data-part="flash"]')!;
+    emitScene({ type: 'flash' });
+    expect(gsap.getTweensOf(flash).length).toBeGreaterThan(0);
+    gsap.globalTimeline.progress(1);
+    gsap.ticker.tick();
+    expect(Number(flash.style.opacity || 0)).toBe(0);
   });
 });

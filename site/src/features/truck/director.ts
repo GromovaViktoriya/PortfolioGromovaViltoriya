@@ -282,7 +282,20 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   apply(state);
   document.addEventListener('visibilitychange', onVisibility);
   // a press in the skills panel ends the scene at once (useChipFlight)
-  const offScene = onScene((e) => { if (e.type === 'finish') for (let g = 0; scene && g < 8; g++) scene.progress(1); });
+  const flash = () => {
+    const el = root.ownerDocument.querySelector<HTMLElement>('[data-part="flash"]');
+    if (!el) return;
+    gsap.killTweensOf(el);
+    // high beam: two 120 ms flashes (one soft flash with reduced motion)
+    const tl = gsap.timeline();
+    const peak = reduced() ? 0.5 : 1;
+    tl.fromTo(el, { opacity: 0 }, { opacity: peak, duration: 0.06 }).to(el, { opacity: 0, duration: 0.12, delay: 0.06 });
+    if (!reduced()) tl.to(el, { opacity: 1, duration: 0.06, delay: 0.06 }).to(el, { opacity: 0, duration: 0.2, delay: 0.06 });
+  };
+  const offScene = onScene((e) => {
+    if (e.type === 'finish') for (let g = 0; scene && g < 8; g++) scene.progress(1);
+    if (e.type === 'flash') flash();
+  });
   schedule('driver', 1500);
   schedule('cat', 2500);
 
