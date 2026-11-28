@@ -5,6 +5,9 @@ describe('characterStateAt', () => {
   it('keeps the cat on the boxes before the skills stop', () => {
     expect(characterStateAt(420, 'hero', false)).toEqual({ cat: 'boxes', boxesOpen: false });
     expect(characterStateAt(6100, null, true)).toEqual({ cat: 'boxes', boxesOpen: false });
+    // standing at the skills stop but not settled yet: the cat still waits on the boxes
+    expect(characterStateAt(6200, null, true)).toEqual({ cat: 'boxes', boxesOpen: false });
+    expect(characterStateAt(6200, null, false)).toEqual({ cat: 'boxes', boxesOpen: false });
   });
   it('puts the cat on the roof with the boxes open at the settled skills stop', () => {
     expect(characterStateAt(6200, 'skills', false)).toEqual({ cat: 'roof-sit', boxesOpen: true });

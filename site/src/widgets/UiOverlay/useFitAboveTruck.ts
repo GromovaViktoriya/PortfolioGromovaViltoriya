@@ -14,7 +14,7 @@ export const useFitAboveTruck = (el: RefObject<HTMLElement | null>, stop: StopId
       if (!node) return;
       const top = node.offsetTop;
       const h = node.offsetHeight;
-      const truckTop = truckScreenBox(STOPS.find((s) => s.id === stop)!.truckX, viewportW(), window.innerHeight).top;
+      const truckTop = truckScreenBox(STOPS.find((s) => s.id === stop)!.truckX, viewportW(), window.innerHeight, stop !== 'hero').top;
       setK(h > 0 ? Math.min(1, Math.max(floor, (truckTop - 12 - top) / h)) : 1);
     };
     fit();

@@ -12,6 +12,7 @@ import { GALLERY_SLOTS, POSTER, litPoster } from '../../world/gallery';
 import { applyGeometry, type StageRefs } from './applyGeometry';
 import { rideStore } from '../../shared/ride/rideStore';
 import { notifyRideRefresh, registerRide } from '../../shared/ride/rideControl';
+import { createDirector } from '../../features/truck/director';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -46,6 +47,8 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
       let nightProps: HTMLElement[] | null = null;
       let lastLit = -2;
       const lastInert: boolean[] = [];
+      const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      const director = refs.truck.current ? createDirector(refs.truck.current, { reduced: reducedMotion }) : null;
 
       const render = () => {
         const vw = document.documentElement.clientWidth;
@@ -87,6 +90,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
           });
         }
         rideStore.publish(truckX, stop);
+        director?.tick(truckX, stop, performance.now());
       };
 
       const tween = gsap.to(proxy, {
@@ -125,6 +129,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
       window.addEventListener('resize', render);
       return () => {
         window.removeEventListener('resize', render);
+        director?.destroy();
         registerRide(null);
         tween.kill();
       };

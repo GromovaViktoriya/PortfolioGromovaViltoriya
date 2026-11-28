@@ -2,6 +2,7 @@ import { layout } from '../../world/layout';
 import { STOPS, cameraXFor } from '../../world/route';
 import { CITY_LIGHTS } from '../../world/landmarks';
 import { snapPx, worldScale } from '../../world/scale';
+import { ROOF_SEAT } from '../../features/truck/roof';
 
 const body = layout.truck.parts['truck-body'];
 const contactX = STOPS.find((st) => st.id === 'contact')!.truckX;
@@ -52,11 +53,18 @@ export const headlightBox = (g: Geometry, stageH: number) => ({
 /** Layout viewport width (no scrollbar gutter) — the same width the ride positions the camera with. */
 export const viewportW = (): number => document.documentElement.clientWidth || window.innerWidth;
 
-/** Truck body box in screen px for a viewport (used to keep UI blocks above the truck). */
-export const truckScreenBox = (truckX: number, vw: number, vh: number): { left: number; right: number; top: number } => {
+/** Top of the cat sitting on the cab roof, truck-local world px. */
+const ROOF_CAT_TOP = layout.truck.cat.idle.y + ROOF_SEAT.dy;
+
+/**
+ * Truck body box in screen px for a viewport (used to keep UI blocks above the truck). From the skills stop on
+ * the cat rides on the cab roof: `withRoofCat` raises the top to the cat's ears.
+ */
+export const truckScreenBox = (truckX: number, vw: number, vh: number, withRoofCat = false): { left: number; right: number; top: number } => {
   const g = stageGeometry(truckX, vw, vh);
   const left = (truckX - g.cameraX) * g.s;
-  return { left, right: left + body.w * g.s, top: vh - (layout.world.height - (layout.truck.anchor.y + body.y)) * g.s };
+  const y = withRoofCat ? Math.min(body.y, ROOF_CAT_TOP) : body.y;
+  return { left, right: left + body.w * g.s, top: vh - (layout.world.height - (layout.truck.anchor.y + y)) * g.s };
 };
 
 /** A world-px rect (e.g. a layout layer) in screen px; the world's bottom sits on the stage bottom. */

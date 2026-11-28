@@ -19,7 +19,8 @@ const skillsX = STOPS.find((s) => s.id === 'skills')!.truckX;
  */
 export const characterStateAt = (truckX: number, settledStop: StopId | null, moving: boolean): CharacterState => {
   if (settledStop === 'skills') return { cat: 'roof-sit', boxesOpen: true };
-  if (truckX < skillsX) return { cat: 'boxes', boxesOpen: false };
+  // at the skills stop itself the cat waits on the boxes until the truck has settled there
+  if (truckX <= skillsX) return { cat: 'boxes', boxesOpen: false };
   if (settledStop === 'contact') return { cat: 'roof-sleep', boxesOpen: false };
   return { cat: moving ? 'roof-ride' : 'roof-sit', boxesOpen: false };
 };
