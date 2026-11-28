@@ -73,6 +73,12 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   let settleTimer = 0;
   const idleTimers: Record<Actor, number> = { driver: 0, cat: 0 };
   const lastPoseAt: Record<Actor, number> = { driver: -Infinity, cat: -Infinity };
+  /** every one-off timer, so destroy() leaves nothing behind */
+  const timers = new Set<number>();
+  const later = (fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => { timers.delete(id); fn(); }, ms);
+    timers.add(id);
+  };
 
   const restFrame = (actor: Actor): string => {
     if (actor === 'driver') return 'idle';
@@ -220,7 +226,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   // ---- idle life ----
   const driverBeat = (frame: string, holdMs: number) => {
     pose('driver', frame);
-    window.setTimeout(() => pose('driver', 'idle'), holdMs);
+    later(() => pose('driver', 'idle'), holdMs);
   };
 
   const schedule = (actor: Actor, waitMs: number) => {
@@ -236,7 +242,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     const b = planIdle(actor, { stopped, cat: state.cat, hasRideBlink: hasFrame('ride-blink') }, rng);
     if (!b) return schedule(actor, 1000);
     pose(actor, b.frame);
-    window.setTimeout(() => { if (!(actor === 'cat' && scene)) pose(actor, restFrame(actor)); }, b.holdMs);
+    later(() => { if (!(actor === 'cat' && scene)) pose(actor, restFrame(actor)); }, b.holdMs);
     schedule(actor, b.holdMs + b.waitMs);
   };
 
@@ -258,6 +264,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   let frameAt = 0;
   let dip = 0;
   let introTween: gsap.core.Tween | null = null;
+  let dipTween: gsap.core.Tween | null = null;
 
   const paintMotion = (t: number) => {
     const { rotateDeg, dyPx } = swayTransform(sway);
@@ -352,7 +359,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
           introTween = null;
           ['wheel', 'touchstart', 'keydown', 'scroll'].forEach((e) => window.removeEventListener(e, onUserMove));
           // the body settles on its springs as the truck stops
-          gsap.fromTo({ d: 0 }, { d: 0 }, { d: 2, duration: 0.125, yoyo: true, repeat: 1, ease: 'power1.out', onUpdate() { dip = (this.targets()[0] as { d: number }).d; wake(); } });
+          dipTween = gsap.fromTo({ d: 0 }, { d: 0 }, { d: 2, duration: 0.125, yoyo: true, repeat: 1, ease: 'power1.out', onUpdate() { dip = (this.targets()[0] as { d: number }).d; wake(); } });
         },
       });
       return true;
@@ -363,6 +370,9 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     destroy() {
       scene?.kill();
       introTween?.kill();
+      dipTween?.kill();
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
       offScene();
       if (raf) window.cancelAnimationFrame(raf);
       ['wheel', 'touchstart', 'keydown', 'scroll'].forEach((e) => window.removeEventListener(e, onUserMove));

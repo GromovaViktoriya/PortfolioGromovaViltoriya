@@ -11,13 +11,17 @@ const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').ma
 /**
  * The ride's skills scene, panel side: while the truck stands at skills and its boxes are still closed the
  * chips wait hidden (`data-chips="waiting"`); on `skills-open` each flies out of its box (BOX_OF_TAG) to its
- * place, the «Практика» plaque last; on `skills-close` going back they fly into the boxes. A pointer press in
- * the panel ends the flight at once (reading never waits for the animation).
+ * place, the «Практика» plaque last; on `skills-close` going back they fly into the boxes. A pointer press or keyboard
+ * focus in the panel ends the flight at once (reading never waits for the animation).
  */
 export const useChipFlight = (host: RefObject<HTMLElement | null>, active: boolean, enabled: boolean): void => {
   useEffect(() => {
     const el = host.current;
     if (!el || !enabled || reduced()) return;
+    if (!active) {
+      delete el.dataset.chips;
+      return;
+    }
     let tl: gsap.core.Timeline | null = null;
     const set = (v: 'waiting' | 'flying' | 'done') => { el.dataset.chips = v; };
     const chips = () => [...el.querySelectorAll<HTMLElement>('[data-box]')];
@@ -37,12 +41,14 @@ export const useChipFlight = (host: RefObject<HTMLElement | null>, active: boole
           tl = null;
         },
       });
+      // the panel may be scaled to fit above the truck (useFitAboveTruck): screen offsets → panel px
+      const k = Number(/scale\(([\d.]+)\)/.exec(el.style.transform)?.[1] ?? 1) || 1;
       const list = chips();
       list.forEach((chip, i) => {
         const b = boxes[chip.dataset.box as BoxId];
         if (!b) return;
         const r = chip.getBoundingClientRect();
-        const at = { x: b.left + b.width / 2 - (r.left + r.width / 2), y: b.top - (r.top + r.height / 2), scale: 0.4, opacity: 0 };
+        const at = { x: (b.left + b.width / 2 - (r.left + r.width / 2)) / k, y: (b.top - (r.top + r.height / 2)) / k, scale: 0.4, opacity: 0 };
         const home = { x: 0, y: 0, scale: 1, opacity: 1 };
         tl!.fromTo(chip, into ? home : at, { ...(into ? at : home), duration: into ? 0.35 : 0.5, ease: into ? 'power2.in' : 'power2.out' }, i * (into ? 0.012 : 0.025));
       });
@@ -61,16 +67,17 @@ export const useChipFlight = (host: RefObject<HTMLElement | null>, active: boole
       emitScene({ type: 'finish' });
     };
     el.addEventListener('pointerdown', onPress);
+    el.addEventListener('focusin', onPress);
 
     let fallback = 0;
-    if (!active) delete el.dataset.chips;
-    if (active && el.dataset.chips !== 'done') {
+    if (el.dataset.chips !== 'done') {
       set('waiting');
       fallback = window.setTimeout(() => { if (el.dataset.chips === 'waiting') set('done'); }, FALLBACK_MS);
     }
     return () => {
       off();
       el.removeEventListener('pointerdown', onPress);
+      el.removeEventListener('focusin', onPress);
       window.clearTimeout(fallback);
       tl?.progress(1);
       tl?.kill();

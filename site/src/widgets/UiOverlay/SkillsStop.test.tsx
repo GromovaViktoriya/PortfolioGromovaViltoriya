@@ -92,6 +92,31 @@ describe('SkillsStop', () => {
       expect(host().dataset.chips).toBe('done');
     });
 
+    it('starts each chip at its box even when the panel is scaled down', () => {
+      renderSkills();
+      host().style.transform = 'scale(0.8)';
+      act(() => emitScene({ type: 'skills-open', boxes, delayMs: 0 }));
+      const react = boxes.react;
+      expect(Number(gsap.getProperty(chip('React'), 'x'))).toBeCloseTo((react.left + react.width / 2) / 0.8, 0);
+    });
+
+    it('keyboard focus in the panel finishes the flight too', () => {
+      const seen: string[] = [];
+      const off = onScene((e) => seen.push(e.type));
+      renderSkills();
+      act(() => { chip('Zod').dispatchEvent(new FocusEvent('focusin', { bubbles: true })); });
+      expect(host().dataset.chips).toBe('done');
+      expect(seen).toContain('finish');
+      off();
+    });
+
+    it('ignores the scene while the truck is not at skills', () => {
+      act(() => rideStore.publish(420, 'hero'));
+      renderSkills();
+      act(() => emitScene({ type: 'skills-open', boxes, delayMs: 0 }));
+      expect(host().dataset.chips).toBeUndefined();
+    });
+
     it('never hides the chips in Quick view', () => {
       render(<LocaleProvider><SkillsStop embedded /></LocaleProvider>);
       expect(document.querySelector('[data-chips="waiting"]')).toBeNull();
