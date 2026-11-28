@@ -6,7 +6,7 @@ import { Truck } from './Truck';
 import { createDirector, FALL_ASLEEP, type Director } from './director';
 import { mulberry32 } from '../../shared/lib/random';
 import { Headlight } from './Headlight';
-import { emitScene } from '../../shared/ride/sceneBus';
+import { emitScene, onScene } from '../../shared/ride/sceneBus';
 
 const visible = (root: Element, actor: string) =>
   [...root.querySelectorAll<HTMLElement>(`[data-actor="${actor}"] > [data-frame]`)].filter((i) => i.style.opacity !== '0').map((i) => i.dataset.frame);
@@ -186,5 +186,32 @@ describe('director', () => {
     gsap.globalTimeline.progress(1);
     gsap.ticker.tick();
     expect(Number(flash.style.opacity || 0)).toBe(0);
+  });
+
+  it('chips leave from each visible box, not from one point', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const n = (v: string) => parseFloat(v) || 0;
+      return new DOMRect(n(this.style.left), n(this.style.top), n(this.style.width), n(this.style.height));
+    });
+    const got: Array<Record<string, DOMRect>> = [];
+    const off = onScene((e) => { if (e.type === 'skills-open') got.push(e.boxes as Record<string, DOMRect>); });
+    setup(true);
+    park(420, 'hero');
+    park(6200, 'skills');
+    off();
+    vi.restoreAllMocks();
+    expect(got[0].react.left).toBeCloseTo(223.8, 1);
+    expect(got[0].git.left).not.toBe(got[0].react.left);
+  });
+
+  it('a quick wiggle out of the finale and back still ends asleep', () => {
+    setup();
+    park(420, 'hero');
+    park(11250, 'contact'); // falling asleep starts
+    director.tick(11200, null, now); // out of the dwell: a departure gets queued
+    now += 50;
+    park(11250, 'contact'); // back and settled again
+    director.finishScene();
+    expect(visible(root, 'cat')).toEqual(['sleeping']);
   });
 });
