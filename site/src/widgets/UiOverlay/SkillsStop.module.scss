@@ -110,7 +110,7 @@
 }
 
 .practiceWrap { position: relative; margin: 28px 0 0 3%; }
-.panel .practiceWrap { margin: 0; }
+.panel .practiceWrap { justify-self: end; width: 88%; margin: 0; }
 
 .practice {
   display: grid;
@@ -165,7 +165,17 @@
   /* the title wraps here and its burst collapses into a stray line */
   .titleBurst { display: none; }
   .sk { grid-template-columns: 1fr; padding: 0 16px; }
-  .practice { width: 100%; }
+  .panel .practiceWrap { width: 100%; }
+}
+
+/* short and narrow windows (e.g. 1024×640): a wider panel, so the twenty-one tags take fewer rows */
+@media (max-width: 1200px) and (min-width: 901px) and (max-height: 700px) {
+  .sk { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr); gap: 28px; }
+}
+
+/* short windows: the sparkles under «Практика» would land on the truck's cargo */
+@media (max-height: 700px) {
+  .host:not(.embedded) .stars { display: none; }
 }
 
 /* short laptop windows (e.g. 1366×650): tighter cards so the panel fits above the truck */

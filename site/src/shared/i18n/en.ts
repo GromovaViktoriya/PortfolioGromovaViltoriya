@@ -137,6 +137,7 @@ export const en: Dict = {
       aboutProject: 'About the project',
     },
     caseClose: 'Close',
+    caseBody: 'Project description',
     prev: '← Previous',
     next: 'Next →',
     pager: 'Other projects',

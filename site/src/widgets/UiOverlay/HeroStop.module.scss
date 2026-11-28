@@ -69,6 +69,21 @@
 
 .noteHeart { right: -24px; bottom: -26px; transform: rotate(22deg); }
 
+/*
+ * short windows: the title rises toward the header and the scroll hint (top right, by the scrollbar truck) would
+ * cover the note, so it steps down beside the role and the buttons, where the sky is empty
+ */
+@media (max-height: 820px) and (min-width: 1201px) {
+  .content:not(.flow) .codeNote { top: calc(100% + 18px); left: calc(100% + 24px); }
+  /* the heart keeps clear of the scrollbar rail */
+  .content:not(.flow) .noteHeart { right: -10px; }
+}
+
+/* very short windows: the large star steps down off the scroll hint */
+@media (max-height: 700px) {
+  .content:not(.flow) .star { top: 24px; }
+}
+
 @media (max-width: 1200px) {
   .codeNote { display: none; }
   .content:not(.flow) { right: 8%; }

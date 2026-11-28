@@ -42,7 +42,11 @@ const Body = ({ project, embedded }: { project: Project; embedded: boolean }) =>
   const caseButton = useRef<HTMLSpanElement>(null);
   const caseCard = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (caseOpen) caseCard.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    if (!caseOpen) return;
+    const card = caseCard.current;
+    // the whole card in view, its head clear of Quick view's sticky header (scroll-margin-top)
+    card?.scrollIntoView?.({ block: 'nearest' });
+    card?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
   }, [caseOpen]);
   const closeCase = () => {
     setCaseOpen(false);
@@ -120,15 +124,18 @@ const Body = ({ project, embedded }: { project: Project; embedded: boolean }) =>
               <h3 id={`case-${project.id}`}>{t.projects.actions.aboutProject}: {project.titleLines.join(' ')}</h3>
               <CloseButton label={t.projects.caseClose} onClick={closeCase} className={css.caseClose} />
             </div>
-            {text.about.map((section) => (
-              <section key={section.title} className={css.caseSection}>
-                <h4>{section.title}</h4>
-                {section.paras.map((para) => <p key={para}>{para}</p>)}
-                {section.list.length > 0 && (
-                  <ul>{section.list.map((item) => <li key={item}>{item}</li>)}</ul>
-                )}
-              </section>
-            ))}
+            {/* the head stays put; only the story scrolls (focusable, so the keyboard scrolls it too) */}
+            <div className={css.caseBody} tabIndex={0} aria-label={t.projects.caseBody}>
+              {text.about.map((section) => (
+                <section key={section.title} className={css.caseSection}>
+                  <h4>{section.title}</h4>
+                  {section.paras.map((para) => <p key={para}>{para}</p>)}
+                  {section.list.length > 0 && (
+                    <ul>{section.list.map((item) => <li key={item}>{item}</li>)}</ul>
+                  )}
+                </section>
+              ))}
+            </div>
           </div>
         )}
       </div>

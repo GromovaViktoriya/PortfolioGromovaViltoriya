@@ -1,3 +1,5 @@
+@use '../../styles/softScroll' as *;
+
 /* Project presentations (mockup-kit2.html .pr* rules, drawn at 1440×900 and scaled by --k). */
 .dialog {
   position: fixed;
@@ -9,7 +11,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  overflow: hidden auto;
+  @include soft-scroll;
   background: linear-gradient(180deg, #cbb8e8 0%, #dec0e7 24%, #efbbd2 48%, #f7c5ba 72%, #ffe3bc 100%);
   color: var(--ink);
   font-family: var(--font-ui);
@@ -190,38 +192,53 @@
 /* while the story is open the copy column sits above the decor and the pager */
 .copy:has(.casePanel) { z-index: 7; }
 
-/* «О проекте»: the full story over the copy column (scrolls inside; Escape or the cross closes it) */
+/*
+ * «О проекте»: the full story over the copy column. A fixed head (title + the kit close cross) over a separately
+ * scrolling body with the lavender scrollbar; Escape or the cross closes it.
+ */
 .casePanel {
   position: absolute;
   /* right edge clear of the presentation's fixed close cross, extra room taken on the left */
   inset: -36px 72px auto -96px;
   z-index: 6;
+  display: flex;
+  flex-direction: column;
   /* ends above the pager (the 900px frame) */
   max-height: 600px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 0 28px 24px;
+  /* 12px between the scrollbar and the frame, so it never reaches the round corners */
+  padding: 20px 12px 20px 28px;
+  overflow: hidden;
   border: 1.5px solid var(--ink);
   border-radius: 22px;
   background: var(--paper-light);
   box-shadow: 8px 8px 0 var(--lavender);
   animation: fadeIn 200ms var(--ease-ui);
+  scroll-margin: calc(var(--header-h) + 12px) 0 16px;
 
   &:focus { outline: none; }
 }
 
 .caseHead {
-  position: sticky;
-  top: 0;
-  z-index: 1;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 0 12px;
-  background: var(--paper-light);
+  padding: 0 16px 14px 0;
+  border-bottom: 1px solid rgb(37 29 54 / 12%);
 
   h3 { margin: 0; font: 800 26px/1.15 var(--font-display); letter-spacing: -0.03em; }
+}
+
+.caseBody {
+  @include soft-scroll;
+  flex: 1 1 auto;
+  min-height: 0;
+  /* 16px between the text and the scrollbar */
+  padding: 2px 16px 4px 0;
+  touch-action: pan-y;
+
+  &:focus-visible { outline: 2px solid var(--violet); outline-offset: -2px; border-radius: 6px; }
 }
 
 .caseSection {
@@ -299,7 +316,8 @@
   }
 
   .copy { position: relative; left: auto; top: auto; width: auto; order: -1; }
-  .casePanel { position: relative; inset: auto; max-height: none; margin-top: 20px; padding: 0 18px 18px; }
+  .casePanel { position: relative; inset: auto; max-height: min(80dvh, 640px); margin-top: 20px; padding: 18px 10px 16px 18px; border-radius: 16px; }
+  .caseBody { padding-right: 10px; }
   .title { font-size: clamp(34px, 9vw, 60px); }
   .media { position: relative; left: auto; top: auto; zoom: var(--mk); }
   .decor { display: none; }

@@ -14,6 +14,11 @@
   transform-origin: 50% 0;
 }
 
+/* short windows (e.g. 1024×640): closer to the header and tighter, so «Вернуться в начало» clears the truck */
+@media (max-height: 700px) {
+  .ct:not(.embedded) { top: 104px; gap: 16px; }
+}
+
 .embedded { position: relative; top: auto; padding: 56px 16px 20px; }
 
 .titleWrap { position: relative; }

@@ -8,7 +8,7 @@ import { StopBlock } from './StopBlock';
 import { useFitAboveTruck } from './useFitAboveTruck';
 import css from './SkillsStop.module.scss';
 
-/** A media query as state (the layout switch at 900px matches SkillsStop.module.scss). */
+/** A media query as state (the 900px switch matches SkillsStop.module.scss; ROOMY matches .roomy there). */
 const useMedia = (query: string): boolean =>
   useSyncExternalStore(
     (fn) => {
@@ -20,6 +20,9 @@ const useMedia = (query: string): boolean =>
     () => false,
   );
 
+/** windows tall and wide enough for «Практика» under the tag cards, at the right edge as in the mockup */
+const ROOMY = '(min-width: 1400px) and (min-height: 860px)';
+
 const i = (n: number) => ({ '--i': n }) as CSSProperties;
 
 const SkillsContent = ({ embedded }: { embedded: boolean }) => {
@@ -29,12 +32,14 @@ const SkillsContent = ({ embedded }: { embedded: boolean }) => {
   const plaque = useRef<HTMLElement>(null);
   const k = useFitAboveTruck(host, 'skills');
   const oneColumn = useMedia('(max-width: 900px)');
+  const roomy = useMedia(ROOMY);
+  // under the cards (mockup) when there is room or in one column; under the intro on smaller windows,
+  // where the twenty-one tags leave no space above the truck
+  const inPanel = roomy || oneColumn;
   const [selected, setSelected] = useState(DEFAULT_SKILL);
   const group = skillGroups.find((g) => g.tags.some((tg) => tg.id === selected)) ?? skillGroups[1];
   const tag = group.tags.find((tg) => tg.id === selected);
 
-  // «Практика» sits under the intro, so the panel keeps its height for the twenty tags; in one column (phones)
-  // it follows the tags it explains
   const practice = (
     <div className={css.practiceWrap}>
       <aside ref={plaque} className={css.practice} role="note" aria-live="polite" data-appear="" style={i(4)}>
@@ -64,7 +69,7 @@ const SkillsContent = ({ embedded }: { embedded: boolean }) => {
             <Burst anchor={line2} corner="tr" dx={6} dy={-4} angle={-55} className={css.titleBurst} />
           </div>
           <p className={css.text}>{t.skills.text}</p>
-          {!oneColumn && practice}
+          {!inPanel && practice}
           <div className={css.stars}>
             <Sticker src={ui.sticker.starGoldSmall} width={22} style={{ right: '20%', top: 14 }} />
             <Sticker src={ui.sticker.starLavender} width={34} style={{ right: '13%', top: -8 }} />
@@ -92,7 +97,7 @@ const SkillsContent = ({ embedded }: { embedded: boolean }) => {
               </ul>
             </article>
           ))}
-          {oneColumn && practice}
+          {inPanel && practice}
         </div>
       </section>
     </div>
