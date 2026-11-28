@@ -59,7 +59,7 @@ describe('ProjectPresentation', () => {
     render(<Harness start={0} />);
     act(() => screen.getByRole('button', { name: 'О проекте' }).click());
     expect(screen.getByRole('dialog', { name: 'О проекте: Ritm' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Решения, которыми горжусь' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Возможности' })).toBeInTheDocument();
   });
 
   it('pages between projects and disables the ends', () => {

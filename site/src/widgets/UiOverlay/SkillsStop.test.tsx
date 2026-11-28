@@ -26,7 +26,7 @@ describe('SkillsStop', () => {
 
   it('shows every skill from the owner\'s list', () => {
     renderSkills();
-    for (const name of ['Next.js', 'React', 'Zod', 'Postman']) expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    for (const name of ['Next.js', 'React', 'Zod', 'Figma']) expect(screen.getByRole('button', { name })).toBeInTheDocument();
   });
 
   it('selects a tag and explains it on the «Практика» plaque', () => {
@@ -38,8 +38,8 @@ describe('SkillsStop', () => {
     expect(screen.getByRole('button', { name: 'Zod' })).toHaveAttribute('aria-pressed', 'true');
     expect(first).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('note')).toHaveTextContent('Zod проверяет ответы сервера');
-    // a skill her projects don't show yet: the group line instead of a note
+    // a skill from the internship, not from a portfolio project
     act(() => screen.getByRole('button', { name: 'Axios' }).click());
-    expect(screen.getByRole('note')).toHaveTextContent('Управление состоянием, запросы, формы и валидация');
+    expect(screen.getByRole('note')).toHaveTextContent('refresh token');
   });
 });

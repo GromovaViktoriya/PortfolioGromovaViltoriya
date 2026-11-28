@@ -78,9 +78,9 @@ const ContactContent = ({ embedded }: { embedded: boolean }) => {
     >
       <div className={css.titleWrap} data-appear="" style={i(0)}>
         <StickerHeading text={t.contact.title} accentLast faceRef={face} />
-        <Sticker src={ui.sticker.starCream} width={40} style={{ right: -46, top: -14 }} />
-        <Sticker src={ui.sticker.starLavender} width={24} style={{ left: -24, bottom: 4 }} />
-        <Burst anchor={face} corner="tl" dx={-4} dy={33} angle={-155} color="#f9ebd9" />
+        <Sticker src={ui.sticker.starCream} width={40} className={css.starCream} style={{ right: -46, top: -14 }} />
+        <Sticker src={ui.sticker.starLavender} width={24} className={css.starLavender} style={{ left: -24, bottom: 4 }} />
+        <Burst anchor={face} corner="tl" dx={-4} dy={33} angle={-155} color="#f9ebd9" className={css.titleBurst} />
       </div>
       <p className={css.intro} data-appear="" style={i(1)}>{t.contact.intro}</p>
       {contacts.email && (
@@ -92,6 +92,7 @@ const ContactContent = ({ embedded }: { embedded: boolean }) => {
         {socials.map((s) => (
           <SoftButton key={s.label} variant="light" href={s.href} external className={css.socialButton}>{s.label}</SoftButton>
         ))}
+        <SoftButton variant="dark" href={contacts.cv} download="Viktoriya-Gromova-CV.pdf" className={css.socialButton}>{t.contact.downloadCv}</SoftButton>
       </div>
       <button type="button" className={css.home} data-appear="" style={i(4)} onClick={() => (embedded ? window.scrollTo({ top: 0, behavior: 'smooth' }) : scrollToStop('hero'))}>
         {t.contact.backToStart}

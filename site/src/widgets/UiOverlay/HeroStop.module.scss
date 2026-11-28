@@ -89,3 +89,9 @@
   .content:not(.flow) { right: 8%; }
   .smallStar { display: none; }
 }
+
+/* phones: the bubble steps in from the edge so the burst on its left stays on screen */
+@media (max-width: 600px) {
+  .flow .roleRow { padding-left: 18px; }
+  .roleBurst { transform: scale(0.75); }
+}

@@ -46,9 +46,11 @@
 }
 
 .inline { position: relative; top: auto; left: auto; width: auto; max-width: 900px; margin: 0 auto; transform: none; }
+/* the torn bottom edge dips up to 5% of the card's height: keep the button clear of it */
+.inline .paper { padding-bottom: 44px; }
 
 @media (max-width: 760px) {
-  .inline .paper { grid-template-columns: 1fr; padding: 48px 22px 28px; gap: 26px; }
+  .inline .paper { grid-template-columns: 1fr; padding: 48px 22px 76px; gap: 26px; }
   .inline .polaroid { width: min(70vw, 240px); justify-self: center; }
   .inline .title { font-size: 40px; }
   /* one column: the photo sits where the stars were, and its caption is shorter — keep the decor off the caption */
@@ -127,6 +129,12 @@
 .heart { right: -10px; bottom: 70px; transform: rotate(34deg); z-index: 2; }
 .starLarge { right: 46px; top: 232px; }
 .starSmall { right: 88px; top: 286px; }
+
+/* tablets (Quick view): the text column runs to the card's edge, so the stars move to the empty top corner */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .inline .starLarge { right: 44px; top: 34px; }
+  .inline .starSmall { right: 96px; top: 74px; }
+}
 
 .copy {
   position: relative;

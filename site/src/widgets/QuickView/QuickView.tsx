@@ -85,10 +85,19 @@ const useAboutFit = () => {
 
 type StripKind = 'hero' | 'gallery' | 'skills' | 'contact';
 
-/** The landscape at the bottom of a chapter, at the ride's scale; its sky is the chapter's CSS gradient. */
+/** Below this width the strips are cropped to the action (QuickView.module.scss). */
+const NARROW = '(max-width: 1023px)';
+
+/**
+ * The landscape at the bottom of a chapter, at the ride's scale; its sky is the chapter's CSS gradient.
+ * On phones the tunnel comes without the truck: only its edge would fit next to the posters.
+ */
 const Strip = ({ kind, children }: { kind: StripKind; children?: ReactNode }) => (
   <div className={`${css.strip} ${css[kind]}`} style={{ '--sh': stripHeight(kind), '--sw': STRIP_WIDTH } as CSSProperties}>
-    <img src={`${ui.quick[kind]}${STRIP_VERSION}`} alt="" width={STRIP_WIDTH * 2} height={stripHeight(kind) * 2} loading="lazy" decoding="async" />
+    <picture>
+      {kind === 'gallery' && <source media={NARROW} srcSet={`${ui.quick.galleryBare}${STRIP_VERSION}`} />}
+      <img src={`${ui.quick[kind]}${STRIP_VERSION}`} alt="" width={STRIP_WIDTH * 2} height={stripHeight(kind) * 2} loading="lazy" decoding="async" />
+    </picture>
     {children}
   </div>
 );

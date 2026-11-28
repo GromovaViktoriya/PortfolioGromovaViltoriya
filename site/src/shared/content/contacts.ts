@@ -12,5 +12,6 @@ export const contacts: Contacts = {
   telegram: 'https://t.me/nyawcatmeow',
   linkedin: null,
   github: 'https://github.com/GromovaViktoriya',
-  cv: null,
+  /** the owner's CV, served from public/cv */
+  cv: '/cv/Viktoriya-Gromova-CV.pdf',
 };

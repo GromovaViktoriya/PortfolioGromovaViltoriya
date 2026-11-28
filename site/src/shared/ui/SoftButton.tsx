@@ -7,6 +7,8 @@ interface Props {
   href?: string | null;
   onClick?: () => void;
   external?: boolean;
+  /** a file link: the browser saves it under this name */
+  download?: string;
   className?: string;
   /** a button that opens a panel: its open state for assistive tech */
   expanded?: boolean;
@@ -14,12 +16,12 @@ interface Props {
 }
 
 /** Rounded kit button with an offset flat shadow (About / presentations / contacts). */
-export const SoftButton = ({ variant, href, onClick, external = false, className = '', expanded, children }: Props) => {
+export const SoftButton = ({ variant, href, onClick, external = false, download, className = '', expanded, children }: Props) => {
   if (href === null) return null;
   const cls = `${css.soft} ${css[variant]} ${className}`;
   if (href !== undefined) {
     return (
-      <a className={cls} href={href} onClick={onClick} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      <a className={cls} href={href} onClick={onClick} download={download} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
         {children}
       </a>
     );

@@ -88,8 +88,8 @@ const Body = ({ project, embedded }: { project: Project; embedded: boolean }) =>
           <Burst anchor={firstLine} corner="tr" dx={24} dy={4} angle={-40} />
         )}
         {/* scaled-down frames bring the copy under the fixed close cross: the stars step left as --k drops */}
-        <Sticker src={ui.sticker.starGoldLarge} width={46} style={{ right: `calc(${long ? 60 : 90}px + max(0px, (1 - var(--k)) * 220px))`, top: -26 }} />
-        <Sticker src={ui.sticker.starGoldSmall} width={24} style={{ right: `calc(${long ? 30 : 60}px + max(0px, (1 - var(--k)) * 220px))`, top: 26 }} />
+        <Sticker src={ui.sticker.starGoldLarge} width={46} className={css.titleStar} style={{ right: `calc(${long ? 60 : 90}px + max(0px, (1 - var(--k)) * 220px))`, top: -26 }} />
+        <Sticker src={ui.sticker.starGoldSmall} width={24} className={css.titleStarSmall} style={{ right: `calc(${long ? 30 : 60}px + max(0px, (1 - var(--k)) * 220px))`, top: 26 }} />
         <p className={css.sub}>{text.sub}</p>
         <p className={css.desc}>{text.desc}</p>
         <ul className={css.tags}>

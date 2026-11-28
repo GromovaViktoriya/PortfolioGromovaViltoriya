@@ -6,6 +6,7 @@ Each strip is the lower band of a ride frame at the ride's own scale (s for a 90
 the 1440px frame of that stop plus 240px of world on each side, so wide screens show more world instead of
 upscaling. The sky is left transparent: the page paints it as a CSS gradient behind the strip (no seams).
 Rendered at 2x (3840px) for sharp screens. strips.json records each strip's camera for the page overlays.
+The tunnel also gets gallery-bare.webp: the same crop without the truck, for phones (only its edge fits there).
 """
 import json
 import time
@@ -29,8 +30,8 @@ TOP = {'hero': 220}  # frame y where the hero strip starts (keeps the whole tree
 SKY = 24  # other strips start this far above their highest painted pixel: nothing is cut, little empty sky
 GALLERY_CENTRE = (3190.7 + 3737.5) / 2  # posters centred; the truck comes in from the left
 
-# (name, truckX, night)
-SHOTS = [('hero', 420, False), ('gallery', 2560, False), ('skills', 6200, False), ('contact', 11250, True)]
+# (name, truckX, night); truckX None = no truck (same camera and crop as the strip it copies)
+SHOTS = [('hero', 420, False), ('gallery', 2560, False), ('gallery-bare', None, False), ('skills', 6200, False), ('contact', 11250, True)]
 cache = {}
 
 
@@ -78,17 +79,18 @@ def paste(frame, p, wx, wy, cam, alpha=1.0, tint=False):
 
 # version: the page adds ?v= to the image URLs, so a re-render is never hidden by the browser cache
 meta = {'s': s, 'width': FW, 'version': int(time.time()), 'strips': {}}
-for name, tx, is_night in SHOTS:
-    cam = frame_camera(name, tx) - (FW - VW) / 2 / s
+for shot, tx, is_night in SHOTS:
+    name = shot.removesuffix('-bare')
+    cam = frame_camera(name, tx if tx is not None else meta['strips'][name]['truckX']) - (FW - VW) / 2 / s
     cam = max(0, min(cam, WW - FW / s))  # never past the world's ends
     frame = Image.new('RGBA', (FW * R, VH * R), (0, 0, 0, 0))
     for i, tile in enumerate(L['panorama']):
         paste(frame, {**tile, 'w': tile['w'] + (1 if i < 7 else 0)}, tile['x'], tile['y'], cam)
     layers = [{**l, **OVERRIDES.get(l['id'], {})} for l in L['layers'] if l['visible']]
     for l in sorted([l for l in layers if l['plane'] == 'behind-truck'], key=lambda l: l['z']):
-        paste(frame, l, l['x'], l['y'], cam, 0.0 if (name == 'gallery' and l['id'] == 'tunnel-hill-cover') else 1.0)
-    ox, oy = tx - body['x'], t['anchor']['y']
-    for part in t['order']:
+        paste(frame, l, l['x'], l['y'], cam)
+    ox, oy = (tx or 0) - body['x'], t['anchor']['y']
+    for part in (t['order'] if tx is not None else []):
         if part == 'driver':
             ps = [t['driver']['idle']]
         elif part == 'cat':
@@ -100,14 +102,18 @@ for name, tx, is_night in SHOTS:
         for p in ps:
             paste(frame, p, ox + p['x'], oy + p['y'], cam, tint=is_night)
     for l in sorted([l for l in layers if l['plane'] == 'front-of-truck'], key=lambda l: l['z']):
-        paste(frame, l, l['x'], l['y'], cam)
-    if name in TOP:
+        # the hill over the tunnel is open in the gallery strip, as in the ride once the truck is inside
+        paste(frame, l, l['x'], l['y'], cam, 0.0 if (name == 'gallery' and l['id'] == 'tunnel-hill-cover') else 1.0)
+    if shot != name:
+        top = meta['strips'][name]['top']
+    elif name in TOP:
         top = TOP[name]
     else:
         rows = [y for y in range(0, VH * R, 2) if frame.crop((0, y, FW * R, y + 1)).getchannel('A').getextrema()[1] > 20]
         top = max(0, rows[0] // R - SKY)
-    frame.crop((0, top * R, FW * R, VH * R)).save(OUT / f'{name}.webp', 'WEBP', quality=82, alpha_quality=90, method=6)
-    meta['strips'][name] = {'cameraX': cam, 'top': top, 'height': VH - top, 'truckX': tx}
-    print(name, 'ok', round(cam, 1))
+    frame.crop((0, top * R, FW * R, VH * R)).save(OUT / f'{shot}.webp', 'WEBP', quality=82, alpha_quality=90, method=6)
+    if shot == name:
+        meta['strips'][name] = {'cameraX': cam, 'top': top, 'height': VH - top, 'truckX': tx}
+    print(shot, 'ok', round(cam, 1))
 
 (OUT / 'strips.json').write_text(json.dumps(meta, indent=2), encoding='utf-8')

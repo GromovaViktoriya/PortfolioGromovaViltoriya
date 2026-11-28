@@ -193,3 +193,21 @@
   .host:not(.embedded) .stars { height: 30px; }
 }
 
+/* phones: the label above the note, the note full width; the plaque's burst pulled in from the screen edge */
+@media (max-width: 600px) {
+  .practice { grid-template-columns: 1fr; gap: 8px; padding: 14px 18px 16px; }
+  .note { padding: 10px 0 0; border-left: 0; border-top: 1px solid #73627d; }
+}
+
+/* short ride windows with the tags under each title (1024×640): smaller chips keep the panel above the truck */
+@media (max-width: 1200px) and (min-width: 901px) and (max-height: 700px) {
+  .host:not(.embedded) .tag { padding: 2px 10px; font-size: 13px; }
+  .host:not(.embedded) .tags { gap: 5px; }
+  .host:not(.embedded) .panel { gap: 6px; }
+  .host:not(.embedded) .card { padding: 8px 14px; gap: 6px; }
+}
+
+/* one column: the plaque reaches the screen edge, so its burst is pulled in */
+@media (max-width: 900px) {
+  .plaqueBurst { transform: translate(-16px, 4px) scale(0.75); }
+}
