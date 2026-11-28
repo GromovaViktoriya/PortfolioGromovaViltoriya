@@ -64,3 +64,18 @@
   .email a { font-size: 16px; white-space: nowrap; overflow-wrap: normal; }
   .email button { padding: 0 14px; font-size: 15px; }
 }
+
+/* over the parked truck (StopBlock gives its box); invisible until focused from the keyboard */
+.flash {
+  position: absolute;
+  left: var(--truck-left);
+  top: var(--truck-top);
+  width: calc(var(--truck-right) - var(--truck-left));
+  height: min(260px, calc(100% - var(--truck-top) - 24px));
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  cursor: pointer;
+
+  &:focus-visible { outline: 3px solid var(--night-ink); outline-offset: 6px; }
+}
