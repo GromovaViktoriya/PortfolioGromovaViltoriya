@@ -38,6 +38,7 @@ export interface Layout {
   panorama: Placed[];
   layers: WorldLayerEntry[];
   truck: TruckLayout;
+  fx?: { dust: { frames: string[]; sheet: string; cell: [number, number]; anchor: string } };
 }
 
 /**

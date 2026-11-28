@@ -41,7 +41,7 @@ describe('planIdle', () => {
   it('holds a blink for 150 ms and a smile for 1.5 s', () => {
     const rng = mulberry32(7);
     const beats = draws(300, () => JSON.stringify(planIdle('driver', { stopped: true, cat: 'boxes', hasRideBlink: false }, rng)));
-    const parsed = beats.map((b) => JSON.parse(b) as { frame: string; holdMs: number });
+    const parsed = beats.map((b) => JSON.parse(b ?? 'null') as { frame: string; holdMs: number });
     expect(parsed.find((b) => b.frame === 'blink')!.holdMs).toBe(150);
     expect(parsed.find((b) => b.frame === 'smile')!.holdMs).toBe(1500);
   });
