@@ -64,6 +64,14 @@ for dest, src in MAP.items():
         im.convert('RGB').save(out, 'WEBP', quality=86, method=6)
     print(f'{src.name} -> {dest} ({out.stat().st_size // 1024} KB)')
 
+# the About portrait (design/портрет Виктории.png, 1122×1402): cropped to the polaroid's 1:1.02 window with the
+# face in the upper third, 2x of its largest size on screen
+PH = Image.open(ROOT / 'design/портрет Виктории.png').convert('RGB')
+ph_h = round(PH.width * 1.02)
+PH = PH.crop((0, 30, PH.width, 30 + ph_h)).resize((520, round(520 * 1.02)), Image.LANCZOS)
+(OUT / 'about').mkdir(parents=True, exist_ok=True)
+PH.save(OUT / 'about/portrait.webp', 'WEBP', quality=86, method=6)
+
 # the journey scrollbar's truck (design/journey-scrollbar-kit): 96px wide, 2x of its 40px hover size
 SB = ROOT / 'design/journey-scrollbar-kit/assets/scrollbar-truck.png'
 sb = Image.open(SB).convert('RGBA')

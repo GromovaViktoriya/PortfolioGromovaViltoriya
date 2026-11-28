@@ -116,13 +116,12 @@
 }
 
 .photo {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 1 / 1.02;
+  object-fit: cover;
   background: var(--lavender-soft);
-  color: var(--ink-soft);
-  font-size: 13px;
 }
 
 .heart { right: -10px; bottom: 70px; transform: rotate(34deg); z-index: 2; }

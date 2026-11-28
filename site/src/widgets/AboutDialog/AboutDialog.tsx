@@ -56,7 +56,7 @@ export const AboutCard = ({ onViewProjects, onClose, cardRef, place, inline = fa
           {onClose && <CloseButton label={t.about.close} onClick={onClose} className={css.close} />}
           <figure ref={polaroid} className={css.polaroid}>
             <img className={css.tape} src={ui.about.tape} alt="" aria-hidden="true" />
-            <div className={css.photo}>{t.about.photoPlaceholder}</div>
+            <img className={css.photo} src={ui.about.portrait} alt={t.about.photoAlt} width={520} height={530} decoding="async" />
             <figcaption>{t.about.caption}</figcaption>
             <Sticker src={ui.sticker.heartPink} width={58} className={css.heart} />
           </figure>
