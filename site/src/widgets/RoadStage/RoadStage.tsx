@@ -5,6 +5,7 @@ import { GalleryPosters } from '../../features/world/GalleryPosters';
 import { SignLabel } from '../../features/world/SignLabel';
 import { WorldLayer } from '../../features/world/WorldLayer';
 import { CityLights } from '../../features/world/CityLights';
+import { Clouds } from '../../features/world/Clouds';
 import { Truck } from '../../features/truck/Truck';
 import { Headlight } from '../../features/truck/Headlight';
 import type { StageRefs } from './applyGeometry';
@@ -30,6 +31,7 @@ export const RoadStage = ({ onOpenPoster }: Props) => {
     stars: useRef<HTMLDivElement>(null),
     gallery: useRef<HTMLDivElement>(null),
     city: useRef<SVGSVGElement>(null),
+    clouds: useRef<HTMLDivElement>(null),
   };
 
   const pinRef = useRef<HTMLElement>(null);
@@ -39,6 +41,7 @@ export const RoadStage = ({ onOpenPoster }: Props) => {
     <>
     <section ref={pinRef} className={css.stage} aria-label="Viktoriya's road">
       <Sky innerRef={refs.sky} />
+      <Clouds innerRef={refs.clouds} />
       <NightStars innerRef={refs.stars} />
       <div ref={refs.backTrack} className={css.track}>
         <WorldLayer
