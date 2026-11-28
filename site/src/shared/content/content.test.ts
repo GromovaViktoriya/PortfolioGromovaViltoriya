@@ -39,9 +39,9 @@ describe('content data', () => {
 
   it('lists the owner\'s skills once each, with unique ids, starting on RTK Query', () => {
     const tags = skillGroups.flatMap((g) => g.tags);
-    expect(tags).toHaveLength(21);
+    expect(tags).toHaveLength(26);
     expect(new Set(tags.map((t) => t.id)).size).toBe(tags.length);
-    expect(tags.map((t) => t.label)).toEqual(expect.arrayContaining(['Next.js', 'Zod', 'FSD', 'Unit tests / Jest', 'Git / Jira', 'AI agents: Claude Code']));
+    expect(tags.map((t) => t.label)).toEqual(expect.arrayContaining(['Next.js', 'TanStack Query', 'Zod', 'FSD', 'SSR', 'Figma', 'Jest', 'Git', 'Jira', 'AI agents']));
     expect(tags.some((t) => t.id === DEFAULT_SKILL)).toBe(true);
   });
 });

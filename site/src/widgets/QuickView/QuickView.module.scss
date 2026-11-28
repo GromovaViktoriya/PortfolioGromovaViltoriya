@@ -43,7 +43,8 @@
   container-type: inline-size;
   height: calc(var(--imgw) * var(--sh) / var(--sw));
 
-  > img {
+  > picture { display: contents; }
+  > picture > img {
     position: absolute;
     left: calc(var(--cx) - var(--ax) * var(--imgw));
     bottom: 0;

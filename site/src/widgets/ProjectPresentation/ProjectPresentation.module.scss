@@ -302,7 +302,7 @@
 /* one column: copy first, the media box scaled to the width (narrow dialog, Quick view) */
 .narrow {
   /* room above the title for its stars and strokes */
-  .stageWrap { height: auto; padding: 64px 16px 40px; }
+  .stageWrap { height: auto; padding: 64px 16px 72px; }
 
   .stage {
     position: relative;
@@ -319,8 +319,14 @@
   .casePanel { position: relative; inset: auto; max-height: min(80dvh, 640px); margin-top: 20px; padding: 18px 10px 16px 18px; border-radius: 16px; }
   .caseBody { padding-right: 10px; }
   .title { font-size: clamp(34px, 9vw, 60px); }
+  /* the title is short here: the stars go to the right edge of the copy, above the title's line */
+  .titleStar { right: 4px !important; top: -40px !important; }
+  .titleStarSmall { right: 52px !important; top: -16px !important; }
   .media { position: relative; left: auto; top: auto; zoom: var(--mk); }
   .decor { display: none; }
+  /* the landscape keeps its desktop size, centred: at 100% of a phone it shrank to a thin band under the phones */
+  .mountains { left: 50%; width: max(100%, 1100px); transform: translateX(-50%); }
+  .foreground { left: 50%; bottom: -24px; width: max(104%, 1150px); transform: translateX(-50%); }
   .pager { position: relative; left: auto; bottom: auto; transform: none; align-self: center; gap: 16px; padding: 6px 18px; font-size: 15px; }
   .close { top: 96px; right: 16px; }
 }

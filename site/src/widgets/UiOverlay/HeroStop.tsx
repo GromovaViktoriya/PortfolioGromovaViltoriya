@@ -50,7 +50,7 @@ export const HeroContent = ({ onAbout, aboutButtonRef, flow = false, onViewProje
         </div>
         <div className={css.roleRow} data-appear="" style={i(1)}>
           <Bubble shape="pixel" bubbleRef={bubble}>{t.hero.role}</Bubble>
-          <Burst anchor={bubble} corner="tl" dx={-4} dy={24} angle={180} />
+          <Burst anchor={bubble} corner="tl" dx={-4} dy={24} angle={180} className={css.roleBurst} />
         </div>
         {!flow && (
         <div className={css.actions} data-appear="" style={i(2)}>

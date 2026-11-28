@@ -52,7 +52,7 @@ const SkillsContent = ({ embedded }: { embedded: boolean }) => {
           {(tag && t.skills.notes[tag.id]) ?? t.skills.groups[group.id].desc}
         </div>
       </aside>
-      <Burst anchor={plaque} corner="tr" dx={6} dy={2} angle={-40} />
+      <Burst anchor={plaque} corner="tr" dx={6} dy={2} angle={-40} className={css.plaqueBurst} />
     </div>
   );
 

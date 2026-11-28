@@ -36,6 +36,8 @@ export const ui = {
   quick: {
     hero: '/assets/quick/hero.webp',
     gallery: '/assets/quick/gallery.webp',
+    /** the tunnel without the truck: phones show only the posters, where just the truck's edge would fit */
+    galleryBare: '/assets/quick/gallery-bare.webp',
     skills: '/assets/quick/skills.webp',
     contact: '/assets/quick/contact.webp',
   },
