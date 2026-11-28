@@ -1,6 +1,7 @@
 import { createElement, createRef } from 'react';
 import { render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import gsap from 'gsap';
 import { Truck } from './Truck';
 import { createDirector, FALL_ASLEEP, type Director } from './director';
 import { mulberry32 } from '../../shared/lib/random';
@@ -130,5 +131,47 @@ describe('director', () => {
 
   it('yawns start → full → start → idle, then curls up and falls asleep', () => {
     expect(FALL_ASLEEP.map(([frame]) => frame)).toEqual(['yawn-start', 'yawn-full', 'yawn-start', 'idle', 'curling-up', 'lying-down', 'sleeping']);
+  });
+
+  it('intro is skipped when the page is not at the ride start', () => {
+    setup();
+    expect(director.intro(600, { atStart: false })).toBe(false);
+    expect(root.style.transform).toBe('');
+  });
+
+  it('drives the truck in from the left on the first visit, and a wheel event ends the intro at once', () => {
+    setup();
+    expect(director.intro(600, { atStart: true })).toBe(true);
+    vi.advanceTimersByTime(200);
+    gsap.ticker.tick(); // GSAP's ticker runs on the real animation frame: step it by hand
+    expect(root.style.transform).toMatch(/translateX\(-\d/);
+    window.dispatchEvent(new Event('wheel'));
+    expect(root.style.transform === '' || root.style.transform === 'translateX(0px)').toBe(true);
+  });
+
+  it('with reduced motion there is no intro', () => {
+    setup(true);
+    expect(director.intro(600, { atStart: true })).toBe(false);
+  });
+
+  it('leans the body against hard acceleration, never past 0.8°', () => {
+    setup();
+    for (let i = 0; i < 30; i++) {
+      now += 16;
+      director.tick(420 + i * i * 4, null, now);
+      vi.advanceTimersByTime(16);
+    }
+    const tf = root.querySelector<HTMLElement>('[data-part="body-front"]')!.style.transform;
+    const deg = Number(/rotate\((-?[\d.]+)deg\)/.exec(tf)?.[1] ?? 0);
+    expect(deg).not.toBe(0);
+    expect(Math.abs(deg)).toBeLessThanOrEqual(0.8);
+  });
+
+  it('shows no dust while the truck stands', () => {
+    setup();
+    park(420, 'hero');
+    vi.advanceTimersByTime(1000);
+    const frames = [...root.querySelectorAll<HTMLElement>('[data-part="dust"] img')];
+    expect(frames.every((f) => f.style.opacity === '0' || f.style.opacity === '')).toBe(true);
   });
 });
