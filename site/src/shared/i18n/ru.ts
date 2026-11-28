@@ -31,7 +31,7 @@ export const ru = {
     chips: ['Архитектурное мышление', 'Чутьё к интерфейсу', 'Инженерная дисциплина'],
     viewProjects: 'Смотреть проекты ↗',
     close: 'Закрыть',
-    photoPlaceholder: 'Место для фото',
+    photoAlt: 'Виктория Громова',
     caption: 'Viktoriya · Almaty',
   },
   projects: {

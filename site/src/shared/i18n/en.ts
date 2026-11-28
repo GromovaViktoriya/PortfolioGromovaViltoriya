@@ -33,7 +33,7 @@ export const en: Dict = {
     chips: ['Architectural thinking', 'A feel for interfaces', 'Engineering discipline'],
     viewProjects: 'View projects ↗',
     close: 'Close',
-    photoPlaceholder: 'Photo goes here',
+    photoAlt: 'Viktoriya Gromova',
     caption: 'Viktoriya · Almaty',
   },
   projects: {

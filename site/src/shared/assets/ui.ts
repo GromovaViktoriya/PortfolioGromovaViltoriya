@@ -15,7 +15,7 @@ export const ui = {
   },
   scrollbar: { truck: uiUrl('scrollbar/truck.webp') },
   brand: { catDark: uiUrl('brand/cat-dark.webp'), catLight: uiUrl('brand/cat-light.webp') },
-  about: { tape: uiUrl('about/tape.webp'), paper: uiUrl('about/paper.webp') },
+  about: { tape: uiUrl('about/tape.webp'), paper: uiUrl('about/paper.webp'), portrait: uiUrl('about/portrait.webp') },
   skills: each(['laptop', 'database', 'palette', 'bulb'] as const, (k) => `skills/${k}.webp`),
   gallery: {
     poster: each(['ritm', 'tmdb', 'catch'] as const, (k) => `gallery/poster-${k}.webp`),
