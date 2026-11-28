@@ -2,6 +2,8 @@ import gsap from 'gsap';
 import type { StopId } from '../../world/route';
 import { characterStateAt, planChange, type BoxId, type CharacterState, type Step } from '../../world/characters';
 import { planIdle, type Actor } from '../../world/idle';
+import { dustFrame, dustOpacity, introOffset, swayStep, swayTransform, type Sway } from '../../world/motion';
+import { wheelRotationDeg } from '../../world/wheel';
 import { layout } from '../../world/layout';
 import { showFrame } from './FrameStack';
 import { ROOF_LYING, ROOF_SEAT } from './roof';
@@ -11,6 +13,11 @@ export interface Director {
   tick(truckX: number, stop: StopId | null, nowMs: number): void;
   /** Jump the running scene (and any queued one) to its end. */
   finishScene(): void;
+  /**
+   * First visit at the ride start: the truck drives in from `distance` world px to the left (~1.2 s). Any wheel,
+   * touch, key or scroll ends it at once. Returns whether it plays.
+   */
+  intro(distance: number, at: { atStart: boolean }): boolean;
   destroy(): void;
 }
 
@@ -23,6 +30,9 @@ const POSE_GAP_MS = 600;
 /** the boxes open left to right over the cargo bed */
 const BOX_ORDER: BoxId[] = ['git', 'css', 'react', 'html', 'js'];
 const hasFrame = (name: string) => name in layout.truck.cat;
+const WHEEL_R = layout.truck.wheels.front.r;
+/** sway pivot: where the rear wheel meets the road (truck-local world px) */
+const PIVOT = `${layout.truck.wheels.rear.cx}px ${layout.truck.wheels.rear.cy + layout.truck.wheels.rear.r}px`;
 
 /**
  * Falling asleep on the roof, [frame, seconds it holds]: a yawn (start → full → start → sit), then the cat
@@ -45,6 +55,10 @@ export const FALL_ASLEEP: Array<[frame: string, hold: number]> = [
  */
 export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, now = () => performance.now() }: Opts): Director => {
   const catHost = root.querySelector<HTMLElement>('[data-part="cat-host"]')!;
+  const halves = [...root.querySelectorAll<HTMLElement>('[data-part="body-back"], [data-part="body-front"]')];
+  halves.forEach((h) => { h.style.transformOrigin = PIVOT; });
+  const dust = [...root.querySelectorAll<HTMLElement>('[data-part="dust"] img')];
+  const wheels = [...root.querySelectorAll<HTMLElement>('[data-part^="truck-wheel"]')];
   const box = (id: BoxId) => root.querySelector<HTMLElement>(`[data-actor="cargo-${id}"]`)!;
 
   let state: CharacterState = { cat: 'boxes', boxesOpen: false };
@@ -209,6 +223,46 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
       schedule('cat', 2500);
     }
   };
+  // ---- motion: body sway against acceleration, dust while driving (only while something moves) ----
+  let sway: Sway = { angle: 0, v: 0 };
+  let speed = 0;
+  let accel = 0;
+  let lastTickAt = -Infinity;
+  let raf = 0;
+  let frameAt = 0;
+  let dip = 0;
+  let introTween: gsap.core.Tween | null = null;
+
+  const paintMotion = (t: number) => {
+    const { rotateDeg, dyPx } = swayTransform(sway);
+    const tf = `translateY(${(dyPx + dip).toFixed(2)}px) rotate(${rotateDeg.toFixed(3)}deg)`;
+    halves.forEach((h) => { h.style.transform = tf; });
+    const o = dustOpacity(Math.abs(speed));
+    const f = dustFrame(t);
+    dust.forEach((img, i) => { img.style.opacity = i === f ? o.toFixed(2) : '0'; });
+  };
+
+  const loop = () => {
+    raf = 0;
+    const t = now();
+    const dt = Math.min(0.05, Math.max(0.001, (t - frameAt) / 1000));
+    frameAt = t;
+    if (t - lastTickAt > 120 && !introTween) { speed = 0; accel = 0; }
+    sway = swayStep(sway, accel, dt);
+    accel *= 0.9;
+    paintMotion(t);
+    const busy = Math.abs(sway.angle) > 0.005 || Math.abs(sway.v) > 0.01 || Math.abs(speed) > 1 || introTween;
+    if (busy) raf = window.requestAnimationFrame(loop);
+  };
+  const wake = () => {
+    if (raf || reduced()) return;
+    frameAt = now();
+    raf = window.requestAnimationFrame(loop);
+  };
+
+  const endIntro = () => introTween?.progress(1);
+  const onUserMove = () => endIntro();
+
   apply(state);
   document.addEventListener('visibilitychange', onVisibility);
   schedule('driver', 1500);
@@ -216,6 +270,14 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
 
   return {
     tick(truckX, stop, nowMs) {
+      if (!Number.isNaN(lastX) && nowMs > lastTickAt) {
+        const dt = (nowMs - lastTickAt) / 1000;
+        const v = (truckX - lastX) / dt;
+        accel = (v - speed) / dt;
+        speed = v;
+        wake();
+      }
+      lastTickAt = nowMs;
       if (Math.abs(truckX - lastX) > 0.5 || Number.isNaN(lastX)) lastMoveAt = nowMs;
       lastX = truckX;
       lastStop = stop;
@@ -224,11 +286,44 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
       window.clearTimeout(settleTimer);
       settleTimer = window.setTimeout(evaluate, SETTLE_MS + 20);
     },
+    intro(distance, { atStart }) {
+      if (!atStart || reduced() || introTween) return false;
+      const p = { t: 0 };
+      let prevOff = distance;
+      const baseDeg = wheelRotationDeg(Number.isNaN(lastX) ? 0 : lastX, WHEEL_R);
+      ['wheel', 'touchstart', 'keydown', 'scroll'].forEach((e) => window.addEventListener(e, onUserMove, { passive: true, once: true }));
+      introTween = gsap.to(p, {
+        t: 1,
+        duration: 1.2,
+        ease: 'none',
+        onUpdate: () => {
+          const off = introOffset(p.t) * distance;
+          root.style.transform = `translateX(${(-off).toFixed(1)}px)`;
+          const deg = baseDeg - (off / WHEEL_R) * (180 / Math.PI);
+          wheels.forEach((w) => { w.style.transform = `rotate(${deg}deg)`; });
+          speed = (prevOff - off) * 60;
+          prevOff = off;
+          wake();
+        },
+        onComplete: () => {
+          root.style.transform = '';
+          speed = 0;
+          introTween = null;
+          ['wheel', 'touchstart', 'keydown', 'scroll'].forEach((e) => window.removeEventListener(e, onUserMove));
+          // the body settles on its springs as the truck stops
+          gsap.fromTo({ d: 0 }, { d: 0 }, { d: 2, duration: 0.125, yoyo: true, repeat: 1, ease: 'power1.out', onUpdate() { dip = (this.targets()[0] as { d: number }).d; wake(); } });
+        },
+      });
+      return true;
+    },
     finishScene() {
       for (let guard = 0; scene && guard < 8; guard++) scene.progress(1);
     },
     destroy() {
       scene?.kill();
+      introTween?.kill();
+      if (raf) window.cancelAnimationFrame(raf);
+      ['wheel', 'touchstart', 'keydown', 'scroll'].forEach((e) => window.removeEventListener(e, onUserMove));
       window.clearTimeout(settleTimer);
       window.clearTimeout(idleTimers.driver);
       window.clearTimeout(idleTimers.cat);

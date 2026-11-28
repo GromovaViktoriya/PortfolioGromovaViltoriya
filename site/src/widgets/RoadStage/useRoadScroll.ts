@@ -16,6 +16,9 @@ import { createDirector } from '../../features/truck/director';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+/** The truck drives in only on the first ride of a page load (not after switching back from Quick view). */
+let introPlayed = false;
+
 export interface RideState {
   progress: number;
   truckX: number;
@@ -125,10 +128,21 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         route,
       });
       render();
+      // first visit at the very start of the ride: the truck drives in from beyond the left edge
+      const introFrame = requestAnimationFrame(() => {
+        const st = tween.scrollTrigger;
+        if (introPlayed || !director || !st) return;
+        const vw = document.documentElement.clientWidth;
+        const { truckX } = routeAt(route, proxy.p);
+        const g = stageGeometry(truckX, vw, window.innerHeight);
+        const distance = (truckX - g.cameraX) + TRUCK_LEN + 40 / g.s;
+        introPlayed = director.intro(distance, { atStart: window.scrollY <= st.start + 2 }) || introPlayed;
+      });
       // keep the frame correct while the window is being dragged (ScrollTrigger refresh is debounced)
       window.addEventListener('resize', render);
       return () => {
         window.removeEventListener('resize', render);
+        cancelAnimationFrame(introFrame);
         director?.destroy();
         registerRide(null);
         tween.kill();
