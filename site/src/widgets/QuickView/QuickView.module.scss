@@ -185,12 +185,16 @@
     --cx: 0px;
   }
 
+  /* --vis is mirrored in PHONE_VIS (QuickView.tsx), which picks the image size */
   .hero { --vis: 0.52; --ax: 0; }
   .gallery { --vis: 0.42; --ax: 0.29; }
   .skills { --vis: 0.375; --ax: 0.25; }
   .contact { --vis: 0.4; --ax: 0.335; }
 
   .chapter > .text { padding-bottom: 8px; }
+
+  /* no hover on phones and tablets: the posters stay lit, so they read as links */
+  .poster { filter: brightness(1.05) saturate(1.05) drop-shadow(0 0 5px rgba(255, 200, 120, 0.95)) drop-shadow(0 0 16px rgba(255, 170, 80, 0.55)); }
   .skillsSky > .text { padding-top: 48px; }
 }
 

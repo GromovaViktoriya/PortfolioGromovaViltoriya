@@ -88,14 +88,27 @@ type StripKind = 'hero' | 'gallery' | 'skills' | 'contact';
 /** Below this width the strips are cropped to the action (QuickView.module.scss). */
 const NARROW = '(max-width: 1023px)';
 
+/** Share of the strip's width a phone shows (--vis in QuickView.module.scss): the image is 100vw / vis wide. */
+const PHONE_VIS: Record<StripKind, number> = { hero: 0.52, gallery: 0.42, skills: 0.375, contact: 0.4 };
+
+/**
+ * Phone sources (render-quick-strips.py): 1920px, 2560px and the full 3840px strip. The browser picks by screen
+ * density: 1920 on 2x phones, 2560 on 3x ones, so faces and box labels stay crisp at a third of the weight.
+ */
+const phoneSrcSet = (kind: StripKind) => {
+  const full = kind === 'gallery' ? ui.quick.galleryBare : ui.quick[kind];
+  const copy = (suffix: string) => `${full.replace(/\.webp$/, `-${suffix}.webp`)}${STRIP_VERSION}`;
+  return `${copy('1x')} 1920w, ${copy('2560')} 2560w, ${full}${STRIP_VERSION} 3840w`;
+};
+
 /**
  * The landscape at the bottom of a chapter, at the ride's scale; its sky is the chapter's CSS gradient.
- * On phones the tunnel comes without the truck: only its edge would fit next to the posters.
+ * Phones get lighter copies, and the tunnel without the truck: only its edge would fit next to the posters.
  */
 const Strip = ({ kind, children }: { kind: StripKind; children?: ReactNode }) => (
   <div className={`${css.strip} ${css[kind]}`} style={{ '--sh': stripHeight(kind), '--sw': STRIP_WIDTH } as CSSProperties}>
     <picture>
-      {kind === 'gallery' && <source media={NARROW} srcSet={`${ui.quick.galleryBare}${STRIP_VERSION}`} />}
+      <source media={NARROW} srcSet={phoneSrcSet(kind)} sizes={`${Math.round(100 / PHONE_VIS[kind])}vw`} />
       <img src={`${ui.quick[kind]}${STRIP_VERSION}`} alt="" width={STRIP_WIDTH * 2} height={stripHeight(kind) * 2} loading="lazy" decoding="async" />
     </picture>
     {children}
