@@ -12,10 +12,18 @@ export const createCloudDrift = (el: HTMLElement, { reduced, now = () => perform
   let cam = { x: 0, s: 1, vw: 1440 };
   let visible = true;
   let raf = 0;
-  let t0 = now();
+  /** drift time in s, counted only while the tab is visible (no jump after a long hidden spell) */
+  let drift = 0;
+  let last = now();
+  const advance = () => {
+    const t = now();
+    if (!document.hidden) drift += (t - last) / 1000;
+    last = t;
+  };
 
   const paint = () => {
-    const t = reduced() ? 0 : (now() - t0) / 1000;
+    advance();
+    const t = reduced() ? 0 : drift;
     imgs.forEach((img, i) => { img.style.transform = `translate3d(${cloudX(CLOUDS[i], cam.x, cam.s, t, cam.vw).toFixed(1)}px,0,0)`; });
   };
   const loop = () => {
@@ -24,7 +32,7 @@ export const createCloudDrift = (el: HTMLElement, { reduced, now = () => perform
     if (visible && !reduced() && !document.hidden) raf = window.requestAnimationFrame(loop);
   };
   const wake = () => { if (!raf && visible && !reduced() && !document.hidden) raf = window.requestAnimationFrame(loop); };
-  const onVisibility = () => wake();
+  const onVisibility = () => { if (document.hidden) advance(); else last = now(); wake(); };
   document.addEventListener('visibilitychange', onVisibility);
 
   return {
@@ -41,7 +49,6 @@ export const createCloudDrift = (el: HTMLElement, { reduced, now = () => perform
     destroy() {
       if (raf) window.cancelAnimationFrame(raf);
       document.removeEventListener('visibilitychange', onVisibility);
-      t0 = 0;
     },
   };
 };

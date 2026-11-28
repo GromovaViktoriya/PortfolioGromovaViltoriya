@@ -214,4 +214,16 @@ describe('director', () => {
     director.finishScene();
     expect(visible(root, 'cat')).toEqual(['sleeping']);
   });
+
+  it('leaves no timers behind after destroy', () => {
+    setup();
+    park(420, 'hero');
+    park(11250, 'contact'); // the driver smiles for 1.5 s
+    director.finishScene();
+    expect(visible(root, 'driver')).toEqual(['smile']);
+    director.destroy();
+    now += 3000;
+    vi.advanceTimersByTime(3000);
+    expect(visible(root, 'driver')).toEqual(['smile']);
+  });
 });

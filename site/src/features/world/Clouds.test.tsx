@@ -47,4 +47,23 @@ describe('Clouds', () => {
     expect(xOf(img)).toBe(x0);
     drift.destroy();
   });
+
+  it('does not jump after the tab was hidden for a while', () => {
+    vi.useFakeTimers();
+    let t = 0;
+    const { container } = render(<Clouds innerRef={createRef()} />);
+    const el = container.firstElementChild as HTMLElement;
+    const drift = createCloudDrift(el, { reduced: () => false, now: () => t });
+    drift.update(0, 1, 1440, 0);
+    const img = el.querySelectorAll<HTMLElement>('img')[4];
+    const x0 = xOf(img);
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    t += 60000;
+    Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    drift.update(0, 1, 1440, 0);
+    expect(Math.abs(xOf(img) - x0)).toBeLessThan(20);
+    drift.destroy();
+  });
 });
