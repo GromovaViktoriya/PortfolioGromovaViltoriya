@@ -1,0 +1,134 @@
+import { createElement, createRef } from 'react';
+import { render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Truck } from './Truck';
+import { createDirector, FALL_ASLEEP, type Director } from './director';
+import { mulberry32 } from '../../shared/lib/random';
+
+const visible = (root: Element, actor: string) =>
+  [...root.querySelectorAll<HTMLElement>(`[data-actor="${actor}"] > [data-frame]`)].filter((i) => i.style.opacity !== '0').map((i) => i.dataset.frame);
+
+let root: HTMLElement;
+let director: Director;
+let now = 0;
+
+const setup = (reduced = false) => {
+  const { container } = render(createElement(Truck, { innerRef: createRef<HTMLDivElement>(), wheelRefs: { front: createRef<HTMLImageElement>(), rear: createRef<HTMLImageElement>() } }));
+  root = container.firstElementChild as HTMLElement;
+  director = createDirector(root, { reduced: () => reduced, rng: mulberry32(9), now: () => now });
+};
+
+/** Drive to x and stand there long enough to settle. */
+const park = (x: number, stop: 'hero' | 'skills' | 'contact' | null) => {
+  director.tick(x, stop, now);
+  now += 300;
+  vi.advanceTimersByTime(300);
+};
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  now = 0;
+});
+afterEach(() => {
+  director?.destroy();
+  vi.useRealTimers();
+});
+
+describe('director', () => {
+  it('lets the driver blink and go back to the rest pose', () => {
+    setup();
+    park(420, 'hero');
+    let blinked = false;
+    for (let t = 0; t < 20000; t += 50) {
+      now += 50;
+      vi.advanceTimersByTime(50);
+      if (visible(root, 'driver')[0] !== 'idle') blinked = true;
+    }
+    expect(blinked).toBe(true);
+    now += 1600;
+    vi.advanceTimersByTime(1600);
+    expect(visible(root, 'driver')).toHaveLength(1);
+  });
+
+  it('pauses idle while document.hidden', () => {
+    setup();
+    park(420, 'hero');
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const seen = new Set<string>();
+    for (let t = 0; t < 20000; t += 50) {
+      now += 50;
+      vi.advanceTimersByTime(50);
+      seen.add(visible(root, 'driver')[0]!);
+      seen.add(visible(root, 'cat')[0]!);
+    }
+    expect([...seen]).toEqual(['idle']);
+    Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+  });
+
+  it('plays the skills arrival: cat on the roof, boxes open', () => {
+    setup();
+    park(420, 'hero');
+    park(6200, 'skills');
+    director.finishScene();
+    expect(root.querySelector<HTMLElement>('[data-part="cat-host"]')!.dataset.place).toBe('roof');
+    expect(visible(root, 'cargo-react')).toEqual(['open']);
+  });
+
+  it('starts the skills arrival from the boxes: the cat jumps, it does not appear on the roof', () => {
+    setup();
+    park(420, 'hero');
+    park(6200, 'skills');
+    expect(root.querySelector<HTMLElement>('[data-part="cat-host"]')!.dataset.place).toBe('boxes');
+    director.finishScene();
+    expect(root.querySelector<HTMLElement>('[data-part="cat-host"]')!.dataset.place).toBe('roof');
+  });
+
+  it('menu jump to contact puts the cat asleep on the roof', () => {
+    setup();
+    park(420, 'hero');
+    park(11250, 'contact');
+    director.finishScene();
+    expect(root.querySelector<HTMLElement>('[data-part="cat-host"]')!.dataset.place).toBe('roof');
+    expect(visible(root, 'cat')).toEqual(['sleeping']);
+    for (const box of ['html', 'css', 'js', 'git', 'react']) expect(visible(root, `cargo-${box}`)).toEqual(['closed']);
+  });
+
+  it('a scene interrupted by departure ends in the departure state', () => {
+    setup();
+    park(420, 'hero');
+    park(6200, 'skills');
+    director.tick(6300, null, now); // leaves before the scene is over
+    now += 100;
+    director.finishScene();
+    director.tick(6400, null, now);
+    director.finishScene();
+    expect(root.querySelector<HTMLElement>('[data-part="cat-host"]')!.dataset.place).toBe('roof');
+    expect(visible(root, 'cargo-js')).toEqual(['closed']);
+  });
+
+  it('goes back to the boxes when driving back from skills toward the tunnel', () => {
+    setup();
+    park(420, 'hero');
+    park(6200, 'skills');
+    director.finishScene();
+    director.tick(6000, null, now);
+    director.finishScene();
+    expect(root.querySelector<HTMLElement>('[data-part="cat-host"]')!.dataset.place).toBe('boxes');
+    expect(visible(root, 'cargo-css')).toEqual(['closed']);
+  });
+
+  it('with reduced motion applies the end state at once and never swaps poses', () => {
+    setup(true);
+    park(420, 'hero');
+    park(6200, 'skills');
+    expect(root.querySelector<HTMLElement>('[data-part="cat-host"]')!.dataset.place).toBe('roof');
+    expect(visible(root, 'cargo-git')).toEqual(['open']);
+    vi.advanceTimersByTime(20000);
+    expect(visible(root, 'driver')).toEqual(['idle']);
+  });
+
+  it('yawns start → full → start → idle, then curls up and falls asleep', () => {
+    expect(FALL_ASLEEP.map(([frame]) => frame)).toEqual(['yawn-start', 'yawn-full', 'yawn-start', 'idle', 'curling-up', 'lying-down', 'sleeping']);
+  });
+});

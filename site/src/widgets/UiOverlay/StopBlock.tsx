@@ -5,7 +5,7 @@ import { truckScreenBox, viewportW } from '../RoadStage/geometry';
 import css from './StopBlock.module.scss';
 
 const truckVars = (stop: StopId): CSSProperties => {
-  const b = truckScreenBox(STOPS.find((s) => s.id === stop)!.truckX, viewportW(), window.innerHeight);
+  const b = truckScreenBox(STOPS.find((s) => s.id === stop)!.truckX, viewportW(), window.innerHeight, stop !== 'hero');
   return { '--truck-top': `${b.top}px`, '--truck-left': `${b.left}px`, '--truck-right': `${b.right}px` } as CSSProperties;
 };
 
