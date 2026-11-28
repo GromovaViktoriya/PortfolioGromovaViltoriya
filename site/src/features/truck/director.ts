@@ -7,6 +7,7 @@ import { wheelRotationDeg } from '../../world/wheel';
 import { layout } from '../../world/layout';
 import { showFrame } from './FrameStack';
 import { ROOF_LYING, ROOF_SEAT } from './roof';
+import { emitScene, onScene } from '../../shared/ride/sceneBus';
 
 export interface Director {
   /** Called on every ride frame (and by the director itself once the truck stops). */
@@ -91,16 +92,23 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     gsap.set(catHost, where === 'roof' ? { x: o.dx, y: o.dy } : { x: 0, y: 0 });
   };
 
+  const boxRects = () => Object.fromEntries(BOX_ORDER.map((id) => [id, box(id).getBoundingClientRect()])) as Record<BoxId, DOMRect>;
+  let boxesShown = false;
+
   /** Show a state at once (snaps, reduced motion, scene ends). */
   const apply = (s: CharacterState) => {
     state = s;
+    if (s.boxesOpen !== boxesShown) {
+      boxesShown = s.boxesOpen;
+      emitScene(s.boxesOpen ? { type: 'skills-open', boxes: boxRects(), delayMs: 0 } : { type: 'skills-close', boxes: boxRects(), back: false });
+    }
     placeCat(s.cat === 'boxes' ? 'boxes' : 'roof', s.cat === 'roof-sleep');
     pose('cat', restFrame('cat'));
     BOX_ORDER.forEach((id) => showFrame(root, `cargo-${id}`, s.boxesOpen ? 'open' : 'closed'));
   };
 
   // ---- scenes: one GSAP timeline per change, built from the planned steps ----
-  const addStep = (tl: gsap.core.Timeline, step: Step, from: CharacterState) => {
+  const addStep = (tl: gsap.core.Timeline, step: Step, from: CharacterState, to: CharacterState) => {
     const frame = (f: string) => () => pose('cat', f);
     switch (step) {
       case 'jump-up':
@@ -120,13 +128,18 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
         break;
       }
       case 'open-boxes':
+        // the chips leave the boxes while the last lids are still opening
+        tl.call(() => { boxesShown = true; emitScene({ type: 'skills-open', boxes: boxRects(), delayMs: 0 }); }, [], '>+=0.2');
+        tl.addLabel('lids', '<-=0.2');
         BOX_ORDER.forEach((id, i) => {
           const at = i * 0.12;
-          tl.call(() => showFrame(root, `cargo-${id}`, 'open'), [], at === 0 ? '>' : `<+=0.12`)
+          tl.call(() => showFrame(root, `cargo-${id}`, 'open'), [], at === 0 ? 'lids' : `<+=0.12`)
             .fromTo(box(id), { scale: 1 }, { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.out', transformOrigin: '50% 100%' }, '<');
         });
         break;
       case 'close-boxes':
+        tl.call(() => { boxesShown = false; emitScene({ type: 'skills-close', boxes: boxRects(), back: to.cat === 'boxes' }); });
+        if (to.cat === 'boxes') tl.to({}, { duration: 0.4 }); // the chips fly back in first
         [...BOX_ORDER].reverse().forEach((id) => tl.call(() => showFrame(root, `cargo-${id}`, 'closed'), [], '+=0.06'));
         break;
       case 'fall-asleep':
@@ -147,7 +160,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
 
   const play = (from: CharacterState, to: CharacterState, steps: Step[]) => {
     const tl = gsap.timeline({ paused: true });
-    steps.forEach((s) => addStep(tl, s, from));
+    steps.forEach((s) => addStep(tl, s, from, to));
     tl.eventCallback('onComplete', () => {
       apply(to);
       scene = null;
@@ -165,8 +178,11 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
       apply(to);
       return;
     }
+    const departing = !toSettled;
     state = to; // the target is known now; the scene catches the DOM up
     play(from, to, plan.steps);
+    // the truck is already driving away: departures play at double speed so the cat isn't left mid-air
+    if (departing) scene?.timeScale(2);
   };
 
   const evaluate = () => {
@@ -265,6 +281,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
 
   apply(state);
   document.addEventListener('visibilitychange', onVisibility);
+  // a press in the skills panel ends the scene at once (useChipFlight)
+  const offScene = onScene((e) => { if (e.type === 'finish') for (let g = 0; scene && g < 8; g++) scene.progress(1); });
   schedule('driver', 1500);
   schedule('cat', 2500);
 
@@ -322,6 +340,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     destroy() {
       scene?.kill();
       introTween?.kill();
+      offScene();
       if (raf) window.cancelAnimationFrame(raf);
       ['wheel', 'touchstart', 'keydown', 'scroll'].forEach((e) => window.removeEventListener(e, onUserMove));
       window.clearTimeout(settleTimer);
