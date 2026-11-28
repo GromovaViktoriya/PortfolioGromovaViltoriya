@@ -152,10 +152,13 @@ const PAGE_RANGE: Range = {
 /** Quick view: the same truck over the whole page; night colours in the contacts chapter. */
 export const PageScrollbar = ({ theme }: { theme: Theme }) => {
   const { t } = useLocale();
+  // hidden under a dialog (a presentation opened from Quick view locks the page too)
+  const { locked } = useSyncExternalStore(subscribeRideStatus, rideStatus, rideStatus);
   return (
     <ScrollbarView
       range={PAGE_RANGE}
       theme={theme}
+      hidden={locked}
       label={t.scrollbar.pageLabel}
       valueText={(n) => t.scrollbar.pageValue.replace('{n}', String(n))}
     />

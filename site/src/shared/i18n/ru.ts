@@ -136,6 +136,7 @@ export const ru = {
       aboutProject: 'О проекте',
     },
     caseClose: 'Закрыть',
+    caseBody: 'Описание проекта',
     prev: '← Предыдущий',
     next: 'Следующий →',
     pager: 'Другие проекты',

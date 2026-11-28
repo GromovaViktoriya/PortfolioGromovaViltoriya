@@ -1,0 +1,43 @@
+/*
+ * The lavender scrollbar for information blocks («О проекте», the presentation dialog): native scrolling
+ * (mouse, trackpad, keyboard, touch), only the look changes. The truck bar stays the ride's own control.
+ * 8px wide, a 2px track line in the middle, a 4px-round thumb with a thin violet outline, no arrows.
+ */
+@mixin soft-scroll {
+  --scroll-track: #e5d6ed;
+  --scroll-thumb: #bda2de;
+  --scroll-hover: #a486cc;
+  --scroll-active: #76569e;
+  --scroll-border: #76569e;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  /* room for the bar is kept from the start: the text doesn't jump when it appears */
+  scrollbar-gutter: stable;
+
+  &::-webkit-scrollbar { width: 8px; height: 8px; }
+
+  &::-webkit-scrollbar-track {
+    /* transparent around a 2px line */
+    background: linear-gradient(to right, transparent 3px, var(--scroll-track) 3px, var(--scroll-track) 5px, transparent 5px);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    min-height: 36px;
+    border: 1px solid var(--scroll-border);
+    border-radius: 4px;
+    background: var(--scroll-thumb);
+  }
+
+  &::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+  &::-webkit-scrollbar-thumb:active { background: var(--scroll-active); }
+  &::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  &::-webkit-scrollbar-corner { background: transparent; }
+
+  /* Firefox (no ::-webkit-scrollbar): the standard properties, thin, thumb on the card's own paper */
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+}
