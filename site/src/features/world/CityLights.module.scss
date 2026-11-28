@@ -1,0 +1,32 @@
+.city {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+/* slow, uneven breathing: six groups with their own period, random phases (CityLights.tsx) */
+.twinkle { animation: twinkle 3s ease-in-out infinite alternate; }
+.t0 { animation-duration: 2.5s; }
+.t1 { animation-duration: 3.1s; }
+.t2 { animation-duration: 3.7s; }
+.t3 { animation-duration: 4.2s; }
+.t4 { animation-duration: 4.6s; }
+.t5 { animation-duration: 5s; }
+
+/* a few lights flare up now and then */
+.sparkle { transform-box: fill-box; transform-origin: center; animation: twinkle 3.4s ease-in-out infinite alternate, flare 9s ease-in-out infinite; }
+
+@keyframes twinkle {
+  from { opacity: 0.35; }
+  to { opacity: 0.9; }
+}
+
+@keyframes flare {
+  0%, 88%, 100% { transform: scale(1); }
+  94% { transform: scale(1.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle, .sparkle { animation: none; }
+}

@@ -4,6 +4,7 @@ import { NightStars } from '../../features/world/NightStars';
 import { GalleryPosters } from '../../features/world/GalleryPosters';
 import { SignLabel } from '../../features/world/SignLabel';
 import { WorldLayer } from '../../features/world/WorldLayer';
+import { CityLights } from '../../features/world/CityLights';
 import { Truck } from '../../features/truck/Truck';
 import { Headlight } from '../../features/truck/Headlight';
 import type { StageRefs } from './applyGeometry';
@@ -28,6 +29,7 @@ export const RoadStage = ({ onOpenPoster }: Props) => {
     sky: useRef<HTMLDivElement>(null),
     stars: useRef<HTMLDivElement>(null),
     gallery: useRef<HTMLDivElement>(null),
+    city: useRef<SVGSVGElement>(null),
   };
 
   const pinRef = useRef<HTMLElement>(null);
@@ -43,7 +45,10 @@ export const RoadStage = ({ onOpenPoster }: Props) => {
           plane="behind-truck"
           includePanorama
           innerRef={refs.backWorld}
-          slots={[{ z: 2.5, node: <GalleryPosters innerRef={refs.gallery} onOpen={onOpenPoster} /> }]}
+          slots={[
+            { z: 0.5, node: <CityLights innerRef={refs.city} /> },
+            { z: 2.5, node: <GalleryPosters innerRef={refs.gallery} onOpen={onOpenPoster} /> },
+          ]}
         />
       </div>
       <Headlight innerRef={refs.headlight} />

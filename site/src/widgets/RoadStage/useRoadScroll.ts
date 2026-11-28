@@ -13,6 +13,7 @@ import { applyGeometry, type StageRefs } from './applyGeometry';
 import { rideStore } from '../../shared/ride/rideStore';
 import { notifyRideRefresh, registerRide } from '../../shared/ride/rideControl';
 import { createDirector } from '../../features/truck/director';
+import { CITY_BANDS, cityBandLevel } from '../../world/city';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -49,6 +50,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
       let lastNight = '';
       let nightProps: HTMLElement[] | null = null;
       let lastLit = -2;
+      const lastCity: string[] = [];
       const lastInert: boolean[] = [];
       const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       const director = refs.truck.current ? createDirector(refs.truck.current, { reduced: reducedMotion }) : null;
@@ -91,6 +93,13 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
             const off = x > vw || x + POSTER.w * g.s < 0 || tunnelState(truckX, TRUCK_LEN).hillOpacity > 0.5;
             if (lastInert[i] !== off) { el.inert = off; lastInert[i] = off; }
           });
+        }
+        const city = refs.city.current;
+        if (city) {
+          for (let b = 0; b < CITY_BANDS; b++) {
+            const v = cityBandLevel(truckX, b).toFixed(2);
+            if (lastCity[b] !== v) { city.style.setProperty(`--on-${b}`, v); lastCity[b] = v; }
+          }
         }
         rideStore.publish(truckX, stop);
         director?.tick(truckX, stop, performance.now());
