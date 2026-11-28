@@ -21,7 +21,8 @@ export interface Project {
   tags: string[];
   primary: { kind: 'openApp' | 'openDemo' | 'play'; href: string | null };
   github: string | null;
-  caseStub: boolean;
+  /** «О проекте»: the full story (t.projects[id].about) opens over the copy */
+  about: boolean;
 }
 
 const s = ui.projects.shot;
@@ -42,10 +43,10 @@ export const projects: Project[] = [
     ],
     extras: [],
     decor: ui.projects.decor.ritm,
-    tags: ['React', 'TypeScript', 'TanStack Query', 'PWA', 'SCSS Modules'],
+    tags: ['React 19', 'TypeScript', 'RTK Query', 'FSD', 'Fastify', 'PostgreSQL', 'PWA'],
     primary: { kind: 'openApp', href: 'https://ritmfit.app/welcome' },
     github: null,
-    caseStub: true,
+    about: true,
   },
   {
     id: 'tmdb',
@@ -60,10 +61,10 @@ export const projects: Project[] = [
     ],
     extras: [],
     decor: ui.projects.decor.tmdb,
-    tags: ['React', 'TypeScript', 'RTK Query', 'REST API', 'Ant Design'],
+    tags: ['React', 'TypeScript', 'RTK Query', 'React Router', 'Zod'],
     primary: { kind: 'openDemo', href: 'https://gromova-tmdb.vercel.app/' },
     github: 'https://github.com/GromovaViktoriya/tmdb-app',
-    caseStub: false,
+    about: true,
   },
   {
     id: 'catch',
@@ -85,9 +86,9 @@ export const projects: Project[] = [
     ],
     coinBars: [[625, 353, -10], [646, 352, 20], [662, 366, 50]],
     decor: ui.projects.decor.catch,
-    tags: ['JavaScript ES6+', 'DOM API', 'Game Loop', 'Event Handling', 'CSS Animations'],
+    tags: ['JavaScript ES6+', 'Node.js', 'WebSocket', 'Jest'],
     primary: { kind: 'play', href: 'https://gromovaviktoriya.github.io/CatchTheGoogle/' },
     github: 'https://github.com/GromovaViktoriya/CatchTheGoogle',
-    caseStub: false,
+    about: true,
   },
 ];

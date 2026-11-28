@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { cleanup, act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../../shared/i18n/LocaleProvider';
 import { rideStore } from '../../shared/ride/rideStore';
@@ -24,9 +24,15 @@ describe('ContactStop', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Открыта к новому!' })).toBeInTheDocument();
   });
 
-  it('hides the email pill while there is no email', () => {
+  it('shows her email, and hides the pill when there is none', () => {
+    renderContact();
+    expect(screen.getByRole('link', { name: 'rockingirl@mail.ru' })).toHaveAttribute('href', 'mailto:rockingirl@mail.ru');
+    const saved = contacts.email;
+    contacts.email = null;
+    cleanup();
     renderContact();
     expect(screen.queryByRole('button', { name: 'Копировать' })).toBeNull();
+    contacts.email = saved;
   });
 
   it('copies the email and confirms it', async () => {

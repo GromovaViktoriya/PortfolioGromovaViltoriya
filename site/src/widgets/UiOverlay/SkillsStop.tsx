@@ -1,12 +1,24 @@
-import { useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { useLocale } from '../../shared/i18n/LocaleProvider';
-import { skillGroups, visibleTags } from '../../shared/content/skills';
+import { DEFAULT_SKILL, skillGroups } from '../../shared/content/skills';
 import { ui } from '../../shared/assets/ui';
 import { Sticker } from '../../shared/ui/Sticker';
 import { Burst } from '../../shared/ui/decor/Burst';
 import { StopBlock } from './StopBlock';
 import { useFitAboveTruck } from './useFitAboveTruck';
 import css from './SkillsStop.module.scss';
+
+/** A media query as state (the layout switch at 900px matches SkillsStop.module.scss). */
+const useMedia = (query: string): boolean =>
+  useSyncExternalStore(
+    (fn) => {
+      const m = window.matchMedia?.(query);
+      m?.addEventListener('change', fn);
+      return () => m?.removeEventListener('change', fn);
+    },
+    () => window.matchMedia?.(query).matches ?? false,
+    () => false,
+  );
 
 const i = (n: number) => ({ '--i': n }) as CSSProperties;
 
@@ -16,10 +28,28 @@ const SkillsContent = ({ embedded }: { embedded: boolean }) => {
   const line2 = useRef<HTMLSpanElement>(null);
   const plaque = useRef<HTMLElement>(null);
   const k = useFitAboveTruck(host, 'skills');
-  const dataGroup = skillGroups.find((g) => g.id === 'data')!;
-  const [selected, setSelected] = useState(() => visibleTags(dataGroup)[0]?.id ?? '');
-  const group = skillGroups.find((g) => g.tags.some((tg) => tg.id === selected)) ?? dataGroup;
+  const oneColumn = useMedia('(max-width: 900px)');
+  const [selected, setSelected] = useState(DEFAULT_SKILL);
+  const group = skillGroups.find((g) => g.tags.some((tg) => tg.id === selected)) ?? skillGroups[1];
   const tag = group.tags.find((tg) => tg.id === selected);
+
+  // «Практика» sits under the intro, so the panel keeps its height for the twenty tags; in one column (phones)
+  // it follows the tags it explains
+  const practice = (
+    <div className={css.practiceWrap}>
+      <aside ref={plaque} className={css.practice} role="note" aria-live="polite" data-appear="" style={i(4)}>
+        <div className={css.pLabel}>
+          <img src={ui.skills.bulb} alt="" width={44} height={44} />
+          <h3>{t.skills.practice}</h3>
+        </div>
+        <div className={css.note}>
+          {tag && <strong>{tag.label}: </strong>}
+          {(tag && t.skills.notes[tag.id]) ?? t.skills.groups[group.id].desc}
+        </div>
+      </aside>
+      <Burst anchor={plaque} corner="tr" dx={6} dy={2} angle={-40} />
+    </div>
+  );
 
   return (
     <div ref={host} className={`${css.host} ${embedded ? css.embedded : ''}`} style={{ transform: !embedded && k < 1 ? `scale(${k})` : undefined }} data-ui-block="">
@@ -34,6 +64,7 @@ const SkillsContent = ({ embedded }: { embedded: boolean }) => {
             <Burst anchor={line2} corner="tr" dx={6} dy={-4} angle={-55} className={css.titleBurst} />
           </div>
           <p className={css.text}>{t.skills.text}</p>
+          {!oneColumn && practice}
           <div className={css.stars}>
             <Sticker src={ui.sticker.starGoldSmall} width={22} style={{ right: '20%', top: 14 }} />
             <Sticker src={ui.sticker.starLavender} width={34} style={{ right: '13%', top: -8 }} />
@@ -51,7 +82,7 @@ const SkillsContent = ({ embedded }: { embedded: boolean }) => {
                 </div>
               </div>
               <ul className={css.tags}>
-                {visibleTags(g).map((tg) => (
+                {g.tags.map((tg) => (
                   <li key={tg.id}>
                     <button type="button" className={css.tag} aria-pressed={tg.id === selected} onClick={() => setSelected(tg.id)}>
                       {tg.label}
@@ -61,17 +92,7 @@ const SkillsContent = ({ embedded }: { embedded: boolean }) => {
               </ul>
             </article>
           ))}
-          <aside ref={plaque} className={css.practice} role="note" aria-live="polite" data-appear="" style={i(4)}>
-            <div className={css.pLabel}>
-              <img src={ui.skills.bulb} alt="" width={44} height={44} />
-              <h3>{t.skills.practice}</h3>
-            </div>
-            <div className={css.note}>
-              {tag && <strong>{tag.label}: </strong>}
-              {t.skills.groups[group.id].desc}
-            </div>
-          </aside>
-          <Burst anchor={plaque} corner="tr" dx={6} dy={2} angle={-40} />
+          {oneColumn && practice}
         </div>
       </section>
     </div>

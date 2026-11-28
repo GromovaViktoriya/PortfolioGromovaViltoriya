@@ -1,34 +1,31 @@
 import { ui } from '../assets/ui';
 
 /**
- * `confirmed` = the owner's own project cards already state it; the rest waits for her confirmation
- * (spec §8) and is not shown. `noteKey` points at a confirmed «Практика» note — none yet.
+ * The owner's skills list (confirmed 2026-11-28), in three groups. The «Практика» plaque shows
+ * `t.skills.notes[tag.id]` when her projects back it up, otherwise the group line.
  */
-export interface SkillTag { id: string; label: string; confirmed: boolean; noteKey?: string }
+export interface SkillTag { id: string; label: string }
 export interface SkillGroup { id: 'foundation' | 'data' | 'design'; icon: string; tags: SkillTag[] }
 
-const tag = (label: string, confirmed: boolean): SkillTag => ({
-  id: label.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-  label,
-  confirmed,
-});
+const tag = (label: string): SkillTag => ({ id: label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), label });
 
 export const skillGroups: SkillGroup[] = [
   {
     id: 'foundation',
     icon: ui.skills.laptop,
-    tags: [tag('React', true), tag('React 19', false), tag('TypeScript', true), tag('JavaScript ES6+', true), tag('HTML5', false), tag('Next.js', false)],
+    tags: ['JavaScript', 'TypeScript', 'HTML', 'CSS / SASS', 'React', 'Next.js'].map(tag),
   },
   {
     id: 'data',
     icon: ui.skills.database,
-    tags: [tag('Redux Toolkit', false), tag('RTK Query', true), tag('TanStack Query', true), tag('REST API', true)],
+    tags: ['Redux', 'RTK Query', 'REST API', 'Axios', 'React Hook Form', 'Zod'].map(tag),
   },
   {
     id: 'design',
     icon: ui.skills.palette,
-    tags: [tag('Feature-Sliced Design', false), tag('SCSS Modules', true), tag('Ant Design', true)],
+    tags: ['FSD', 'Tailwind CSS', 'Material UI', 'Ant Design', 'Storybook', 'Unit tests / Jest', 'Git / Jira', 'Postman'].map(tag),
   },
 ];
 
-export const visibleTags = (g: SkillGroup): SkillTag[] => g.tags.filter((t) => t.confirmed);
+/** The tag the «Практика» plaque starts with. */
+export const DEFAULT_SKILL = 'rtk-query';

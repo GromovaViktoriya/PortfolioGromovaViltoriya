@@ -55,10 +55,11 @@ describe('ProjectPresentation', () => {
     expect(screen.queryByRole('link', { name: 'GitHub ↗' })).toBeNull();
   });
 
-  it('shows the stub card from «О проекте»', () => {
+  it('opens the full story from «О проекте»', () => {
     render(<Harness start={0} />);
     act(() => screen.getByRole('button', { name: 'О проекте' }).click());
-    expect(screen.getByText('Подробный рассказ о проекте скоро появится.')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'О проекте: Ritm' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Решения, которыми горжусь' })).toBeInTheDocument();
   });
 
   it('pages between projects and disables the ends', () => {
@@ -124,10 +125,10 @@ describe('ProjectPresentation', () => {
     const onClose = vi.fn();
     render(<Harness start={0} onClose={onClose} />);
     act(() => screen.getByRole('button', { name: 'О проекте' }).click());
-    const card = screen.getByText('Подробный рассказ о проекте скоро появится.').closest('[role]')!;
+    const card = screen.getByRole('dialog', { name: 'О проекте: Ritm' });
     expect(card.contains(document.activeElement)).toBe(true);
     act(() => { fireEvent.keyDown(card, { key: 'Escape' }); });
-    expect(screen.queryByText('Подробный рассказ о проекте скоро появится.')).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'О проекте: Ritm' })).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'О проекте' })).toHaveFocus();
   });
