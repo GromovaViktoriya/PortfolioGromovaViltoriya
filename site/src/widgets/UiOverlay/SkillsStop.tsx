@@ -1,11 +1,13 @@
 import { useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { useLocale } from '../../shared/i18n/LocaleProvider';
-import { DEFAULT_SKILL, skillGroups } from '../../shared/content/skills';
+import { BOX_OF_TAG, DEFAULT_SKILL, skillGroups } from '../../shared/content/skills';
 import { ui } from '../../shared/assets/ui';
 import { Sticker } from '../../shared/ui/Sticker';
 import { Burst } from '../../shared/ui/decor/Burst';
 import { StopBlock } from './StopBlock';
 import { useFitAboveTruck } from './useFitAboveTruck';
+import { useChipFlight } from './useChipFlight';
+import { useRide } from '../../shared/ride/rideStore';
 import css from './SkillsStop.module.scss';
 
 /** A media query as state (the 900px switch matches SkillsStop.module.scss; ROOMY matches .roomy there). */
@@ -31,6 +33,8 @@ const SkillsContent = ({ embedded }: { embedded: boolean }) => {
   const line2 = useRef<HTMLSpanElement>(null);
   const plaque = useRef<HTMLElement>(null);
   const k = useFitAboveTruck(host, 'skills');
+  const atSkills = useRide().stop === 'skills';
+  useChipFlight(host, atSkills, !embedded);
   const oneColumn = useMedia('(max-width: 900px)');
   const roomy = useMedia(ROOMY);
   // under the cards, at the right as in the mockup. In the ride the truck stops left at skills (geometry.ts),
@@ -89,7 +93,7 @@ const SkillsContent = ({ embedded }: { embedded: boolean }) => {
               <ul className={css.tags}>
                 {g.tags.map((tg) => (
                   <li key={tg.id}>
-                    <button type="button" className={css.tag} aria-pressed={tg.id === selected} onClick={() => setSelected(tg.id)}>
+                    <button type="button" className={css.tag} data-box={BOX_OF_TAG[tg.id]} aria-pressed={tg.id === selected} onClick={() => setSelected(tg.id)}>
                       {tg.label}
                     </button>
                   </li>

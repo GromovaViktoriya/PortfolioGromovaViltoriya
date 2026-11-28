@@ -211,3 +211,7 @@
 @media (max-width: 900px) {
   .plaqueBurst { transform: translate(-16px, 4px) scale(0.75); }
 }
+
+/* ride: the chips and «Практика» wait inside the closed boxes until the skills scene opens them (useChipFlight) */
+.host[data-chips='waiting'] .tag,
+.host[data-chips='waiting'] .practice { opacity: 0; }
