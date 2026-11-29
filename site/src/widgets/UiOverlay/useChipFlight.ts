@@ -2,6 +2,8 @@ import { useEffect, type RefObject } from 'react';
 import gsap from 'gsap';
 import type { BoxId } from '../../world/characters';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
+import { BOX_OPEN_ORDER } from '../../world/characters';
+import { mulberry32 } from '../../shared/lib/random';
 
 /** If the boxes never open (the truck left, a scene was skipped), the chips show anyway after this. */
 const FALLBACK_MS = 4000;
@@ -36,7 +38,7 @@ export const useChipFlight = (host: RefObject<HTMLElement | null>, active: boole
       tl?.kill();
       tl = gsap.timeline({
         onComplete: () => {
-          gsap.set([...chips(), plaque()].filter(Boolean), { clearProps: 'transform,opacity' });
+          gsap.set([...chips(), plaque()].filter(Boolean), { clearProps: 'transform,opacity,rotate' });
           set(into ? 'waiting' : 'done');
           tl = null;
         },
@@ -44,13 +46,29 @@ export const useChipFlight = (host: RefObject<HTMLElement | null>, active: boole
       // the panel may be scaled to fit above the truck (useFitAboveTruck): screen offsets → panel px
       const k = Number(/scale\(([\d.]+)\)/.exec(el.style.transform)?.[1] ?? 1) || 1;
       const list = chips();
-      list.forEach((chip, i) => {
-        const b = boxes[chip.dataset.box as BoxId];
+      const byBox = (c: HTMLElement) => BOX_OPEN_ORDER.indexOf(c.dataset.box as BoxId);
+      const order = into ? list : [...list].sort((a, b) => byBox(a) - byBox(b));
+      const nth: Record<string, number> = {};
+      order.forEach((chip, i) => {
+        const id = chip.dataset.box as BoxId;
+        const b = boxes[id];
         if (!b) return;
         const r = chip.getBoundingClientRect();
-        const at = { x: (b.left + b.width / 2 - (r.left + r.width / 2)) / k, y: (b.top - (r.top + r.height / 2)) / k, scale: 0.4, opacity: 0 };
-        const home = { x: 0, y: 0, scale: 1, opacity: 1 };
-        tl!.fromTo(chip, into ? home : at, { ...(into ? at : home), duration: into ? 0.35 : 0.5, ease: into ? 'power2.in' : 'power2.out' }, i * (into ? 0.012 : 0.025));
+        const at = { x: (b.left + b.width / 2 - (r.left + r.width / 2)) / k, y: (b.top - (r.top + r.height / 2)) / k };
+        const rnd = mulberry32(i + 1);
+        const spin = (rnd() - 0.5) * 40;
+        if (into) {
+          // back into the boxes: straight and quick
+          tl!.to(chip, { x: at.x, y: at.y, scale: 0.3, opacity: 0, rotation: spin, duration: 0.4, ease: 'power2.in' }, i * 0.015);
+          return;
+        }
+        // out of the boxes: each box releases its chips as its lid opens, one after another; a chip pops up out
+        // of the box with a little spin, then glides to its place in the panel
+        const j = (nth[id] = (nth[id] ?? -1) + 1);
+        const start = byBox(chip) * 0.12 + j * 0.09;
+        const lift = (70 + rnd() * 50) / k;
+        tl!.fromTo(chip, { x: at.x, y: at.y, scale: 0.25, opacity: 0, rotation: spin }, { x: at.x * 0.85, y: at.y - lift, scale: 0.75, opacity: 1, rotation: spin / 2, duration: 0.38, ease: 'power2.out' }, start)
+          .to(chip, { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.65, ease: 'power3.inOut' }, '>');
       });
       const p = plaque();
       if (p) tl.fromTo(p, { opacity: into ? 1 : 0 }, { opacity: into ? 0 : 1, duration: 0.3 }, into ? 0 : '>');

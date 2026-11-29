@@ -24,7 +24,8 @@ CAT_IDLE = LAYOUT['truck']['cat']['idle']
 DRIVER_IDLE = LAYOUT['truck']['driver']['idle']
 
 CAT_PSDS = {
-    'кот анимации прыжка итд.psd': ['cat-pre-crouch', 'cat-crouch', 'cat-jump', 'cat-land-start', 'cat-pre-land', 'cat-land'],
+    'кот анимации прыжка итд.psd': ['cat-pre-crouch', 'cat-crouch', 'cat-jump', 'cat-land-start', 'cat-pre-land', 'cat-land',
+                                   'cat-holding-on-roof', 'cat-holding-on-roof-eyes-closed'],
     'кот повороты головы.psd': ['cat-look-up', 'cat-look-back', 'cat-look-down'],
 }
 DRIVER_PNGS = ['look-up', 'look-side-up', 'look-down', 'look-back']
@@ -66,11 +67,11 @@ for psd_name, names in CAT_PSDS.items():
     psd = PSDImage.open(SRC / psd_name)
     layers = {l.name: l for l in psd.descendants() if l.kind != 'group'}
     idle = layers['cat-idle']
-    _, idle_box = trimmed(idle.composite(force=True).convert('RGBA'))
+    _, idle_box = trimmed(idle.topil().convert('RGBA'))
     for name in names:
         layer = layers[name]
         key = name.removeprefix('cat-')
-        out['cat'][key] = place(layer.composite(force=True).convert('RGBA'), layer.bbox[0], layer.bbox[1], idle_box, idle.bbox[:2], CAT_IDLE, f'cat/{name}')
+        out['cat'][key] = place(layer.topil().convert('RGBA'), layer.bbox[0], layer.bbox[1], idle_box, idle.bbox[:2], CAT_IDLE, f'cat/{name}')
         print('cat', key, {k: out['cat'][key][k] for k in 'xywh'})
 
 idle_png = Image.open(SRC / 'Victoria' / 'victoria-idle.png').convert('RGBA')

@@ -54,6 +54,24 @@
    "file2x": "cat/cat-land@2x.webp",
    "density2x": 2.0
   },
+  "holding-on-roof": {
+   "x": 127.83,
+   "y": 58.35,
+   "w": 144.08,
+   "h": 48.46,
+   "file": "cat/cat-holding-on-roof.webp",
+   "file2x": "cat/cat-holding-on-roof@2x.webp",
+   "density2x": 2.0
+  },
+  "holding-on-roof-eyes-closed": {
+   "x": 127.83,
+   "y": 58.35,
+   "w": 144.08,
+   "h": 48.46,
+   "file": "cat/cat-holding-on-roof-eyes-closed.webp",
+   "file2x": "cat/cat-holding-on-roof-eyes-closed@2x.webp",
+   "density2x": 2.0
+  },
   "look-up": {
    "x": 161.8,
    "y": 20.76,

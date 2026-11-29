@@ -3,7 +3,8 @@ import { render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import gsap from 'gsap';
 import { Truck } from './Truck';
-import { createDirector, FALL_ASLEEP, JUMP, type Director } from './director';
+import { createDirector, FALL_ASLEEP, JUMP, leapPath, type Director } from './director';
+import { layout } from '../../world/layout';
 import { mulberry32 } from '../../shared/lib/random';
 import { Headlight } from './Headlight';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
@@ -240,8 +241,20 @@ describe('director', () => {
     expect(visible(root, 'cat')).toEqual(['idle']);
   });
 
-  it('jumps with the owner frames: pre-crouch, crouch, jump, land-start, pre-land, land', () => {
+  it('jumps with all the owner frames at a readable pace (about 2 s)', () => {
     expect(JUMP.map(([f]) => f)).toEqual(['pre-crouch', 'crouch', 'jump', 'land-start', 'pre-land', 'land']);
+    expect(JUMP.reduce((t, [, hold]) => t + hold, 0)).toBeGreaterThan(1.7);
+  });
+
+  it('leaps without a jerk: the flying frame starts over the crouch and ends over the touch-down', () => {
+    const c = layout.truck.cat;
+    const mid = (k: string) => c[k].x + c[k].w / 2;
+    const up = leapPath(true);
+    expect(up.from + mid('jump')).toBeCloseTo(mid('crouch'), 3);
+    expect(up.to + mid('jump')).toBeCloseTo(205 + mid('land-start'), 3);
+    const down = leapPath(false); // mirrored: the offsets turn around
+    expect(down.from).toBeCloseTo(205 - (mid('crouch') - mid('jump')), 3);
+    expect(down.to).toBeCloseTo(-(mid('land-start') - mid('jump')), 3);
   });
 
   it('jumps back down mirrored, facing left, and faces right again on the boxes', async () => {

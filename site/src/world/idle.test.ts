@@ -36,7 +36,7 @@ describe('planIdle', () => {
   });
   it('lets the riding cat blink only when its eyes-closed frame exists', () => {
     expect(planIdle('cat', { stopped: false, cat: 'roof-ride', hasRideBlink: false }, mulberry32(6))).toBeNull();
-    expect(planIdle('cat', { stopped: false, cat: 'roof-ride', hasRideBlink: true }, mulberry32(6))!.frame).toBe('ride-blink');
+    expect(planIdle('cat', { stopped: false, cat: 'roof-ride', hasRideBlink: true }, mulberry32(6))!.frame).toBe('holding-on-roof-eyes-closed');
   });
   it('holds a blink for 150 ms and a smile for 1.5 s', () => {
     const rng = mulberry32(7);

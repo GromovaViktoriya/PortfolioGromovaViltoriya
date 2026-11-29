@@ -117,6 +117,18 @@ describe('SkillsStop', () => {
       expect(host().dataset.chips).toBeUndefined();
     });
 
+    it('releases the chips box by box, in the order the lids open, over about two seconds', () => {
+      renderSkills();
+      act(() => emitScene({ type: 'skills-open', boxes, delayMs: 0 }));
+      const startOf = (name: string) => gsap.getTweensOf(chip(name))[0].startTime();
+      // the first chip of each box: Git box (FSD), CSS, React, HTML, JavaScript — in the order the lids open
+      const firsts = ['FSD', 'CSS / SCSS', 'React', 'HTML', 'JavaScript'].map(startOf);
+      expect([...firsts].sort((a, b) => a - b)).toEqual(firsts);
+      expect(new Set(firsts).size).toBe(5);
+      const ends = ['Git', 'Zod', 'AI agents', 'React', 'HTML'].map((n) => gsap.getTweensOf(chip(n)).at(-1)!.endTime());
+      expect(Math.max(...ends)).toBeGreaterThan(1.5);
+    });
+
     it('never hides the chips in Quick view', () => {
       render(<LocaleProvider><SkillsStop embedded /></LocaleProvider>);
       expect(document.querySelector('[data-chips="waiting"]')).toBeNull();
