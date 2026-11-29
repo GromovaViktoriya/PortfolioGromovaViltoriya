@@ -19,13 +19,12 @@ const skillsX = STOPS.find((s) => s.id === 'skills')!.truckX;
 /**
  * The state the characters should be in. `settledStop` is the stop the truck stands at (not just passes);
  * before the skills stop the cat sits on the boxes, from there on it stays on the cab roof. The skills scene
- * plays once per visit: after it (`skillsDone`) the cat stays on the roof all along the road and the boxes stay
- * shut — only at the finale does it jump down to sleep on them.
+ * plays once per visit: after it (`skillsDone`) the boxes stay shut. The cat still rides the roof only from the
+ * skills stop on — before it, it has to be back on the boxes to fit under the tunnel arch.
  */
 export const characterStateAt = (truckX: number, settledStop: StopId | null, moving: boolean, { skillsDone = false } = {}): CharacterState => {
   if (settledStop === 'contact') return { cat: 'sleep', boxesOpen: false };
-  if (skillsDone) return { cat: moving ? 'roof-ride' : 'roof-sit', boxesOpen: false };
-  if (settledStop === 'skills') return { cat: 'roof-sit', boxesOpen: true };
+  if (settledStop === 'skills') return { cat: 'roof-sit', boxesOpen: !skillsDone };
   // at the skills stop itself the cat waits on the boxes until the truck has settled there
   if (truckX <= skillsX) return { cat: 'boxes', boxesOpen: false };
   return { cat: moving ? 'roof-ride' : 'roof-sit', boxesOpen: false };
@@ -44,6 +43,9 @@ export const planChange = (from: CharacterState, to: CharacterState, fromSettled
     return { animate: true, steps: ['close-boxes', to.cat === 'boxes' ? 'jump-down' : settle(to)] };
   }
   if (fromSettled && from.cat === 'sleep') return { animate: true, steps: to.cat === 'boxes' ? ['wake-up'] : ['wake-up', 'jump-up', settle(to)] };
+  // after the scene: down to the shut boxes when leaving skills backward, up onto the roof when back at skills
+  if (fromSettled && from.cat === 'roof-sit' && to.cat === 'boxes') return { animate: true, steps: ['jump-down'] };
+  if (toSettled && !to.boxesOpen && from.cat === 'boxes' && to.cat === 'roof-sit') return { animate: true, steps: ['jump-up'] };
   if (toSettled && to.boxesOpen) return { animate: true, steps: from.cat === 'boxes' ? ['jump-up', 'open-boxes'] : ['open-boxes'] };
   // the finale: the cat jumps down from the roof onto the boxes and falls asleep there
   if (toSettled && to.cat === 'sleep') return { animate: true, steps: from.cat === 'boxes' ? ['fall-asleep'] : ['jump-down', 'fall-asleep'] };

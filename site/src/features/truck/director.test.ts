@@ -322,12 +322,13 @@ describe('director', () => {
     it('do not follow while a scene plays or the truck drives', () => {
       setup();
       park(420, 'hero');
-      park(6200, 'skills'); // the cat is jumping
-      pointer(0, -300);
-      expect(visible(root, 'cat')).not.toEqual(['look-up']);
+      park(6200, 'skills'); // the cat is jumping (the scene itself has them look up and back)
+      pointer(0, 300);
+      expect(visible(root, 'cat')).not.toEqual(['look-down']);
+      expect(visible(root, 'driver')).not.toEqual(['look-down']);
       director.tick(6400, null, now);
-      pointer(0, -300);
-      expect(visible(root, 'driver')).not.toEqual(['look-up']);
+      pointer(0, 300);
+      expect(visible(root, 'driver')).not.toEqual(['look-down']);
     });
 
     it('the sleeping cat keeps sleeping; Viktoriya still follows', () => {
@@ -412,23 +413,25 @@ describe('director', () => {
     expect(visible(root, 'cargo-react')).toEqual(['closed']);
   });
 
-  it('plays the skills scene once: back toward the tunnel and back again, the cat stays on the roof and the boxes shut', () => {
+  it('plays the skills scene once: back toward the tunnel the cat jumps down to the shut boxes, back at skills up again — the boxes never reopen', () => {
     setup();
     park(420, 'hero');
     park(6200, 'skills');
     director.finishScene();
     const host = root.querySelector<HTMLElement>('[data-part="cat-host"]')!;
-    const frames = new Set<string>();
-    const watch = new MutationObserver(() => frames.add(visible(root, 'cat')[0]!));
-    watch.observe(root.querySelector('[data-actor="cat"]')!, { attributes: true, subtree: true });
-    park(6000, null); // a little back toward the tunnel
+    park(6000, null); // back toward the tunnel: it has to fit under the arch
     director.finishScene();
-    expect(host.dataset.place).toBe('roof');
-    park(6200, 'skills'); // and back to the stop
+    expect(host.dataset.place).toBe('boxes');
+    expect(visible(root, 'cargo-react')).toEqual(['closed']);
+    const boxFrames = new Set<string>();
+    const watch = new MutationObserver(() => boxFrames.add(visible(root, 'cargo-react')[0]!));
+    watch.observe(root.querySelector('[data-actor="cargo-react"]')!, { attributes: true, subtree: true });
+    park(6200, 'skills'); // back at the stop
     director.finishScene();
     watch.disconnect();
     expect(host.dataset.place).toBe('roof');
     expect(visible(root, 'cargo-react')).toEqual(['closed']);
-    expect([...frames].some((f) => ['pre-crouch', 'crouch', 'jump'].includes(f))).toBe(false);
+    expect(boxFrames.has('open')).toBe(false);
   });
+
 });
