@@ -7,7 +7,7 @@ import { dustFrame, dustOpacity, introOffset, swayStep, swayTransform, type Sway
 import { wheelRotationDeg } from '../../world/wheel';
 import { layout } from '../../world/layout';
 import { showFrame } from './FrameStack';
-import { ROOF_HOLD, ROOF_SEAT } from './roof';
+import { HOLD_PAWS, ROOF_HOLD, ROOF_SEAT } from './roof';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
 
 export interface Director {
@@ -121,10 +121,21 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   let gazeOf: (actor: Actor) => string | null = () => null;
   /** the truck drives backwards: Viktoriya looks back over her shoulder */
   let reversing = false;
+  /**
+   * Holding on to the roof, the cat faces the way the truck drives: mirrored about the middle of its paws while
+   * reversing, so the paws stay on the same bit of roof.
+   */
+  const catStack = root.querySelector<HTMLElement>('[data-actor="cat"]')!;
+  const MIRROR_X = (HOLD_PAWS.hind.x + HOLD_PAWS.front.x) / 2;
+  const syncCatFacing = () => {
+    const left = reversing && state.cat === 'roof-ride' && !scene;
+    gsap.set(catStack, { scaleX: left ? -1 : 1, transformOrigin: `${MIRROR_X}px 0px` });
+  };
   const setReversing = (on: boolean) => {
     if (on === reversing) return;
     reversing = on;
     if (!(on && reduced())) pose('driver', restFrame('driver'));
+    syncCatFacing();
   };
 
   const pose = (actor: Actor, frame: string) => {
@@ -160,6 +171,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     }
     placeCat(s.cat === 'boxes' || s.cat === 'sleep' ? 'boxes' : 'roof', s.cat === 'roof-ride' && hasFrame('holding-on-roof') ? 'hold' : 'sit');
     pose('cat', restFrame('cat'));
+    syncCatFacing();
     BOX_ORDER.forEach((id) => showFrame(root, `cargo-${id}`, s.boxesOpen && OPENING_BOXES.includes(id) ? 'open' : 'closed'));
   };
 
@@ -234,10 +246,12 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     tl.eventCallback('onComplete', () => {
       apply(to);
       scene = null;
+      syncCatFacing();
       queue.shift()?.();
       updateGaze(); // the scene is over: look at the cursor again if it is still moving
     });
     scene = tl;
+    syncCatFacing(); // scenes (the jumps) play facing right
     tl.play();
   };
 
