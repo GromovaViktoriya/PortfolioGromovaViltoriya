@@ -22,3 +22,8 @@ body {
 [data-theme='night'] :focus-visible { outline-color: var(--star); }
 
 button { font: inherit; }
+
+/* the ride's truck can be dragged along the road (features/truck/truckDrag.ts) */
+html[data-truck-hover] { cursor: grab; }
+html[data-truck-drag],
+html[data-truck-drag] * { cursor: grabbing !important; user-select: none; }

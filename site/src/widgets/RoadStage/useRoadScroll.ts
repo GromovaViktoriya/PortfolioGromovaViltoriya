@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { layout } from '../../world/layout';
-import { STOPS, buildRoute, routeAt, scrollLengthPx, type StopId } from '../../world/route';
+import { STOPS, buildRoute, progressAtTruckX, routeAt, scrollLengthPx, type StopId } from '../../world/route';
 import { wheelRotationDeg } from '../../world/wheel';
 import { headlightsAt, tunnelState } from '../../world/tunnel';
 import { stageGeometry } from './geometry';
@@ -15,6 +15,7 @@ import { notifyRideRefresh, registerRide } from '../../shared/ride/rideControl';
 import { createDirector } from '../../features/truck/director';
 import { CITY_BANDS, cityBandLevel } from '../../world/city';
 import { createCloudDrift } from '../../features/world/cloudDrift';
+import { createTruckDrag } from '../../features/truck/truckDrag';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -56,6 +57,18 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
       const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       const director = refs.truck.current ? createDirector(refs.truck.current, { reduced: reducedMotion }) : null;
       const clouds = refs.clouds.current ? createCloudDrift(refs.clouds.current, { reduced: reducedMotion }) : null;
+      const truckBody = refs.truck.current?.querySelector<HTMLElement>('[data-part="truck-body"]') ?? null;
+      const drag = createTruckDrag({
+        hit: () => truckBody?.getBoundingClientRect() ?? null,
+        scale: () => state.current.s,
+        truckX: () => state.current.truckX,
+        moveTo: (x) => {
+          const st = tween.scrollTrigger;
+          if (!st) return;
+          const clamped = Math.min(STOPS[STOPS.length - 1].truckX, Math.max(STOPS[0].truckX, x));
+          window.scrollTo({ top: st.start + progressAtTruckX(route, clamped) * (st.end - st.start), behavior: 'instant' });
+        },
+      });
 
       const render = () => {
         const vw = document.documentElement.clientWidth;
@@ -157,6 +170,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         cancelAnimationFrame(introFrame);
         director?.destroy();
         clouds?.destroy();
+        drag.destroy();
         registerRide(null);
         tween.kill();
       };
