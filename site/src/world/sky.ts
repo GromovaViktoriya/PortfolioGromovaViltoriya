@@ -6,7 +6,8 @@ const SUNSET: Stops = ['#cbb8e8', '#dec0e7', '#efbbd2', '#f7c5ba', '#ffe3bc'];
 const SKILLS: Stops = ['#b5a0d9', '#cbabe4', '#dfb6e0', '#f1c3ce', '#ffd3ae'];
 /** Twilight top darkened from #7773ae so cream header text passes 4.5:1. */
 const TWILIGHT: Stops = ['#5f5a97', '#9c8bc8', '#c4a1d2', '#e3acc1', '#f4c5b1'];
-const NIGHT: Stops = ['#202039', '#2d2d50', '#403c64', '#57506f', '#766481'];
+/** The glow behind the mountains is a dusky rose, in tune with the sunset palette. */
+const NIGHT: Stops = ['#202039', '#2d2d50', '#433a63', '#664d74', '#98698c'];
 
 export const SKY_KEYS: Array<{ x: number; stops: Stops }> = [
   { x: 0, stops: SUNSET },
