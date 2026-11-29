@@ -109,6 +109,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   };
 
   const restFrame = (actor: Actor): string => {
+    if (actor === 'driver' && reversing) return 'look-back';
     if (gazeOf(actor)) return gazeOf(actor)!;
     if (actor === 'driver') return 'idle';
     if (state.cat === 'roof-sleep') return 'sleeping';
@@ -118,6 +119,13 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
 
   // set once the cursor-following block below is created: the pose a head is turned to, while it follows
   let gazeOf: (actor: Actor) => string | null = () => null;
+  /** the truck drives backwards: Viktoriya looks back over her shoulder */
+  let reversing = false;
+  const setReversing = (on: boolean) => {
+    if (on === reversing) return;
+    reversing = on;
+    if (!(on && reduced())) pose('driver', restFrame('driver'));
+  };
 
   const pose = (actor: Actor, frame: string) => {
     showFrame(root, actor, frame);
@@ -251,6 +259,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   const evaluate = () => {
     const t = now();
     const moving = t - lastMoveAt < MOVING_MS;
+    if (!moving) setReversing(false);
     const prevSettled = settledStop;
     settledStop = !moving && lastStop && t - lastMoveAt >= SETTLE_MS ? lastStop : null;
     if (settledStop === 'contact' && prevSettled !== 'contact' && !reduced()) driverBeat('smile', 1500);
@@ -343,7 +352,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   const beat = (actor: Actor) => {
     const other: Actor = actor === 'driver' ? 'cat' : 'driver';
     if (now() < greetUntil) return schedule(actor, greetUntil - now() + POSE_GAP_MS);
-    if (following()) return schedule(actor, 1000);
+    if (following() || (actor === 'driver' && reversing)) return schedule(actor, 1000);
     if (now() - lastPoseAt[other] < POSE_GAP_MS || scene) return schedule(actor, POSE_GAP_MS);
     const stopped = now() - lastMoveAt >= MOVING_MS;
     const b = planIdle(actor, { stopped, cat: state.cat, hasRideBlink: hasFrame('holding-on-roof-eyes-closed') }, rng);
@@ -431,6 +440,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
         const v = (truckX - lastX) / dt;
         accel = (v - speed) / dt;
         speed = v;
+        if (!reduced() && !scene) setReversing(v < -40 ? true : v > 40 ? false : reversing);
         wake();
       }
       lastTickAt = nowMs;
