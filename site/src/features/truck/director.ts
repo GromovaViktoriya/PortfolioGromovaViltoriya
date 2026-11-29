@@ -128,7 +128,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   const placeCat = (where: 'boxes' | 'roof', kind: 'sit' | 'lying' | 'hold' = 'sit') => {
     catHost.dataset.place = where;
     const o = kind === 'lying' ? ROOF_LYING : kind === 'hold' ? ROOF_HOLD : ROOF_SEAT;
-    gsap.set(catHost, where === 'roof' ? { x: o.dx, y: o.dy } : { x: 0, y: 0 });
+    const turn = kind === 'hold' && where === 'roof' ? ROOF_HOLD : null;
+    gsap.set(catHost, where === 'roof' ? { x: o.dx, y: o.dy, rotation: turn ? turn.rotate : 0, transformOrigin: turn ? `${turn.pivot.x}px ${turn.pivot.y}px` : CAT_AXIS } : { x: 0, y: 0, rotation: 0 });
   };
 
   /** the visible frame of each box (the actor wrapper itself is a 0×0 anchor at the truck origin) */
