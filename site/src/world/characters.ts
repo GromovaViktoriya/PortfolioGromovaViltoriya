@@ -18,13 +18,16 @@ const skillsX = STOPS.find((s) => s.id === 'skills')!.truckX;
 
 /**
  * The state the characters should be in. `settledStop` is the stop the truck stands at (not just passes);
- * before the skills stop the cat sits on the boxes, from there on it stays on the cab roof.
+ * before the skills stop the cat sits on the boxes, from there on it stays on the cab roof. The skills scene
+ * plays once per visit: after it (`skillsDone`) the cat stays on the roof all along the road and the boxes stay
+ * shut — only at the finale does it jump down to sleep on them.
  */
-export const characterStateAt = (truckX: number, settledStop: StopId | null, moving: boolean): CharacterState => {
+export const characterStateAt = (truckX: number, settledStop: StopId | null, moving: boolean, { skillsDone = false } = {}): CharacterState => {
+  if (settledStop === 'contact') return { cat: 'sleep', boxesOpen: false };
+  if (skillsDone) return { cat: moving ? 'roof-ride' : 'roof-sit', boxesOpen: false };
   if (settledStop === 'skills') return { cat: 'roof-sit', boxesOpen: true };
   // at the skills stop itself the cat waits on the boxes until the truck has settled there
   if (truckX <= skillsX) return { cat: 'boxes', boxesOpen: false };
-  if (settledStop === 'contact') return { cat: 'sleep', boxesOpen: false };
   return { cat: moving ? 'roof-ride' : 'roof-sit', boxesOpen: false };
 };
 

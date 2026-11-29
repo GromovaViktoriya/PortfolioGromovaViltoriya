@@ -4,6 +4,11 @@ import type { BoxId } from '../../world/characters';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
 import { mulberry32 } from '../../shared/lib/random';
 
+/** The chips flew out once this visit: from then on they simply stay in the cards. */
+let landed = false;
+/** Tests start every visit afresh. */
+export const forgetChipFlight = (): void => { landed = false; };
+
 /** If the boxes never open (the truck left, a scene was skipped), the chips show anyway after this. */
 const FALLBACK_MS = 4000;
 
@@ -19,12 +24,19 @@ export const useChipFlight = (host: RefObject<HTMLElement | null>, active: boole
   useEffect(() => {
     const el = host.current;
     if (!el || !enabled || reduced()) return;
+    if (landed) {
+      el.dataset.chips = 'done';
+      return;
+    }
     if (!active) {
       delete el.dataset.chips;
       return;
     }
     let tl: gsap.core.Timeline | null = null;
-    const set = (v: 'waiting' | 'flying' | 'done') => { el.dataset.chips = v; };
+    const set = (v: 'waiting' | 'flying' | 'done') => {
+      el.dataset.chips = v;
+      if (v === 'flying' || v === 'done') landed = true;
+    };
     const chips = () => [...el.querySelectorAll<HTMLElement>('[data-box]')];
     const plaque = () => el.querySelector<HTMLElement>('[role="note"]');
 

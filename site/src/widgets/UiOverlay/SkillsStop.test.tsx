@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../../shared/i18n/LocaleProvider';
 import { rideStore } from '../../shared/ride/rideStore';
 import { SkillsStop } from './SkillsStop';
+import { forgetChipFlight } from './useChipFlight';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
 import gsap from 'gsap';
 
@@ -46,6 +47,7 @@ describe('SkillsStop', () => {
   });
 
   describe('the chips fly out of the boxes (ride)', () => {
+    beforeEach(() => forgetChipFlight());
     const boxes = { html: new DOMRect(300, 700, 70, 60), css: new DOMRect(200, 700, 90, 50), js: new DOMRect(380, 660, 60, 55), react: new DOMRect(330, 660, 45, 85), git: new DOMRect(120, 700, 75, 45) };
     const host = () => document.querySelector<HTMLElement>('[data-stop="skills"] [data-ui-block]')!;
     const chip = (name: string) => screen.getByRole('button', { name });
@@ -126,6 +128,15 @@ describe('SkillsStop', () => {
       expect(new Set(firsts).size).toBe(1);
       const ends = ['AI agents', 'SSR', 'Zod', 'Figma'].map((n) => gsap.getTweensOf(chip(n)).at(-1)!.endTime());
       expect(Math.max(...ends)).toBeGreaterThan(1.5);
+    });
+
+    it('once the chips have landed they stay in the cards: coming back to skills hides nothing', () => {
+      renderSkills();
+      act(() => emitScene({ type: 'skills-open', boxes, delayMs: 0 }));
+      act(() => { gsap.globalTimeline.progress(1); gsap.ticker.tick(); });
+      act(() => rideStore.publish(6600, null));
+      act(() => rideStore.publish(6200, 'skills'));
+      expect(host().dataset.chips).toBe('done');
     });
 
     it('never hides the chips in Quick view', () => {

@@ -114,17 +114,6 @@ describe('director', () => {
     expect(visible(root, 'cargo-js')).toEqual(['closed']);
   });
 
-  it('goes back to the boxes when driving back from skills toward the tunnel', () => {
-    setup();
-    park(420, 'hero');
-    park(6200, 'skills');
-    director.finishScene();
-    director.tick(6000, null, now);
-    director.finishScene();
-    expect(root.querySelector<HTMLElement>('[data-part="cat-host"]')!.dataset.place).toBe('boxes');
-    expect(visible(root, 'cargo-css')).toEqual(['closed']);
-  });
-
   it('with reduced motion applies the end state at once and never swaps poses', () => {
     setup(true);
     park(420, 'hero');
@@ -260,7 +249,7 @@ describe('director', () => {
     expect(down.to).toBeCloseTo(-(mid('land-start') - mid('jump')), 3);
   });
 
-  it('jumps back down mirrored, facing left, and faces right again on the boxes', async () => {
+  it('jumps down at the finale mirrored, facing left, and faces right again on the boxes', async () => {
     setup();
     park(420, 'hero');
     park(6200, 'skills');
@@ -270,13 +259,13 @@ describe('director', () => {
     // every style the cat host passed through (the callback runs after the scene, so read the old values)
     const mo = new MutationObserver((records) => records.forEach((r) => seen.push(r.oldValue ?? '')));
     mo.observe(host, { attributes: true, attributeFilter: ['style'], attributeOldValue: true });
-    director.tick(6000, null, now);
+    park(11250, 'contact'); // the finale: down from the roof onto the boxes
     director.finishScene();
     await Promise.resolve();
     mo.disconnect();
     expect(seen.some((t) => /scale\(-1|matrix\(-1/.test(t))).toBe(true);
     expect(gsap.getProperty(root.querySelector('[data-part="cat-host"]'), 'scaleX')).toBe(1);
-    expect(visible(root, 'cat')).toEqual(['idle']);
+    expect(visible(root, 'cat')).toEqual(['sleeping']);
   });
 
   describe('following the cursor', () => {
@@ -407,5 +396,39 @@ describe('director', () => {
     }
     expect(seen.has('idle')).toBe(false);
     expect(seen.has('blink')).toBe(false);
+  });
+
+  it('the boxes stay open while the truck stands at skills after the scene, and close when it leaves', () => {
+    setup();
+    park(420, 'hero');
+    park(6200, 'skills');
+    director.finishScene();
+    now += 3000;
+    vi.advanceTimersByTime(3000);
+    director.tick(6200, 'skills', now);
+    expect(visible(root, 'cargo-react')).toEqual(['open']);
+    park(6600, null);
+    director.finishScene();
+    expect(visible(root, 'cargo-react')).toEqual(['closed']);
+  });
+
+  it('plays the skills scene once: back toward the tunnel and back again, the cat stays on the roof and the boxes shut', () => {
+    setup();
+    park(420, 'hero');
+    park(6200, 'skills');
+    director.finishScene();
+    const host = root.querySelector<HTMLElement>('[data-part="cat-host"]')!;
+    const frames = new Set<string>();
+    const watch = new MutationObserver(() => frames.add(visible(root, 'cat')[0]!));
+    watch.observe(root.querySelector('[data-actor="cat"]')!, { attributes: true, subtree: true });
+    park(6000, null); // a little back toward the tunnel
+    director.finishScene();
+    expect(host.dataset.place).toBe('roof');
+    park(6200, 'skills'); // and back to the stop
+    director.finishScene();
+    watch.disconnect();
+    expect(host.dataset.place).toBe('roof');
+    expect(visible(root, 'cargo-react')).toEqual(['closed']);
+    expect([...frames].some((f) => ['pre-crouch', 'crouch', 'jump'].includes(f))).toBe(false);
   });
 });
