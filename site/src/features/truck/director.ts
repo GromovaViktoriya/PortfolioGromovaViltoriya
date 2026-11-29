@@ -7,7 +7,7 @@ import { dustFrame, dustOpacity, introOffset, swayStep, swayTransform, type Sway
 import { wheelRotationDeg } from '../../world/wheel';
 import { layout } from '../../world/layout';
 import { showFrame } from './FrameStack';
-import { ROOF_HOLD, ROOF_LYING, ROOF_SEAT } from './roof';
+import { ROOF_HOLD, ROOF_SEAT } from './roof';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
 
 export interface Director {
@@ -112,7 +112,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     if (actor === 'driver' && reversing) return 'look-back';
     if (gazeOf(actor)) return gazeOf(actor)!;
     if (actor === 'driver') return 'idle';
-    if (state.cat === 'roof-sleep') return 'sleeping';
+    if (state.cat === 'sleep') return 'sleeping';
     if (state.cat === 'roof-ride' && hasFrame('holding-on-roof')) return 'holding-on-roof';
     return 'idle';
   };
@@ -133,9 +133,9 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   };
 
   /** the cat host on the boxes, or on the roof with the offset of the kind of pose shown (roof.ts) */
-  const placeCat = (where: 'boxes' | 'roof', kind: 'sit' | 'lying' | 'hold' = 'sit') => {
+  const placeCat = (where: 'boxes' | 'roof', kind: 'sit' | 'hold' = 'sit') => {
     catHost.dataset.place = where;
-    const o = kind === 'lying' ? ROOF_LYING : kind === 'hold' ? ROOF_HOLD : ROOF_SEAT;
+    const o = kind === 'hold' ? ROOF_HOLD : ROOF_SEAT;
     const turn = kind === 'hold' && where === 'roof' ? ROOF_HOLD : null;
     gsap.set(catHost, where === 'roof' ? { x: o.dx, y: o.dy, rotation: turn ? turn.rotate : 0, transformOrigin: turn ? `${turn.pivot.x}px ${turn.pivot.y}px` : CAT_AXIS } : { x: 0, y: 0, rotation: 0 });
   };
@@ -158,13 +158,13 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
       boxesShown = s.boxesOpen;
       emitScene(s.boxesOpen ? { type: 'skills-open', boxes: boxRects(), delayMs: 0 } : { type: 'skills-close', boxes: boxRects(), back: false });
     }
-    placeCat(s.cat === 'boxes' ? 'boxes' : 'roof', s.cat === 'roof-sleep' ? 'lying' : s.cat === 'roof-ride' && hasFrame('holding-on-roof') ? 'hold' : 'sit');
+    placeCat(s.cat === 'boxes' || s.cat === 'sleep' ? 'boxes' : 'roof', s.cat === 'roof-ride' && hasFrame('holding-on-roof') ? 'hold' : 'sit');
     pose('cat', restFrame('cat'));
     BOX_ORDER.forEach((id) => showFrame(root, `cargo-${id}`, s.boxesOpen && OPENING_BOXES.includes(id) ? 'open' : 'closed'));
   };
 
   // ---- scenes: one GSAP timeline per change, built from the planned steps ----
-  const addStep = (tl: gsap.core.Timeline, step: Step, from: CharacterState, to: CharacterState) => {
+  const addStep = (tl: gsap.core.Timeline, step: Step, to: CharacterState) => {
     const frame = (f: string) => () => pose('cat', f);
     switch (step) {
       case 'jump-up':
@@ -212,14 +212,14 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
         OPENING_BOXES.forEach((id) => tl.call(() => showFrame(root, `cargo-${id}`, 'closed'), [], '<'));
         break;
       case 'fall-asleep':
-        if (from.cat === 'boxes') tl.call(() => placeCat('roof'));
+        // on the boxes, where the cat rode at the start (the jump-down step brings it there)
+        tl.call(() => placeCat('boxes'));
         FALL_ASLEEP.forEach(([f], i) => {
-          const lying = f === 'curling-up' || f === 'lying-down' || f === 'sleeping';
-          tl.call(() => { if (lying) placeCat('roof', 'lying'); frame(f)(); }, [], i === 0 ? '>' : `>+=${FALL_ASLEEP[i - 1][1]}`);
+          tl.call(frame(f), [], i === 0 ? '>' : `>+=${FALL_ASLEEP[i - 1][1]}`);
         });
         break;
       case 'wake-up':
-        tl.call(frame('curling-up')).call(frame('lying-down'), [], '+=0.15').call(() => { placeCat('roof'); frame('idle')(); }, [], '+=0.15');
+        tl.call(frame('curling-up')).call(frame('lying-down'), [], '+=0.15').call(frame('idle'), [], '+=0.15');
         break;
       case 'ride':
       case 'sit':
@@ -227,10 +227,10 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     }
   };
 
-  const play = (from: CharacterState, to: CharacterState, steps: Step[]) => {
+  const play = (to: CharacterState, steps: Step[]) => {
     releaseGaze();
     const tl = gsap.timeline({ paused: true });
-    steps.forEach((s) => addStep(tl, s, from, to));
+    steps.forEach((s) => addStep(tl, s, to));
     tl.eventCallback('onComplete', () => {
       apply(to);
       scene = null;
@@ -251,7 +251,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     }
     const departing = !toSettled;
     state = to; // the target is known now; the scene catches the DOM up
-    play(from, to, plan.steps);
+    play(to, plan.steps);
     // the truck is already driving away: departures play at double speed so the cat isn't left mid-air
     if (departing) scene?.timeScale(2);
   };

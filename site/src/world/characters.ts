@@ -1,7 +1,7 @@
 import { STOPS, type StopId } from './route';
 
-/** Where the cat is: on the boxes in the cargo bed, or on the cab roof (sitting, riding, asleep). */
-export type CatPlace = 'boxes' | 'roof-sit' | 'roof-ride' | 'roof-sleep';
+/** Where the cat is: on the boxes in the cargo bed (awake, or asleep at the finale), or on the cab roof (sitting, riding). */
+export type CatPlace = 'boxes' | 'roof-sit' | 'roof-ride' | 'sleep';
 
 /** The five cargo boxes (keys of layout.truck.cargo). */
 export type BoxId = 'html' | 'css' | 'js' | 'react' | 'git';
@@ -24,7 +24,7 @@ export const characterStateAt = (truckX: number, settledStop: StopId | null, mov
   if (settledStop === 'skills') return { cat: 'roof-sit', boxesOpen: true };
   // at the skills stop itself the cat waits on the boxes until the truck has settled there
   if (truckX <= skillsX) return { cat: 'boxes', boxesOpen: false };
-  if (settledStop === 'contact') return { cat: 'roof-sleep', boxesOpen: false };
+  if (settledStop === 'contact') return { cat: 'sleep', boxesOpen: false };
   return { cat: moving ? 'roof-ride' : 'roof-sit', boxesOpen: false };
 };
 
@@ -40,8 +40,9 @@ export const planChange = (from: CharacterState, to: CharacterState, fromSettled
   if (fromSettled && from.boxesOpen) {
     return { animate: true, steps: ['close-boxes', to.cat === 'boxes' ? 'jump-down' : settle(to)] };
   }
-  if (fromSettled && from.cat === 'roof-sleep') return { animate: true, steps: ['wake-up', settle(to)] };
+  if (fromSettled && from.cat === 'sleep') return { animate: true, steps: to.cat === 'boxes' ? ['wake-up'] : ['wake-up', 'jump-up', settle(to)] };
   if (toSettled && to.boxesOpen) return { animate: true, steps: from.cat === 'boxes' ? ['jump-up', 'open-boxes'] : ['open-boxes'] };
-  if (toSettled && to.cat === 'roof-sleep') return { animate: true, steps: ['fall-asleep'] };
+  // the finale: the cat jumps down from the roof onto the boxes and falls asleep there
+  if (toSettled && to.cat === 'sleep') return { animate: true, steps: from.cat === 'boxes' ? ['fall-asleep'] : ['jump-down', 'fall-asleep'] };
   return { animate: false, steps: [] };
 };

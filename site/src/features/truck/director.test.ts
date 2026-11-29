@@ -91,12 +91,12 @@ describe('director', () => {
     expect(root.querySelector<HTMLElement>('[data-part="cat-host"]')!.dataset.place).toBe('roof');
   });
 
-  it('menu jump to contact puts the cat asleep on the roof', () => {
+  it('menu jump to contact puts the cat asleep on the boxes', () => {
     setup();
     park(420, 'hero');
     park(11250, 'contact');
     director.finishScene();
-    expect(root.querySelector<HTMLElement>('[data-part="cat-host"]')!.dataset.place).toBe('roof');
+    expect(root.querySelector<HTMLElement>('[data-part="cat-host"]')!.dataset.place).toBe('boxes');
     expect(visible(root, 'cat')).toEqual(['sleeping']);
     for (const box of ['html', 'css', 'js', 'git', 'react']) expect(visible(root, `cargo-${box}`)).toEqual(['closed']);
   });
