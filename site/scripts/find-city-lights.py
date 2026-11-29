@@ -38,9 +38,9 @@ taken: list[tuple[int, int]] = []
 for y in range(H):
     for x in range(W):
         r, g, b = px[x, y]
-        if lp[x, y] != peak[x, y] or not (r > 140 and r >= g and r - b > 20 and lp[x, y] > ap[x, y] + 20):
+        if lp[x, y] < peak[x, y] - 6 or not (lp[x, y] > 100 and r >= b - 6 and lp[x, y] > ap[x, y] + 9):
             continue
-        if any(abs(x - tx) < 4 and abs(y - ty) < 4 for tx, ty in taken):
+        if any(abs(x - tx) < 3 and abs(y - ty) < 3 for tx, ty in taken):
             continue
         taken.append((x, y))
         lights.append({

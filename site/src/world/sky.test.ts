@@ -4,6 +4,11 @@ import { contrastRatio, nightAmount, nightFilter, SKY_KEYS, skyAt, starField } f
 const range = (a: number, b: number, step = 100) => Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, i) => a + i * step);
 
 describe('skyAt', () => {
+  it('gives the night a pinkish glow behind the mountains, not a grey one', () => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(skyAt(12000)[4].slice(i, i + 2), 16));
+    expect(r).toBeGreaterThan(b);
+    expect(r - g).toBeGreaterThan(30);
+  });
   it('holds each keyframe on its plateau', () => {
     expect(skyAt(0)).toEqual(SKY_KEYS[0].stops);
     expect(skyAt(6000)).toEqual(SKY_KEYS[2].stops);

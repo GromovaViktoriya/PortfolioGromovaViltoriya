@@ -40,9 +40,9 @@ export const CityLights = ({ innerRef }: { innerRef: Ref<SVGSVGElement> }) => {
     <svg ref={innerRef} className={css.city} aria-hidden="true" viewBox={`${x0} ${y0} ${w} ${h}`} style={{ left: x0, top: y0, width: w, height: h }}>
       <defs>
         <radialGradient id="city-glow">
-          <stop offset="0" stopColor="#ffe6b0" stopOpacity="0.95" />
-          <stop offset="0.4" stopColor="#ffc46e" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#ff9f45" stopOpacity="0" />
+          <stop offset="0" stopColor="#fff1cc" stopOpacity="1" />
+          <stop offset="0.3" stopColor="#ffd27a" stopOpacity="0.85" />
+          <stop offset="1" stopColor="#ffa24a" stopOpacity="0" />
         </radialGradient>
       </defs>
       {bands.map((band, b) => (
@@ -52,7 +52,7 @@ export const CityLights = ({ innerRef }: { innerRef: Ref<SVGSVGElement> }) => {
               key={i}
               cx={l.x}
               cy={l.y}
-              r={l.r * 1.5}
+              r={Math.max(2.6, l.r * 2.2)}
               fill="url(#city-glow)"
               className={reduced ? undefined : `${css.twinkle} ${css[`t${look[i].group}`]} ${look[i].sparkle ? css.sparkle : ''}`}
               style={reduced ? undefined : { animationDelay: `${look[i].delay}s` }}
