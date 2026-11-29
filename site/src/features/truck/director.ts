@@ -1,13 +1,13 @@
 import gsap from 'gsap';
 import type { StopId } from '../../world/route';
-import { BOX_OPEN_ORDER, characterStateAt, planChange, type BoxId, type CharacterState, type Step } from '../../world/characters';
+import { OPENING_BOXES, characterStateAt, planChange, type BoxId, type CharacterState, type Step } from '../../world/characters';
 import { planIdle, type Actor } from '../../world/idle';
 import { gazeFrame } from '../../world/gaze';
 import { dustFrame, dustOpacity, introOffset, swayStep, swayTransform, type Sway } from '../../world/motion';
 import { wheelRotationDeg } from '../../world/wheel';
 import { layout } from '../../world/layout';
 import { showFrame } from './FrameStack';
-import { ROOF_LYING, ROOF_SEAT } from './roof';
+import { ROOF_HOLD, ROOF_LYING, ROOF_SEAT } from './roof';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
 
 export interface Director {
@@ -30,7 +30,7 @@ const MOVING_MS = 150;
 /** driver and cat never change pose within this of each other */
 const POSE_GAP_MS = 600;
 /** the boxes open left to right over the cargo bed */
-const BOX_ORDER: BoxId[] = BOX_OPEN_ORDER;
+const BOX_ORDER: BoxId[] = ['git', 'css', 'react', 'html', 'js'];
 const hasFrame = (name: string) => name in layout.truck.cat;
 const WHEEL_R = layout.truck.wheels.front.r;
 
@@ -124,9 +124,10 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     lastPoseAt[actor] = now();
   };
 
-  const placeCat = (where: 'boxes' | 'roof', lying = false) => {
+  /** the cat host on the boxes, or on the roof with the offset of the kind of pose shown (roof.ts) */
+  const placeCat = (where: 'boxes' | 'roof', kind: 'sit' | 'lying' | 'hold' = 'sit') => {
     catHost.dataset.place = where;
-    const o = lying ? ROOF_LYING : ROOF_SEAT;
+    const o = kind === 'lying' ? ROOF_LYING : kind === 'hold' ? ROOF_HOLD : ROOF_SEAT;
     gsap.set(catHost, where === 'roof' ? { x: o.dx, y: o.dy } : { x: 0, y: 0 });
   };
 
@@ -148,9 +149,9 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
       boxesShown = s.boxesOpen;
       emitScene(s.boxesOpen ? { type: 'skills-open', boxes: boxRects(), delayMs: 0 } : { type: 'skills-close', boxes: boxRects(), back: false });
     }
-    placeCat(s.cat === 'boxes' ? 'boxes' : 'roof', s.cat === 'roof-sleep');
+    placeCat(s.cat === 'boxes' ? 'boxes' : 'roof', s.cat === 'roof-sleep' ? 'lying' : s.cat === 'roof-ride' && hasFrame('holding-on-roof') ? 'hold' : 'sit');
     pose('cat', restFrame('cat'));
-    BOX_ORDER.forEach((id) => showFrame(root, `cargo-${id}`, s.boxesOpen ? 'open' : 'closed'));
+    BOX_ORDER.forEach((id) => showFrame(root, `cargo-${id}`, s.boxesOpen && OPENING_BOXES.includes(id) ? 'open' : 'closed'));
   };
 
   // ---- scenes: one GSAP timeline per change, built from the planned steps ----
@@ -190,22 +191,22 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
         // the chips leave the boxes while the last lids are still opening
         tl.call(() => { boxesShown = true; emitScene({ type: 'skills-open', boxes: boxRects(), delayMs: 0 }); }, [], '>+=0.2');
         tl.addLabel('lids', '<-=0.2');
-        BOX_ORDER.forEach((id, i) => {
-          const at = i * 0.12;
-          tl.call(() => showFrame(root, `cargo-${id}`, 'open'), [], at === 0 ? 'lids' : `<+=0.12`)
+        // all the lids pop open together (the HTML box stays shut under the JavaScript one)
+        OPENING_BOXES.forEach((id, i) => {
+          tl.call(() => showFrame(root, `cargo-${id}`, 'open'), [], i === 0 ? 'lids' : '<')
             .fromTo(box(id), { scale: 1 }, { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.out' }, '<');
         });
         break;
       case 'close-boxes':
         tl.call(() => { boxesShown = false; emitScene({ type: 'skills-close', boxes: boxRects(), back: to.cat === 'boxes' }); });
         if (to.cat === 'boxes') tl.to({}, { duration: 0.4 }); // the chips fly back in first
-        [...BOX_ORDER].reverse().forEach((id) => tl.call(() => showFrame(root, `cargo-${id}`, 'closed'), [], '+=0.06'));
+        OPENING_BOXES.forEach((id) => tl.call(() => showFrame(root, `cargo-${id}`, 'closed'), [], '<'));
         break;
       case 'fall-asleep':
         if (from.cat === 'boxes') tl.call(() => placeCat('roof'));
         FALL_ASLEEP.forEach(([f], i) => {
           const lying = f === 'curling-up' || f === 'lying-down' || f === 'sleeping';
-          tl.call(() => { if (lying) placeCat('roof', true); frame(f)(); }, [], i === 0 ? '>' : `>+=${FALL_ASLEEP[i - 1][1]}`);
+          tl.call(() => { if (lying) placeCat('roof', 'lying'); frame(f)(); }, [], i === 0 ? '>' : `>+=${FALL_ASLEEP[i - 1][1]}`);
         });
         break;
       case 'wake-up':

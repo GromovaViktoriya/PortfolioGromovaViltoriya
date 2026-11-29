@@ -36,6 +36,6 @@ export const BOX_OF_TAG: Record<string, BoxId> = {
   react: 'react', 'next-js': 'react', 'redux-toolkit': 'react', 'rtk-query': 'react', 'tanstack-query': 'react', 'react-hook-form': 'react', ssr: 'react',
   javascript: 'js', typescript: 'js', 'rest-api': 'js', axios: 'js', oauth: 'js', zod: 'js',
   'css-scss': 'css', 'tailwind-css': 'css', 'material-ui': 'css', 'ant-design': 'css', storybook: 'css', figma: 'css',
-  html: 'html',
+  html: 'css', // the HTML box lies under the JavaScript one and stays shut: HTML comes out with the styles
   git: 'git', jira: 'git', vite: 'git', jest: 'git', fsd: 'git', 'ai-agents': 'git',
 };
