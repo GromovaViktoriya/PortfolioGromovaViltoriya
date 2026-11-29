@@ -44,3 +44,20 @@ describe('cat frames', () => {
     expect(cat['turn-more'].y).toBeCloseTo(cat.idle.y - 0.5, 2);
   });
 });
+
+describe('new character poses', () => {
+  it('include the cat jump, the head turns and Viktoriya looking around, each with a 2x file', () => {
+    for (const k of ['pre-crouch', 'crouch', 'jump', 'land-start', 'pre-land', 'land', 'look-up', 'look-back', 'look-down']) {
+      expect(layout.truck.cat[k]?.file2x, k).toMatch(/@2x\.webp$/);
+    }
+    for (const k of ['look-up', 'look-side-up', 'look-down', 'look-back']) expect(layout.truck.driver[k]?.file2x, k).toMatch(/@2x\.webp$/);
+  });
+  it('places the head turns on the rest pose (same paws line)', () => {
+    const { idle } = layout.truck.cat;
+    for (const k of ['look-up', 'look-back', 'look-down']) {
+      const p = layout.truck.cat[k];
+      expect(p.x, k).toBeCloseTo(idle.x, 0);
+      expect(p.y + p.h, k).toBeCloseTo(idle.y + idle.h, 0);
+    }
+  });
+});
