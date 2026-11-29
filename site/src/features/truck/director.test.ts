@@ -131,8 +131,8 @@ describe('director', () => {
     expect(visible(root, 'driver')).toEqual(['idle']);
   });
 
-  it('yawns start → full → start → idle, then curls up and falls asleep', () => {
-    expect(FALL_ASLEEP.map(([frame]) => frame)).toEqual(['yawn-start', 'yawn-full', 'yawn-start', 'idle', 'curling-up', 'lying-down', 'sleeping']);
+  it('yawns start → full → start → idle, then lies down, curls up and falls asleep', () => {
+    expect(FALL_ASLEEP.map(([frame]) => frame)).toEqual(['yawn-start', 'yawn-full', 'yawn-start', 'idle', 'lying-down', 'curling-up', 'sleeping']);
   });
 
   it('intro is skipped when the page is not at the ride start', () => {

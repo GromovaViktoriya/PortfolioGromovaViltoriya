@@ -37,15 +37,15 @@ const PIVOT = `${layout.truck.wheels.rear.cx}px ${layout.truck.wheels.rear.cy + 
 
 /**
  * Falling asleep on the roof, [frame, seconds it holds]: a yawn (start → full → start → sit), then the cat
- * curls up and lies down to sleep. ~2.5 s in all.
+ * lies down, curls up and sleeps. ~2.5 s in all.
  */
 export const FALL_ASLEEP: Array<[frame: string, hold: number]> = [
   ['yawn-start', 0.3],
   ['yawn-full', 0.45],
   ['yawn-start', 0.25],
   ['idle', 0.3],
-  ['curling-up', 0.55],
-  ['lying-down', 0.6],
+  ['lying-down', 0.55],
+  ['curling-up', 0.6],
   ['sleeping', 0],
 ];
 
@@ -164,7 +164,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
         });
         break;
       case 'wake-up':
-        tl.call(frame('lying-down')).call(frame('curling-up'), [], '+=0.15').call(() => { placeCat('roof'); frame('idle')(); }, [], '+=0.15');
+        tl.call(frame('curling-up')).call(frame('lying-down'), [], '+=0.15').call(() => { placeCat('roof'); frame('idle')(); }, [], '+=0.15');
         break;
       case 'ride':
       case 'sit':
