@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import type { StopId } from '../../world/route';
 import { characterStateAt, planChange, type BoxId, type CharacterState, type Step } from '../../world/characters';
 import { planIdle, type Actor } from '../../world/idle';
+import { gazeFrame } from '../../world/gaze';
 import { dustFrame, dustOpacity, introOffset, swayStep, swayTransform, type Sway } from '../../world/motion';
 import { wheelRotationDeg } from '../../world/wheel';
 import { layout } from '../../world/layout';
@@ -96,11 +97,15 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   };
 
   const restFrame = (actor: Actor): string => {
+    if (gazeOf(actor)) return gazeOf(actor)!;
     if (actor === 'driver') return 'idle';
     if (state.cat === 'roof-sleep') return 'sleeping';
     if (state.cat === 'roof-ride' && hasFrame('ride')) return 'ride';
     return 'idle';
   };
+
+  // set once the cursor-following block below is created: the pose a head is turned to, while it follows
+  let gazeOf: (actor: Actor) => string | null = () => null;
 
   const pose = (actor: Actor, frame: string) => {
     showFrame(root, actor, frame);
@@ -193,12 +198,14 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   };
 
   const play = (from: CharacterState, to: CharacterState, steps: Step[]) => {
+    releaseGaze();
     const tl = gsap.timeline({ paused: true });
     steps.forEach((s) => addStep(tl, s, from, to));
     tl.eventCallback('onComplete', () => {
       apply(to);
       scene = null;
       queue.shift()?.();
+      updateGaze(); // the scene is over: look at the cursor again if it is still moving
     });
     scene = tl;
     tl.play();
@@ -225,6 +232,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     const prevSettled = settledStop;
     settledStop = !moving && lastStop && t - lastMoveAt >= SETTLE_MS ? lastStop : null;
     if (settledStop === 'contact' && prevSettled !== 'contact' && !reduced()) driverBeat('smile', 1500);
+    if (settledStop === null) releaseGaze();
     const target = characterStateAt(lastX, settledStop, moving);
     const toSettled = settledStop !== null;
     if (target.cat === state.cat && target.boxesOpen === state.boxesOpen) {
@@ -246,7 +254,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   // ---- idle life ----
   const driverBeat = (frame: string, holdMs: number) => {
     pose('driver', frame);
-    later(() => pose('driver', 'idle'), holdMs);
+    later(() => pose('driver', restFrame('driver')), holdMs);
   };
 
   /** Both look at the viewer for a moment (after the truck drives in); idle beats wait meanwhile. */
@@ -256,8 +264,53 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     greetUntil = now() + GREET_MS;
     pose('driver', 'turn');
     pose('cat', 'turn-front');
-    later(() => { pose('driver', 'idle'); if (!scene) pose('cat', restFrame('cat')); }, GREET_MS);
+    later(() => { pose('driver', restFrame('driver')); if (!scene) pose('cat', restFrame('cat')); }, GREET_MS);
   };
+
+  // ---- following the cursor: at a stop, once the scene is over, both turn their heads toward it ----
+  const FOLLOW_MS = 4000;
+  let cursor: { x: number; y: number } | null = null;
+  let cursorAt = -Infinity;
+  let gazeTimer = 0;
+  let releaseTimer = 0;
+  const gaze: Record<Actor, string | null> = { driver: null, cat: null };
+  const following = () => !reduced() && !scene && settledStop !== null && now() - cursorAt < FOLLOW_MS;
+  gazeOf = (a) => (following() && canLook(a) ? gaze[a] : null);
+  const headOf = (actor: Actor) => {
+    const r = root.querySelector<HTMLElement>(`[data-actor="${actor}"] > [data-frame="idle"]`)!.getBoundingClientRect();
+    return actor === 'driver' ? { x: r.left + r.width * 0.62, y: r.top + r.height * 0.2 } : { x: r.left + r.width * 0.72, y: r.top + r.height * 0.18 };
+  };
+  const visibleFrame = (actor: Actor) => [...root.querySelectorAll<HTMLElement>(`[data-actor="${actor}"] > [data-frame]`)].find((i) => i.style.opacity !== '0')?.dataset.frame;
+  const canLook = (actor: Actor) => actor === 'driver' || state.cat === 'boxes' || state.cat === 'roof-sit';
+  const releaseGaze = () => {
+    (['driver', 'cat'] as Actor[]).forEach((a) => {
+      if (gaze[a] === null) return;
+      gaze[a] = null;
+      if (!(a === 'cat' && scene)) pose(a, restFrame(a));
+    });
+  };
+  const updateGaze = () => {
+    if (!cursor || !following()) return releaseGaze();
+    (['driver', 'cat'] as Actor[]).forEach((a) => {
+      if (!canLook(a)) return;
+      const h = headOf(a);
+      const f = gazeFrame(a, cursor!.x - h.x, cursor!.y - h.y, gaze[a]);
+      if (now() < greetUntil) { gaze[a] = f; return; } // the greeting finishes first, then the head follows
+      if (f !== gaze[a] || visibleFrame(a) !== f) {
+        gaze[a] = f;
+        pose(a, f);
+      }
+    });
+  };
+  const onPointer = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    cursor = { x: e.clientX, y: e.clientY };
+    cursorAt = now();
+    if (!gazeTimer) gazeTimer = window.setTimeout(() => { gazeTimer = 0; updateGaze(); }, 120);
+    window.clearTimeout(releaseTimer);
+    releaseTimer = window.setTimeout(releaseGaze, FOLLOW_MS);
+  };
+  window.addEventListener('pointermove', onPointer, { passive: true });
 
   const schedule = (actor: Actor, waitMs: number) => {
     window.clearTimeout(idleTimers[actor]);
@@ -268,6 +321,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   const beat = (actor: Actor) => {
     const other: Actor = actor === 'driver' ? 'cat' : 'driver';
     if (now() < greetUntil) return schedule(actor, greetUntil - now() + POSE_GAP_MS);
+    if (following()) return schedule(actor, 1000);
     if (now() - lastPoseAt[other] < POSE_GAP_MS || (actor === 'cat' && scene)) return schedule(actor, POSE_GAP_MS);
     const stopped = now() - lastMoveAt >= MOVING_MS;
     const b = planIdle(actor, { stopped, cat: state.cat, hasRideBlink: hasFrame('ride-blink') }, rng);
@@ -408,6 +462,9 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
       timers.forEach((id) => window.clearTimeout(id));
       timers.clear();
       offScene();
+      window.removeEventListener('pointermove', onPointer);
+      window.clearTimeout(gazeTimer);
+      window.clearTimeout(releaseTimer);
       if (raf) window.cancelAnimationFrame(raf);
       ['wheel', 'touchstart', 'keydown', 'scroll'].forEach((e) => window.removeEventListener(e, onUserMove));
       window.clearTimeout(settleTimer);

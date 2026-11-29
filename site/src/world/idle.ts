@@ -9,14 +9,17 @@ interface Ctx { stopped: boolean; cat: CatPlace; hasRideBlink: boolean }
 
 type Table = Array<[frame: string, weight: number, holdMs: number]>;
 
-/** Gestures only while stopped: with a 3–6 s wait, a 30 % gesture share comes out at roughly one per 10–20 s. */
+/**
+ * Gestures only while stopped. Every pose the owner drew shows up regularly (the hand at her face and in her hair
+ * included): with a 3–6 s wait, a 45 % gesture share comes out at roughly one gesture every 10 s.
+ */
 const DRIVER_STOPPED: Table = [
-  ['blink', 70, 150],
-  ['smile', 15, 1500],
-  ['turn', 5, 1200],
-  ['turn-and-blink', 5, 1200],
-  ['hair-touch', 2.5, 1500],
-  ['hand-rise', 2.5, 1500],
+  ['blink', 55, 150],
+  ['smile', 13, 1500],
+  ['turn', 8, 1200],
+  ['turn-and-blink', 8, 1200],
+  ['hair-touch', 8, 1600],
+  ['hand-rise', 8, 1600],
 ];
 
 const CAT_SITTING: Table = [

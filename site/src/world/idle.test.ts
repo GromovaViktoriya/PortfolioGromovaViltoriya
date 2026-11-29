@@ -45,4 +45,11 @@ describe('planIdle', () => {
     expect(parsed.find((b) => b.frame === 'blink')!.holdMs).toBe(150);
     expect(parsed.find((b) => b.frame === 'smile')!.holdMs).toBe(1500);
   });
+  it('shows every driver gesture regularly, the hand at her face and in her hair included', () => {
+    const rng = mulberry32(11);
+    const frames = draws(10000, () => planIdle('driver', { stopped: true, cat: 'boxes', hasRideBlink: false }, rng)!.frame);
+    for (const f of ['hand-rise', 'hair-touch', 'smile', 'turn', 'turn-and-blink']) {
+      expect(frames.filter((x) => x === f).length / 10000, f).toBeGreaterThan(0.06);
+    }
+  });
 });
