@@ -111,7 +111,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   const restFrame = (actor: Actor): string => {
     if (actor === 'driver' && reversing) return 'look-back';
     if (gazeOf(actor)) return gazeOf(actor)!;
-    if (actor === 'driver') return 'idle';
+    // at the finale Viktoriya looks at the viewer
+    if (actor === 'driver') return settledStop === 'contact' ? 'turn' : 'idle';
     if (state.cat === 'sleep') return 'sleeping';
     if (state.cat === 'roof-ride' && hasFrame('holding-on-roof')) return 'holding-on-roof';
     return 'idle';
@@ -277,6 +278,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     const prevSettled = settledStop;
     settledStop = !moving && lastStop && t - lastMoveAt >= SETTLE_MS ? lastStop : null;
     if (settledStop === 'contact' && prevSettled !== 'contact' && !reduced()) driverBeat('smile', 1500);
+    else if (settledStop !== prevSettled && (settledStop === 'contact' || prevSettled === 'contact') && !reversing) pose('driver', restFrame('driver'));
     if (settledStop === null) releaseGaze();
     const target = characterStateAt(lastX, settledStop, moving);
     const toSettled = settledStop !== null;
@@ -371,7 +373,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     const stopped = now() - lastMoveAt >= MOVING_MS;
     const b = planIdle(actor, { stopped, cat: state.cat, hasRideBlink: hasFrame('holding-on-roof-eyes-closed') }, rng);
     if (!b) return schedule(actor, 1000);
-    pose(actor, b.frame);
+    // facing the viewer at the finale, she blinks facing the viewer too
+    pose(actor, actor === 'driver' && b.frame === 'blink' && restFrame('driver') === 'turn' ? 'turn-and-blink' : b.frame);
     later(() => { if (!(actor === 'cat' && scene)) pose(actor, restFrame(actor)); }, b.holdMs);
     schedule(actor, b.holdMs + b.waitMs);
   };

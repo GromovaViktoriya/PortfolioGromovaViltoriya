@@ -390,4 +390,22 @@ describe('director', () => {
     for (let i = 1; i <= 6; i++) { now += 16; director.tick(6230 + i * 15, null, now); }
     expect(gsap.getProperty(cat, 'scaleX')).toBe(1);
   });
+
+  it('at the finale Viktoriya rests looking at the viewer (and blinks that way)', () => {
+    setup();
+    park(420, 'hero');
+    park(11250, 'contact');
+    director.finishScene();
+    now += 2000;
+    vi.advanceTimersByTime(2000);
+    expect(visible(root, 'driver')).toEqual(['turn']);
+    const seen = new Set<string>();
+    for (let t = 0; t < 40000; t += 50) {
+      now += 50;
+      vi.advanceTimersByTime(50);
+      seen.add(visible(root, 'driver')[0]!);
+    }
+    expect(seen.has('idle')).toBe(false);
+    expect(seen.has('blink')).toBe(false);
+  });
 });
