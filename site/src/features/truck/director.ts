@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import type { StopId } from '../../world/route';
-import { characterStateAt, planChange, type BoxId, type CharacterState, type Step } from '../../world/characters';
+import { BOX_OPEN_ORDER, characterStateAt, planChange, type BoxId, type CharacterState, type Step } from '../../world/characters';
 import { planIdle, type Actor } from '../../world/idle';
 import { gazeFrame } from '../../world/gaze';
 import { dustFrame, dustOpacity, introOffset, swayStep, swayTransform, type Sway } from '../../world/motion';
@@ -30,7 +30,7 @@ const MOVING_MS = 150;
 /** driver and cat never change pose within this of each other */
 const POSE_GAP_MS = 600;
 /** the boxes open left to right over the cargo bed */
-const BOX_ORDER: BoxId[] = ['git', 'css', 'react', 'html', 'js'];
+const BOX_ORDER: BoxId[] = BOX_OPEN_ORDER;
 const hasFrame = (name: string) => name in layout.truck.cat;
 const WHEEL_R = layout.truck.wheels.front.r;
 
@@ -39,13 +39,25 @@ const WHEEL_R = layout.truck.wheels.front.r;
  * flies along the arc), then touching down, landing and settling on the roof.
  */
 export const JUMP: Array<[frame: string, hold: number]> = [
-  ['pre-crouch', 0.12],
-  ['crouch', 0.16],
-  ['jump', 0.45],
-  ['land-start', 0.08],
-  ['pre-land', 0.12],
-  ['land', 0.15],
+  ['pre-crouch', 0.28],
+  ['crouch', 0.38],
+  ['jump', 0.55],
+  ['land-start', 0.16],
+  ['pre-land', 0.26],
+  ['land', 0.34],
 ];
+
+const mid = (k: string) => layout.truck.cat[k].x + layout.truck.cat[k].w / 2;
+/**
+ * Where the cat host flies during the leap frame (truck-local world px). The owner drew the leap ahead of the crouch
+ * and the touch-down behind it: the flight starts with the leap's middle over the crouch's and ends over the
+ * touch-down's on the roof, so no frame change makes the cat jerk. Jumping down, the frames are mirrored.
+ */
+export const leapPath = (up: boolean): { from: number; to: number } => {
+  const take = mid('crouch') - mid('jump');
+  const land = mid('land-start') - mid('jump');
+  return up ? { from: take, to: ROOF_SEAT.dx + land } : { from: ROOF_SEAT.dx - take, to: -land };
+};
 /** horizontal mirror axis for jumping back down (the centre of the sitting cat), truck-local world px */
 const CAT_AXIS = `${layout.truck.cat.idle.x + layout.truck.cat.idle.w / 2}px ${layout.truck.cat.idle.y + layout.truck.cat.idle.h}px`;
 /** sway pivot: where the rear wheel meets the road (truck-local world px) */
@@ -100,7 +112,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     if (gazeOf(actor)) return gazeOf(actor)!;
     if (actor === 'driver') return 'idle';
     if (state.cat === 'roof-sleep') return 'sleeping';
-    if (state.cat === 'roof-ride' && hasFrame('ride')) return 'ride';
+    if (state.cat === 'roof-ride' && hasFrame('holding-on-roof')) return 'holding-on-roof';
     return 'idle';
   };
 
@@ -149,20 +161,28 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
       case 'jump-down': {
         const up = step === 'jump-up';
         const [x0, y0, x1, y1] = up ? [0, 0, ROOF_SEAT.dx, ROOF_SEAT.dy] : [ROOF_SEAT.dx, ROOF_SEAT.dy, 0, 0];
+        const leap = leapPath(up);
         const apex = Math.min(y0, y1) - 40;
         const hold = (i: number) => `+=${JUMP[i - 1][1]}`;
-        // up: looks at the cab first; down: mirrored, so the same frames leap to the left
-        if (up) tl.call(frame('turn')).call(frame(JUMP[0][0]), [], '+=0.25');
-        else tl.call(() => { gsap.set(catHost, { scaleX: -1, transformOrigin: CAT_AXIS }); frame(JUMP[0][0])(); });
+        const driver = (f: string) => () => pose('driver', f);
+        if (up) {
+          // the cat eyes the roof; Viktoriya hears it and glances back
+          tl.call(frame('look-up')).call(driver('look-back')).call(frame(JUMP[0][0]), [], '+=0.45');
+        } else {
+          // mirrored, so the same frames leap down to the left
+          tl.call(() => { gsap.set(catHost, { scaleX: -1, transformOrigin: CAT_AXIS }); frame(JUMP[0][0])(); });
+        }
         tl.call(frame(JUMP[1][0]), [], hold(1))
-          .call(frame(JUMP[2][0]), [], hold(2))
-          .to(catHost, { x: x1, duration: JUMP[2][1], ease: 'none' }, '>')
+          .call(() => { gsap.set(catHost, { x: leap.from }); frame(JUMP[2][0])(); if (up) driver('look-up')(); }, [], hold(2))
+          .to(catHost, { x: leap.to, duration: JUMP[2][1], ease: 'power1.inOut' }, '>')
           .to(catHost, { y: apex, duration: JUMP[2][1] * 0.45, ease: 'power1.out' }, '<')
           .to(catHost, { y: y1, duration: JUMP[2][1] * 0.55, ease: 'power1.in' }, '>')
-          .call(frame(JUMP[3][0]))
+          .call(() => { gsap.set(catHost, { x: x1, y: y1 }); frame(JUMP[3][0])(); })
           .call(frame(JUMP[4][0]), [], hold(4))
           .call(frame(JUMP[5][0]), [], hold(5))
           .call(() => { catHost.dataset.place = up ? 'roof' : 'boxes'; gsap.set(catHost, { scaleX: 1 }); frame('idle')(); }, [], hold(6));
+        // landed: Viktoriya turns to the viewer for a moment («did you see that?»), then back to the road
+        if (up) tl.call(() => { pose('driver', 'turn'); later(() => pose('driver', restFrame('driver')), 1200); });
         gsap.set(catHost, { x: x0, y: y0, scaleX: 1 });
         break;
       }
@@ -322,9 +342,9 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     const other: Actor = actor === 'driver' ? 'cat' : 'driver';
     if (now() < greetUntil) return schedule(actor, greetUntil - now() + POSE_GAP_MS);
     if (following()) return schedule(actor, 1000);
-    if (now() - lastPoseAt[other] < POSE_GAP_MS || (actor === 'cat' && scene)) return schedule(actor, POSE_GAP_MS);
+    if (now() - lastPoseAt[other] < POSE_GAP_MS || scene) return schedule(actor, POSE_GAP_MS);
     const stopped = now() - lastMoveAt >= MOVING_MS;
-    const b = planIdle(actor, { stopped, cat: state.cat, hasRideBlink: hasFrame('ride-blink') }, rng);
+    const b = planIdle(actor, { stopped, cat: state.cat, hasRideBlink: hasFrame('holding-on-roof-eyes-closed') }, rng);
     if (!b) return schedule(actor, 1000);
     pose(actor, b.frame);
     later(() => { if (!(actor === 'cat' && scene)) pose(actor, restFrame(actor)); }, b.holdMs);

@@ -8,6 +8,9 @@ export type BoxId = 'html' | 'css' | 'js' | 'react' | 'git';
 
 export interface CharacterState { cat: CatPlace; boxesOpen: boolean }
 
+/** The order the boxes open in the skills scene, left to right over the cargo bed (the chips follow it). */
+export const BOX_OPEN_ORDER: BoxId[] = ['git', 'css', 'react', 'html', 'js'];
+
 /** What a change between two states plays; `animate: false` means apply the new state at once. */
 export type Step = 'jump-up' | 'jump-down' | 'open-boxes' | 'close-boxes' | 'fall-asleep' | 'wake-up' | 'ride' | 'sit';
 
