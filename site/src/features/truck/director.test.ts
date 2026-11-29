@@ -374,4 +374,20 @@ describe('director', () => {
     vi.advanceTimersByTime(400); // stopped
     expect(visible(root, 'driver')).toEqual(['idle']);
   });
+
+  it('the cat holding on to the roof turns to face left while the truck reverses, and back when it drives on', () => {
+    setup();
+    park(420, 'hero');
+    park(6200, 'skills');
+    director.finishScene();
+    const cat = root.querySelector<HTMLElement>('[data-actor="cat"]')!;
+    for (let i = 1; i <= 6; i++) { now += 16; director.tick(6200 + i * 20, null, now); }
+    director.finishScene();
+    expect(visible(root, 'cat')).toEqual(['holding-on-roof']);
+    expect(gsap.getProperty(cat, 'scaleX')).toBe(1);
+    for (let i = 1; i <= 6; i++) { now += 16; director.tick(6320 - i * 15, null, now); }
+    expect(gsap.getProperty(cat, 'scaleX')).toBe(-1);
+    for (let i = 1; i <= 6; i++) { now += 16; director.tick(6230 + i * 15, null, now); }
+    expect(gsap.getProperty(cat, 'scaleX')).toBe(1);
+  });
 });
