@@ -57,7 +57,8 @@ describe('new character poses', () => {
     for (const k of ['look-up', 'look-back', 'look-down']) {
       const p = layout.truck.cat[k];
       expect(p.x, k).toBeCloseTo(idle.x, 0);
-      expect(p.y + p.h, k).toBeCloseTo(idle.y + idle.h, 0);
+      // within a px: the export nudges each pose so its body matches the rest pose pixel for pixel
+      expect(Math.abs(p.y + p.h - (idle.y + idle.h)), k).toBeLessThanOrEqual(1);
     }
   });
 });

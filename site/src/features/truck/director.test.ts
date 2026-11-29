@@ -262,4 +262,86 @@ describe('director', () => {
     expect(gsap.getProperty(root.querySelector('[data-part="cat-host"]'), 'scaleX')).toBe(1);
     expect(visible(root, 'cat')).toEqual(['idle']);
   });
+
+  describe('following the cursor', () => {
+    // jsdom lays nothing out: both heads sit at (0, 0), so a cursor at (0, -300) is straight above them
+    const pointer = (x: number, y: number) => {
+      const e = new MouseEvent('pointermove', { clientX: x, clientY: y });
+      Object.defineProperty(e, 'pointerType', { value: 'mouse' });
+      window.dispatchEvent(e);
+      now += 200;
+      vi.advanceTimersByTime(200);
+    };
+
+    it('at a stop, Viktoriya and the cat look where the cursor is', () => {
+      setup();
+      park(420, 'hero');
+      pointer(0, -300);
+      expect(visible(root, 'driver')).toEqual(['look-up']);
+      expect(visible(root, 'cat')).toEqual(['look-up']);
+      pointer(-300, 0);
+      expect(visible(root, 'driver')).toEqual(['look-back']);
+      expect(visible(root, 'cat')).toEqual(['look-back']);
+    });
+
+    it('keep looking while the cursor keeps moving: no idle gesture takes the head away', () => {
+      setup();
+      park(420, 'hero');
+      for (let i = 0; i < 60; i++) {
+        pointer(-300, i % 2);
+        expect(visible(root, 'driver'), `step ${i}`).toEqual(['look-back']);
+      }
+    });
+
+    it('a gesture that ends while the cursor moves hands the head back to the gaze, not to the rest pose', () => {
+      setup();
+      park(420, 'hero');
+      director.intro(600, { atStart: true });
+      gsap.globalTimeline.progress(1); // drive-in done: they greet the viewer for 1.8 s
+      gsap.ticker.tick();
+      for (let i = 0; i < 12; i++) pointer(-300, i % 2); // 2.4 s of cursor movement behind them
+      expect(visible(root, 'driver')).toEqual(['look-back']);
+      expect(visible(root, 'cat')).toEqual(['look-back']);
+    });
+
+    it('go back to their rest pose 4 s after the cursor stops', () => {
+      setup();
+      park(420, 'hero');
+      pointer(0, -300);
+      now += 4500;
+      vi.advanceTimersByTime(4500);
+      expect(visible(root, 'driver')).not.toContain('look-up');
+      expect(visible(root, 'cat')).not.toContain('look-up');
+    });
+
+    it('do not follow while a scene plays or the truck drives', () => {
+      setup();
+      park(420, 'hero');
+      park(6200, 'skills'); // the cat is jumping
+      pointer(0, -300);
+      expect(visible(root, 'cat')).not.toEqual(['look-up']);
+      director.tick(6400, null, now);
+      pointer(0, -300);
+      expect(visible(root, 'driver')).not.toEqual(['look-up']);
+    });
+
+    it('the sleeping cat keeps sleeping; Viktoriya still follows', () => {
+      setup();
+      park(420, 'hero');
+      park(11250, 'contact');
+      director.finishScene();
+      now += 2000;
+      vi.advanceTimersByTime(2000);
+      pointer(0, -300);
+      expect(visible(root, 'cat')).toEqual(['sleeping']);
+      expect(visible(root, 'driver')).toEqual(['look-up']);
+    });
+
+    it('nobody follows with reduced motion', () => {
+      setup(true);
+      park(420, 'hero');
+      pointer(0, -300);
+      expect(visible(root, 'driver')).toEqual(['idle']);
+    });
+  });
 });
