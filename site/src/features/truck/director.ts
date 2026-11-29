@@ -229,6 +229,16 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     later(() => pose('driver', 'idle'), holdMs);
   };
 
+  /** Both look at the viewer for a moment (after the truck drives in); idle beats wait meanwhile. */
+  const GREET_MS = 1800;
+  let greetUntil = -Infinity;
+  const greet = () => {
+    greetUntil = now() + GREET_MS;
+    pose('driver', 'turn');
+    pose('cat', 'turn-front');
+    later(() => { pose('driver', 'idle'); if (!scene) pose('cat', restFrame('cat')); }, GREET_MS);
+  };
+
   const schedule = (actor: Actor, waitMs: number) => {
     window.clearTimeout(idleTimers[actor]);
     if (reduced() || document.hidden) return;
@@ -237,6 +247,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
 
   const beat = (actor: Actor) => {
     const other: Actor = actor === 'driver' ? 'cat' : 'driver';
+    if (now() < greetUntil) return schedule(actor, greetUntil - now() + POSE_GAP_MS);
     if (now() - lastPoseAt[other] < POSE_GAP_MS || (actor === 'cat' && scene)) return schedule(actor, POSE_GAP_MS);
     const stopped = now() - lastMoveAt >= MOVING_MS;
     const b = planIdle(actor, { stopped, cat: state.cat, hasRideBlink: hasFrame('ride-blink') }, rng);
@@ -293,7 +304,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     raf = window.requestAnimationFrame(loop);
   };
 
-  const endIntro = () => introTween?.progress(1);
+  let introCut = false;
+  const endIntro = () => { introCut = true; introTween?.progress(1); };
   const onUserMove = () => endIntro();
 
   apply(state);
@@ -358,6 +370,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
           speed = 0;
           introTween = null;
           ['wheel', 'touchstart', 'keydown', 'scroll'].forEach((e) => window.removeEventListener(e, onUserMove));
+          // arrived: Viktoriya and the cat turn to the viewer (not when the visitor already scrolled on)
+          if (!introCut) greet();
           // the body settles on its springs as the truck stops
           dipTween = gsap.fromTo({ d: 0 }, { d: 0 }, { d: 2, duration: 0.125, yoyo: true, repeat: 1, ease: 'power1.out', onUpdate() { dip = (this.targets()[0] as { d: number }).d; wake(); } });
         },

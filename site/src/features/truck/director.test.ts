@@ -226,4 +226,17 @@ describe('director', () => {
     vi.advanceTimersByTime(3000);
     expect(visible(root, 'driver')).toEqual(['smile']);
   });
+
+  it('after driving in, Viktoriya and the cat look at the viewer, then go back to their rest pose', () => {
+    setup();
+    director.intro(600, { atStart: true });
+    gsap.globalTimeline.progress(1); // the drive-in and the dip finish
+    gsap.ticker.tick();
+    expect(visible(root, 'driver')).toEqual(['turn']);
+    expect(visible(root, 'cat')).toEqual(['turn-front']);
+    now += 2500;
+    vi.advanceTimersByTime(2500);
+    expect(visible(root, 'driver')).toEqual(['idle']);
+    expect(visible(root, 'cat')).toEqual(['idle']);
+  });
 });
