@@ -360,4 +360,18 @@ describe('director', () => {
       expect(visible(root, 'driver')).toEqual(['idle']);
     });
   });
+
+  it('Viktoriya looks back while the truck drives backwards, and ahead again when it stops or drives on', () => {
+    setup();
+    park(2000, null);
+    for (let i = 1; i <= 5; i++) { now += 16; director.tick(2000 - i * 20, null, now); }
+    expect(visible(root, 'driver')).toEqual(['look-back']);
+    for (let i = 1; i <= 5; i++) { now += 16; director.tick(1900 + i * 20, null, now); }
+    expect(visible(root, 'driver')).toEqual(['idle']);
+    for (let i = 1; i <= 5; i++) { now += 16; director.tick(2000 - i * 20, null, now); }
+    expect(visible(root, 'driver')).toEqual(['look-back']);
+    now += 400;
+    vi.advanceTimersByTime(400); // stopped
+    expect(visible(root, 'driver')).toEqual(['idle']);
+  });
 });
