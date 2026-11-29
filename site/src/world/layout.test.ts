@@ -32,3 +32,15 @@ describe('srcSetOf', () => {
     expect(srcSetOf({ ...base, file: 'a.webp', file2x: null })).toBe('/assets/a.webp 1x');
   });
 });
+
+describe('cat frames', () => {
+  it('sit exactly where the rest pose sits, so blinking or yawning never nudges the cat sideways', () => {
+    const cat = layout.truck.cat;
+    for (const name of ['blink', 'ear-move', 'yawn-start', 'yawn-full', 'turn', 'turn-more', 'turn-front', 'look-front-closed-eyes', 'tongue-out']) {
+      expect(cat[name].x, name).toBeCloseTo(cat.idle.x, 2);
+    }
+    // turning the head: the body lines up half a world px higher in these two exports
+    expect(cat.turn.y).toBeCloseTo(cat.idle.y - 0.5, 2);
+    expect(cat['turn-more'].y).toBeCloseTo(cat.idle.y - 0.5, 2);
+  });
+});
