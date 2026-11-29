@@ -21,6 +21,18 @@ describe('characterStateAt', () => {
   });
 });
 
+describe('characterStateAt after the skills scene has played', () => {
+  const done = { skillsDone: true };
+  it('keeps the cat on the roof everywhere and the boxes shut, even back at skills or toward the tunnel', () => {
+    expect(characterStateAt(6200, 'skills', false, done)).toEqual({ cat: 'roof-sit', boxesOpen: false });
+    expect(characterStateAt(5000, null, true, done)).toEqual({ cat: 'roof-ride', boxesOpen: false });
+    expect(characterStateAt(420, 'hero', false, done)).toEqual({ cat: 'roof-sit', boxesOpen: false });
+  });
+  it('still lets it jump down to sleep on the boxes at the finale', () => {
+    expect(characterStateAt(11250, 'contact', false, done)).toEqual({ cat: 'sleep', boxesOpen: false });
+  });
+});
+
 describe('planChange', () => {
   const boxes = { cat: 'boxes', boxesOpen: false } as const;
   const skills = { cat: 'roof-sit', boxesOpen: true } as const;

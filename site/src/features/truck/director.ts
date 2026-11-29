@@ -96,6 +96,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   let lastStop: StopId | null = null;
   let lastMoveAt = -Infinity;
   let settledStop: StopId | null = null;
+  /** the skills scene has played (the boxes opened): it doesn't play again this visit */
+  let skillsDone = false;
   let scene: gsap.core.Timeline | null = null;
   const queue: Array<() => void> = [];
   let settleTimer = 0;
@@ -165,6 +167,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
 
   /** Show a state at once (snaps, reduced motion, scene ends). */
   const apply = (s: CharacterState) => {
+    // the boxes close as the truck leaves skills: from now on the scene doesn't play again
+    if (state.boxesOpen && !s.boxesOpen) skillsDone = true;
     state = s;
     if (s.boxesOpen !== boxesShown) {
       boxesShown = s.boxesOpen;
@@ -258,6 +262,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
 
   const change = (to: CharacterState, toSettled: boolean) => {
     const from = state;
+    if (from.boxesOpen && !to.boxesOpen) skillsDone = true; // leaving skills: the scene has played
     const plan = planChange(from, to, stateSettled, toSettled);
     stateSettled = toSettled;
     if (!plan.animate || reduced()) {
@@ -280,7 +285,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     if (settledStop === 'contact' && prevSettled !== 'contact' && !reduced()) driverBeat('smile', 1500);
     else if (settledStop !== prevSettled && (settledStop === 'contact' || prevSettled === 'contact') && !reversing) pose('driver', restFrame('driver'));
     if (settledStop === null) releaseGaze();
-    const target = characterStateAt(lastX, settledStop, moving);
+    // open boxes mean the scene has played; while the truck still stands at skills they stay open
+    const target = state.boxesOpen && settledStop === 'skills' ? state : characterStateAt(lastX, settledStop, moving, { skillsDone: skillsDone || state.boxesOpen });
     const toSettled = settledStop !== null;
     if (target.cat === state.cat && target.boxesOpen === state.boxesOpen) {
       queue.length = 0;
