@@ -49,7 +49,7 @@ export const planIdle = (actor: Actor, ctx: Ctx, rng: () => number): IdleBeat | 
     const [frame, holdMs] = ctx.stopped ? pick(DRIVER_STOPPED, rng) : ['blink', 150];
     return { frame, holdMs, waitMs: wait(rng) };
   }
-  if (ctx.cat === 'roof-sleep') return null;
+  if (ctx.cat === 'sleep') return null;
   if (ctx.cat === 'roof-ride') return ctx.hasRideBlink ? { frame: 'holding-on-roof-eyes-closed', holdMs: 150, waitMs: wait(rng) } : null;
   const [frame, holdMs] = pick(CAT_SITTING, rng);
   return { frame, holdMs, waitMs: wait(rng) };

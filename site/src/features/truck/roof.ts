@@ -31,8 +31,6 @@ export const ROOF_HOLD = { dx: 169, dy: -83.1, rotate: 2.9, pivot: { x: 185, y: 
 /** where the holding pose's paws touch down (frame-local truck px): hind and front */
 export const HOLD_PAWS = { hind: { x: 185, y: 105.9 }, front: { x: 248, y: 105.9 } } as const;
 
-/** curling up and sleeping in the finale */
-export const ROOF_LYING = { dx: 185, dy: -82.12 } as const;
 
 /** Dust puff behind the rear wheel (truck-local world px): bottom on the road, right edge at the wheel. */
 export const DUST_BOX = { x: -40, y: 196, w: 190, h: 74 } as const;

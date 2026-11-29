@@ -10,7 +10,8 @@ const obstacles = (stop: StopId) => {
   const vw = viewportW();
   const vh = window.innerHeight;
   const list = [truckScreenBox(x, vw, vh)];
-  if (stop !== 'hero') list.push(roofCatScreenBox(x, vw, vh, stop === 'contact' ? 'lying' : 'sitting'));
+  // the cat rides the cab roof only at the skills stop; at the finale it is back asleep on the boxes
+  if (stop === 'skills') list.push(roofCatScreenBox(x, vw, vh, 'sitting'));
   return list;
 };
 

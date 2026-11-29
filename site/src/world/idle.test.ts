@@ -32,7 +32,7 @@ describe('planIdle', () => {
     expect([...frames].sort()).toEqual(['blink', 'ear-move', 'tail-twist', 'tongue-out', 'turn']);
   });
   it('keeps a sleeping cat still', () => {
-    expect(planIdle('cat', { stopped: true, cat: 'roof-sleep', hasRideBlink: true }, mulberry32(5))).toBeNull();
+    expect(planIdle('cat', { stopped: true, cat: 'sleep', hasRideBlink: true }, mulberry32(5))).toBeNull();
   });
   it('lets the riding cat blink only when its eyes-closed frame exists', () => {
     expect(planIdle('cat', { stopped: false, cat: 'roof-ride', hasRideBlink: false }, mulberry32(6))).toBeNull();

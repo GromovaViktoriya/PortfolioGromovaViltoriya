@@ -2,7 +2,7 @@ import { layout } from '../../world/layout';
 import { STOPS, cameraXFor } from '../../world/route';
 import { CITY_LIGHTS } from '../../world/landmarks';
 import { snapPx, worldScale } from '../../world/scale';
-import { ROOF_LYING, ROOF_SEAT } from '../../features/truck/roof';
+import { ROOF_SEAT } from '../../features/truck/roof';
 
 const body = layout.truck.parts['truck-body'];
 const contactX = STOPS.find((st) => st.id === 'contact')!.truckX;
@@ -63,11 +63,11 @@ export const headlightBox = (g: Geometry, stageH: number) => ({
 export const viewportW = (): number => document.documentElement.clientWidth || window.innerWidth;
 
 /** Top of the cat on the cab roof, truck-local world px: sitting, or curled up asleep (finale). */
-const ROOF_CAT_TOP = { none: Infinity, sitting: layout.truck.cat.idle.y + ROOF_SEAT.dy, lying: layout.truck.cat.sleeping.y + ROOF_LYING.dy } as const;
+const ROOF_CAT_TOP = { none: Infinity, sitting: layout.truck.cat.idle.y + ROOF_SEAT.dy } as const;
 
 /**
  * Truck body box in screen px for a viewport (used to keep UI blocks above the truck). From the skills stop on
- * the cat rides on the cab roof: `roofCat` raises the top to the cat (sitting, or asleep in the finale).
+ * the cat rides on the cab roof: `roofCat` raises the top to the cat sitting there.
  */
 export const truckScreenBox = (truckX: number, vw: number, vh: number, roofCat: keyof typeof ROOF_CAT_TOP = 'none'): { left: number; right: number; top: number } => {
   const g = stageGeometry(truckX, vw, vh);
@@ -77,10 +77,10 @@ export const truckScreenBox = (truckX: number, vw: number, vh: number, roofCat: 
 };
 
 /** The cat on the cab roof in screen px (sitting after skills, or asleep in the finale). */
-export const roofCatScreenBox = (truckX: number, vw: number, vh: number, pose: 'sitting' | 'lying'): { left: number; right: number; top: number } => {
+export const roofCatScreenBox = (truckX: number, vw: number, vh: number, pose: 'sitting'): { left: number; right: number; top: number } => {
   const g = stageGeometry(truckX, vw, vh);
-  const cat = pose === 'sitting' ? layout.truck.cat.idle : layout.truck.cat.sleeping;
-  const dx = pose === 'sitting' ? ROOF_SEAT.dx : ROOF_LYING.dx;
+  const cat = layout.truck.cat.idle;
+  const dx = ROOF_SEAT.dx;
   const left = (truckX - g.cameraX + cat.x + dx - body.x) * g.s;
   return { left, right: left + cat.w * g.s, top: truckScreenBox(truckX, vw, vh, pose).top };
 };

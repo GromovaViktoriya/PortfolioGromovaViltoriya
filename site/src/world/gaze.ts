@@ -15,14 +15,14 @@ const CAT: Sector[] = [
 ];
 
 /**
- * Viktoriya also has look-side-up: up and to the side, aimed at the «Скачать резюме» button of the finale, which
- * sits 42–49° up-ahead of her head on common screens.
+ * Viktoriya also has look-side-up: up and back over her shoulder, between look-up and look-back (on wide screens
+ * the finale's «Скачать резюме» button is there, up-left of her head).
  */
 const DRIVER: Sector[] = [
-  ['idle', -45, 30],
-  ['look-side-up', 30, 62],
-  ['look-up', 62, 135],
-  ['look-back', 135, 225],
+  ['idle', -45, 45],
+  ['look-up', 45, 100],
+  ['look-side-up', 100, 150],
+  ['look-back', 150, 225],
   ['look-down', 225, 315],
 ];
 

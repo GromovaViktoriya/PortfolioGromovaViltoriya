@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { layout } from '../../world/layout';
-import { HOLD_PAWS, ROOF, ROOF_HOLD, ROOF_LYING, ROOF_SEAT, roofTopAt } from './roof';
+import { HOLD_PAWS, ROOF, ROOF_HOLD, ROOF_SEAT, roofTopAt } from './roof';
 
 const c = layout.truck.cat;
 const onRoof = (k: string, o: { dx: number; dy: number }) => ({ left: c[k].x + o.dx, right: c[k].x + c[k].w + o.dx, bottom: c[k].y + c[k].h + o.dy });
@@ -8,7 +8,7 @@ const onRoof = (k: string, o: { dx: number; dy: number }) => ({ left: c[k].x + o
 const depth = (p: { left: number; right: number; bottom: number }) => p.bottom - roofTopAt((p.left + p.right) / 2);
 
 describe('the cat on the cab roof', () => {
-  for (const [name, kind, o] of [['idle', 'sits', ROOF_SEAT], ['sleeping', 'sleeps', ROOF_LYING], ['curling-up', 'curls up', ROOF_LYING], ['lying-down', 'lies down', ROOF_LYING]] as const) {
+  for (const [name, kind, o] of [['idle', 'sits', ROOF_SEAT]] as const) {
     it(`${kind} with the paws on the roof, not in the air and not sunk into the door`, () => {
       const p = onRoof(name, o);
       expect(depth(p)).toBeGreaterThan(2.5);

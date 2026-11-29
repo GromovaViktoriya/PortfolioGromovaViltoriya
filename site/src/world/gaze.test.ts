@@ -24,18 +24,21 @@ describe('gazeFrame', () => {
     });
   }
 
-  it('Viktoriya looks up to the side toward the «Скачать резюме» button of the finale (42–49° up-ahead of her)', () => {
+  it('Viktoriya looks up over her shoulder (look-side-up) between up and back — up-left of her', () => {
     const at = (deg: number) => [Math.cos((deg * Math.PI) / 180) * 300, -Math.sin((deg * Math.PI) / 180) * 300] as const;
-    for (const deg of [38, 42, 45, 49, 55]) expect(gazeFrame('driver', ...at(deg), null), `${deg}°`).toBe('look-side-up');
-    expect(gazeFrame('driver', ...at(90), null)).toBe('look-up');
+    for (const deg of [105, 118, 140]) expect(gazeFrame('driver', ...at(deg), null), `${deg}°`).toBe('look-side-up');
+    for (const deg of [50, 70, 90]) expect(gazeFrame('driver', ...at(deg), null), `${deg}°`).toBe('look-up');
+    expect(gazeFrame('driver', ...at(170), null)).toBe('look-back');
     expect(gazeFrame('driver', ...at(10), null)).toBe('idle');
-    expect(gazeFrame('cat', ...at(45), null)).not.toBe('look-side-up');
+    expect(gazeFrame('cat', ...at(118), null)).not.toBe('look-side-up');
   });
 
   it('keeps the current pose near a sector edge, so the head does not flicker', () => {
     const a = (deg: number) => [Math.cos((deg * Math.PI) / 180) * 300, -Math.sin((deg * Math.PI) / 180) * 300] as const;
-    expect(gazeFrame('cat', ...a(48), null)).toBe('look-up');
-    expect(gazeFrame('cat', ...a(48), 'idle')).toBe('idle');
-    expect(gazeFrame('cat', ...a(60), 'idle')).toBe('look-up');
+    for (const actor of ['driver', 'cat'] as const) {
+      expect(gazeFrame(actor, ...a(48), null)).toBe('look-up');
+      expect(gazeFrame(actor, ...a(48), 'idle')).toBe('idle');
+      expect(gazeFrame(actor, ...a(60), 'idle')).toBe('look-up');
+    }
   });
 });
