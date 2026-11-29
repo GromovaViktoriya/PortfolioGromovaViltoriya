@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contacts } from './contacts';
 import { projects } from './projects';
-import { DEFAULT_SKILL, skillGroups } from './skills';
+import { BOX_OF_TAG, DEFAULT_SKILL, skillGroups } from './skills';
 
 const strings = (node: unknown): string[] =>
   typeof node === 'string' ? [node] : node && typeof node === 'object' ? Object.values(node).flatMap(strings) : [];
@@ -31,6 +31,11 @@ describe('content data', () => {
     expect(contacts.email).toBe('rockingirl@mail.ru');
     expect(projects[1].github).toBe('https://github.com/GromovaViktoriya/tmdb-app');
     expect(projects[2].primary.href).toBe('https://gromovaviktoriya.github.io/CatchTheGoogle/');
+  });
+
+  it('every tag has a box to fly out of in the skills scene', () => {
+    // the HTML box sits under the JavaScript box and stays shut: no chip comes out of it
+    for (const tg of skillGroups.flatMap((g) => g.tags)) expect(['css', 'js', 'react', 'git']).toContain(BOX_OF_TAG[tg.id]);
   });
 
   it('gives a film three shots and every other device one', () => {

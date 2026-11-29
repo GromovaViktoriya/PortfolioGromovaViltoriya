@@ -1,0 +1,13 @@
+.clouds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  img {
+    position: absolute;
+    left: 0;
+    height: auto;
+    will-change: transform;
+  }
+}

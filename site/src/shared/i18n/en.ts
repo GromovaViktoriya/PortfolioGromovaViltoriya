@@ -183,6 +183,7 @@ export const en: Dict = {
     copied: 'Copied!',
     copyManual: 'The address is selected — copy it manually (Ctrl+C).',
     downloadCv: 'Download CV ↓',
+    flashLights: 'Flash the headlights',
     backToStart: '← Back to the start',
     sign: ['To be', 'continued…'],
   },

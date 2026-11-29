@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { layout } from '../../world/layout';
-import { STOPS, buildRoute, routeAt, scrollLengthPx, type StopId } from '../../world/route';
+import { STOPS, buildRoute, progressAtTruckX, routeAt, scrollLengthPx, type StopId } from '../../world/route';
 import { wheelRotationDeg } from '../../world/wheel';
 import { headlightsAt, tunnelState } from '../../world/tunnel';
 import { stageGeometry } from './geometry';
@@ -12,8 +12,15 @@ import { GALLERY_SLOTS, POSTER, litPoster } from '../../world/gallery';
 import { applyGeometry, type StageRefs } from './applyGeometry';
 import { rideStore } from '../../shared/ride/rideStore';
 import { notifyRideRefresh, registerRide } from '../../shared/ride/rideControl';
+import { createDirector } from '../../features/truck/director';
+import { CITY_BANDS, cityBandLevel } from '../../world/city';
+import { createCloudDrift } from '../../features/world/cloudDrift';
+import { createTruckDrag } from '../../features/truck/truckDrag';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+/** The truck drives in only on the first ride of a page load (not after switching back from Quick view). */
+let introPlayed = false;
 
 export interface RideState {
   progress: number;
@@ -45,7 +52,23 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
       let lastNight = '';
       let nightProps: HTMLElement[] | null = null;
       let lastLit = -2;
+      const lastCity: string[] = [];
       const lastInert: boolean[] = [];
+      const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      const director = refs.truck.current ? createDirector(refs.truck.current, { reduced: reducedMotion }) : null;
+      const clouds = refs.clouds.current ? createCloudDrift(refs.clouds.current, { reduced: reducedMotion }) : null;
+      const truckBody = refs.truck.current?.querySelector<HTMLElement>('[data-part="truck-body"]') ?? null;
+      const drag = createTruckDrag({
+        hit: () => truckBody?.getBoundingClientRect() ?? null,
+        scale: () => state.current.s,
+        truckX: () => state.current.truckX,
+        moveTo: (x) => {
+          const st = tween.scrollTrigger;
+          if (!st) return;
+          const clamped = Math.min(STOPS[STOPS.length - 1].truckX, Math.max(STOPS[0].truckX, x));
+          window.scrollTo({ top: st.start + progressAtTruckX(route, clamped) * (st.end - st.start), behavior: 'instant' });
+        },
+      });
 
       const render = () => {
         const vw = document.documentElement.clientWidth;
@@ -86,7 +109,16 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
             if (lastInert[i] !== off) { el.inert = off; lastInert[i] = off; }
           });
         }
+        const city = refs.city.current;
+        if (city) {
+          for (let b = 0; b < CITY_BANDS; b++) {
+            const v = cityBandLevel(truckX, b).toFixed(2);
+            if (lastCity[b] !== v) { city.style.setProperty(`--on-${b}`, v); lastCity[b] = v; }
+          }
+        }
+        clouds?.update(g.cameraX, g.s, vw, nightAmount(truckX));
         rideStore.publish(truckX, stop);
+        director?.tick(truckX, stop, performance.now());
       };
 
       const tween = gsap.to(proxy, {
@@ -121,10 +153,24 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         route,
       });
       render();
+      // first visit at the very start of the ride: the truck drives in from beyond the left edge
+      const introFrame = requestAnimationFrame(() => {
+        const st = tween.scrollTrigger;
+        if (introPlayed || !director || !st) return;
+        const vw = document.documentElement.clientWidth;
+        const { truckX } = routeAt(route, proxy.p);
+        const g = stageGeometry(truckX, vw, window.innerHeight);
+        const distance = (truckX - g.cameraX) + TRUCK_LEN + 40 / g.s;
+        introPlayed = director.intro(distance, { atStart: window.scrollY <= st.start + 2 }) || introPlayed;
+      });
       // keep the frame correct while the window is being dragged (ScrollTrigger refresh is debounced)
       window.addEventListener('resize', render);
       return () => {
         window.removeEventListener('resize', render);
+        cancelAnimationFrame(introFrame);
+        director?.destroy();
+        clouds?.destroy();
+        drag.destroy();
         registerRide(null);
         tween.kill();
       };

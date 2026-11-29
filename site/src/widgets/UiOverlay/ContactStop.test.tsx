@@ -5,6 +5,7 @@ import { rideStore } from '../../shared/ride/rideStore';
 import { contacts } from '../../shared/content/contacts';
 import { ContactStop } from './ContactStop';
 import { SignLabel } from '../../features/world/SignLabel';
+import { onScene } from '../../shared/ride/sceneBus';
 
 const renderContact = () => render(<LocaleProvider><ContactStop /></LocaleProvider>);
 
@@ -62,6 +63,28 @@ describe('ContactStop', () => {
     const cv = screen.getByRole('link', { name: 'Скачать резюме ↓' });
     expect(cv).toHaveAttribute('href', '/cv/Viktoriya-Gromova-CV.pdf');
     expect(cv).toHaveAttribute('download', 'Viktoriya-Gromova-CV.pdf');
+  });
+});
+
+describe('headlight flash', () => {
+  beforeEach(() => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('ru-RU');
+    act(() => rideStore.publish(11250, 'contact'));
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('lets the visitor flash the headlights from the parked truck in the ride', () => {
+    const seen: string[] = [];
+    const off = onScene((e) => seen.push(e.type));
+    renderContact();
+    act(() => screen.getByRole('button', { name: 'Мигнуть фарами' }).click());
+    expect(seen).toEqual(['flash']);
+    off();
+  });
+
+  it('has no such button in Quick view', () => {
+    render(<LocaleProvider><ContactStop embedded /></LocaleProvider>);
+    expect(screen.queryByRole('button', { name: 'Мигнуть фарами' })).toBeNull();
   });
 });
 

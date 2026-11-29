@@ -184,6 +184,7 @@ export const ru = {
     copyManual: 'Адрес выделен — скопируйте его вручную (Ctrl+C).',
     downloadCv: 'Скачать резюме ↓',
     backToStart: '← Вернуться в начало',
+    flashLights: 'Мигнуть фарами',
     sign: ['Продолжение', 'следует…'],
   },
   quick: {
