@@ -3,7 +3,7 @@ import { render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import gsap from 'gsap';
 import { Truck } from './Truck';
-import { createDirector, FALL_ASLEEP, type Director } from './director';
+import { createDirector, FALL_ASLEEP, JUMP, type Director } from './director';
 import { mulberry32 } from '../../shared/lib/random';
 import { Headlight } from './Headlight';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
@@ -237,6 +237,29 @@ describe('director', () => {
     now += 2500;
     vi.advanceTimersByTime(2500);
     expect(visible(root, 'driver')).toEqual(['idle']);
+    expect(visible(root, 'cat')).toEqual(['idle']);
+  });
+
+  it('jumps with the owner frames: pre-crouch, crouch, jump, land-start, pre-land, land', () => {
+    expect(JUMP.map(([f]) => f)).toEqual(['pre-crouch', 'crouch', 'jump', 'land-start', 'pre-land', 'land']);
+  });
+
+  it('jumps back down mirrored, facing left, and faces right again on the boxes', async () => {
+    setup();
+    park(420, 'hero');
+    park(6200, 'skills');
+    director.finishScene();
+    const host = root.querySelector<HTMLElement>('[data-part="cat-host"]')!;
+    const seen: string[] = [];
+    // every style the cat host passed through (the callback runs after the scene, so read the old values)
+    const mo = new MutationObserver((records) => records.forEach((r) => seen.push(r.oldValue ?? '')));
+    mo.observe(host, { attributes: true, attributeFilter: ['style'], attributeOldValue: true });
+    director.tick(6000, null, now);
+    director.finishScene();
+    await Promise.resolve();
+    mo.disconnect();
+    expect(seen.some((t) => /scale\(-1|matrix\(-1/.test(t))).toBe(true);
+    expect(gsap.getProperty(root.querySelector('[data-part="cat-host"]'), 'scaleX')).toBe(1);
     expect(visible(root, 'cat')).toEqual(['idle']);
   });
 });

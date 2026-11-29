@@ -1,4 +1,5 @@
 import raw from '../../../assets-build/layout.json';
+import extra from '../../../assets-build/character-frames.json';
 
 export type Plane = 'behind-truck' | 'front-of-truck';
 
@@ -76,7 +77,12 @@ const fixCat = (cat: Record<string, Placed>): Record<string, Placed> =>
 export const layout: Layout = {
   ...data,
   layers: data.layers.map((l) => (OVERRIDES[l.id] ? { ...l, ...OVERRIDES[l.id] } : l)),
-  truck: { ...data.truck, cat: fixCat(data.truck.cat) },
+  // the owner's later poses (scripts/build-character-frames.py): cat jump + head turns, Viktoriya looking around
+  truck: {
+    ...data.truck,
+    cat: { ...fixCat(data.truck.cat), ...(extra as unknown as { cat: Record<string, Placed> }).cat },
+    driver: { ...data.truck.driver, ...(extra as unknown as { driver: Record<string, Placed> }).driver },
+  },
 };
 
 export const assetUrl = (file: string): string => `/assets/${file}`;

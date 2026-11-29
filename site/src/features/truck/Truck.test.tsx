@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { Truck } from './Truck';
 import { Headlight } from './Headlight';
 import { showFrame } from './FrameStack';
+import { layout } from '../../world/layout';
 
 const renderTruck = () =>
   render(<Truck innerRef={createRef()} wheelRefs={{ front: createRef(), rear: createRef() }} />);
@@ -22,10 +23,10 @@ describe('Truck', () => {
     ]);
   });
 
-  it('stacks all 7 driver and 14 cat frames with one visible each', () => {
+  it('stacks every driver and cat frame with one visible each', () => {
     const { container } = renderTruck();
-    expect(container.querySelectorAll('[data-actor="driver"] > [data-frame]')).toHaveLength(7);
-    expect(container.querySelectorAll('[data-actor="cat"] > [data-frame]')).toHaveLength(14);
+    expect(container.querySelectorAll('[data-actor="driver"] > [data-frame]')).toHaveLength(Object.keys(layout.truck.driver).length);
+    expect(container.querySelectorAll('[data-actor="cat"] > [data-frame]')).toHaveLength(Object.keys(layout.truck.cat).length);
     expect(visible(container, 'driver')).toEqual(['idle']);
     expect(visible(container, 'cat')).toEqual(['idle']);
   });

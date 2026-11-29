@@ -1,0 +1,123 @@
+{
+ "cat": {
+  "pre-crouch": {
+   "x": 148.03,
+   "y": 38.69,
+   "w": 104.54,
+   "h": 67.73,
+   "file": "cat/cat-pre-crouch.webp",
+   "file2x": "cat/cat-pre-crouch@2x.webp",
+   "density2x": 2.0
+  },
+  "crouch": {
+   "x": 134.41,
+   "y": 52.7,
+   "w": 120.95,
+   "h": 53.95,
+   "file": "cat/cat-crouch.webp",
+   "file2x": "cat/cat-crouch@2x.webp",
+   "density2x": 2.0
+  },
+  "jump": {
+   "x": 159.87,
+   "y": 7.8,
+   "w": 164.36,
+   "h": 97.3,
+   "file": "cat/cat-jump.webp",
+   "file2x": "cat/cat-jump@2x.webp",
+   "density2x": 2.0
+  },
+  "land-start": {
+   "x": 98.58,
+   "y": 21.97,
+   "w": 149.89,
+   "h": 84.68,
+   "file": "cat/cat-land-start.webp",
+   "file2x": "cat/cat-land-start@2x.webp",
+   "density2x": 2.0
+  },
+  "pre-land": {
+   "x": 130.93,
+   "y": 28.86,
+   "w": 118.62,
+   "h": 78.26,
+   "file": "cat/cat-pre-land.webp",
+   "file2x": "cat/cat-pre-land@2x.webp",
+   "density2x": 2.0
+  },
+  "land": {
+   "x": 133.17,
+   "y": 49.21,
+   "w": 117.7,
+   "h": 57.44,
+   "file": "cat/cat-land.webp",
+   "file2x": "cat/cat-land@2x.webp",
+   "density2x": 2.0
+  },
+  "look-up": {
+   "x": 161.8,
+   "y": 20.76,
+   "w": 75.52,
+   "h": 85.54,
+   "file": "cat/cat-look-up.webp",
+   "file2x": "cat/cat-look-up@2x.webp",
+   "density2x": 2.0
+  },
+  "look-back": {
+   "x": 161.8,
+   "y": 21.77,
+   "w": 68.64,
+   "h": 84.53,
+   "file": "cat/cat-look-back.webp",
+   "file2x": "cat/cat-look-back@2x.webp",
+   "density2x": 2.0
+  },
+  "look-down": {
+   "x": 161.8,
+   "y": 25.18,
+   "w": 79.24,
+   "h": 81.12,
+   "file": "cat/cat-look-down.webp",
+   "file2x": "cat/cat-look-down@2x.webp",
+   "density2x": 2.0
+  }
+ },
+ "driver": {
+  "look-up": {
+   "x": 360.47,
+   "y": 36.15,
+   "w": 86.83,
+   "h": 104.15,
+   "file": "driver/driver-look-up.webp",
+   "file2x": "driver/driver-look-up@2x.webp",
+   "density2x": 2.0
+  },
+  "look-side-up": {
+   "x": 359.8,
+   "y": 35.22,
+   "w": 87.0,
+   "h": 105.08,
+   "file": "driver/driver-look-side-up.webp",
+   "file2x": "driver/driver-look-side-up@2x.webp",
+   "density2x": 2.0
+  },
+  "look-down": {
+   "x": 359.8,
+   "y": 36.06,
+   "w": 87.0,
+   "h": 104.24,
+   "file": "driver/driver-look-down.webp",
+   "file2x": "driver/driver-look-down@2x.webp",
+   "density2x": 2.0
+  },
+  "look-back": {
+   "x": 359.63,
+   "y": 37.17,
+   "w": 87.17,
+   "h": 103.13,
+   "file": "driver/driver-look-back.webp",
+   "file2x": "driver/driver-look-back@2x.webp",
+   "density2x": 2.0
+  }
+ }
+}

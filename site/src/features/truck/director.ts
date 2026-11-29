@@ -32,6 +32,21 @@ const POSE_GAP_MS = 600;
 const BOX_ORDER: BoxId[] = ['git', 'css', 'react', 'html', 'js'];
 const hasFrame = (name: string) => name in layout.truck.cat;
 const WHEEL_R = layout.truck.wheels.front.r;
+
+/**
+ * The owner's jump, [frame, seconds it holds]: pre-crouch and crouch on the boxes, the leap (drawn while the cat
+ * flies along the arc), then touching down, landing and settling on the roof.
+ */
+export const JUMP: Array<[frame: string, hold: number]> = [
+  ['pre-crouch', 0.12],
+  ['crouch', 0.16],
+  ['jump', 0.45],
+  ['land-start', 0.08],
+  ['pre-land', 0.12],
+  ['land', 0.15],
+];
+/** horizontal mirror axis for jumping back down (the centre of the sitting cat), truck-local world px */
+const CAT_AXIS = `${layout.truck.cat.idle.x + layout.truck.cat.idle.w / 2}px ${layout.truck.cat.idle.y + layout.truck.cat.idle.h}px`;
 /** sway pivot: where the rear wheel meets the road (truck-local world px) */
 const PIVOT = `${layout.truck.wheels.rear.cx}px ${layout.truck.wheels.rear.cy + layout.truck.wheels.rear.r}px`;
 
@@ -130,15 +145,20 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
         const up = step === 'jump-up';
         const [x0, y0, x1, y1] = up ? [0, 0, ROOF_SEAT.dx, ROOF_SEAT.dy] : [ROOF_SEAT.dx, ROOF_SEAT.dy, 0, 0];
         const apex = Math.min(y0, y1) - 40;
-        tl.call(frame('turn'))
-          .call(frame(hasFrame('crouch') ? 'crouch' : 'idle'), [], '+=0.3')
-          .call(frame(hasFrame('flight') ? 'flight' : 'idle'), [], '+=0.15')
-          .to(catHost, { x: x1, duration: 0.45, ease: 'none' }, '>')
-          .to(catHost, { y: apex, duration: 0.2, ease: 'power1.out' }, '<')
-          .to(catHost, { y: y1, duration: 0.25, ease: 'power1.in' }, '>')
-          .call(frame(hasFrame('land') ? 'land' : 'idle'))
-          .call(() => { catHost.dataset.place = up ? 'roof' : 'boxes'; frame('idle')(); }, [], '+=0.15');
-        gsap.set(catHost, { x: x0, y: y0 });
+        const hold = (i: number) => `+=${JUMP[i - 1][1]}`;
+        // up: looks at the cab first; down: mirrored, so the same frames leap to the left
+        if (up) tl.call(frame('turn')).call(frame(JUMP[0][0]), [], '+=0.25');
+        else tl.call(() => { gsap.set(catHost, { scaleX: -1, transformOrigin: CAT_AXIS }); frame(JUMP[0][0])(); });
+        tl.call(frame(JUMP[1][0]), [], hold(1))
+          .call(frame(JUMP[2][0]), [], hold(2))
+          .to(catHost, { x: x1, duration: JUMP[2][1], ease: 'none' }, '>')
+          .to(catHost, { y: apex, duration: JUMP[2][1] * 0.45, ease: 'power1.out' }, '<')
+          .to(catHost, { y: y1, duration: JUMP[2][1] * 0.55, ease: 'power1.in' }, '>')
+          .call(frame(JUMP[3][0]))
+          .call(frame(JUMP[4][0]), [], hold(4))
+          .call(frame(JUMP[5][0]), [], hold(5))
+          .call(() => { catHost.dataset.place = up ? 'roof' : 'boxes'; gsap.set(catHost, { scaleX: 1 }); frame('idle')(); }, [], hold(6));
+        gsap.set(catHost, { x: x0, y: y0, scaleX: 1 });
         break;
       }
       case 'open-boxes':
