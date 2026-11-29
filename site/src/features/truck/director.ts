@@ -181,7 +181,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   };
 
   // ---- scenes: one GSAP timeline per change, built from the planned steps ----
-  const addStep = (tl: gsap.core.Timeline, step: Step, to: CharacterState) => {
+  const addStep = (tl: gsap.core.Timeline, step: Step) => {
     const frame = (f: string) => () => pose('cat', f);
     switch (step) {
       case 'jump-up':
@@ -224,9 +224,12 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
         });
         break;
       case 'close-boxes':
-        tl.call(() => { boxesShown = false; emitScene({ type: 'skills-close', boxes: boxRects(), back: to.cat === 'boxes' }); });
-        if (to.cat === 'boxes') tl.to({}, { duration: 0.4 }); // the chips fly back in first
-        OPENING_BOXES.forEach((id) => tl.call(() => showFrame(root, `cargo-${id}`, 'closed'), [], '<'));
+        // the lids shut at once; the chips stay in the cards (the scene played once this visit)
+        tl.call(() => {
+          boxesShown = false;
+          emitScene({ type: 'skills-close', boxes: boxRects(), back: false });
+          OPENING_BOXES.forEach((id) => showFrame(root, `cargo-${id}`, 'closed'));
+        });
         break;
       case 'fall-asleep':
         // on the boxes, where the cat rode at the start (the jump-down step brings it there)
@@ -247,7 +250,10 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   const play = (to: CharacterState, steps: Step[]) => {
     releaseGaze();
     const tl = gsap.timeline({ paused: true });
-    steps.forEach((s) => addStep(tl, s, to));
+    // a scene often starts from inside a GSAP tick (the ride's own update), where its first callbacks can be
+    // skipped: the opening actions sit at 0.02 s and run right away, synchronously, before the scene plays on
+    tl.set({}, {}, 0.02);
+    steps.forEach((s) => addStep(tl, s));
     tl.eventCallback('onComplete', () => {
       apply(to);
       scene = null;
@@ -257,6 +263,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     });
     scene = tl;
     syncCatFacing(); // scenes (the jumps) play facing right
+    tl.time(0.025);
     tl.play();
   };
 

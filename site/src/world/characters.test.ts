@@ -23,10 +23,18 @@ describe('characterStateAt', () => {
 
 describe('characterStateAt after the skills scene has played', () => {
   const done = { skillsDone: true };
-  it('keeps the cat on the roof everywhere and the boxes shut, even back at skills or toward the tunnel', () => {
+  it('keeps the boxes shut; the cat rides the roof after skills and back on the boxes before it (the tunnel arch)', () => {
     expect(characterStateAt(6200, 'skills', false, done)).toEqual({ cat: 'roof-sit', boxesOpen: false });
-    expect(characterStateAt(5000, null, true, done)).toEqual({ cat: 'roof-ride', boxesOpen: false });
-    expect(characterStateAt(420, 'hero', false, done)).toEqual({ cat: 'roof-sit', boxesOpen: false });
+    expect(characterStateAt(6300, null, true, done)).toEqual({ cat: 'roof-ride', boxesOpen: false });
+    expect(characterStateAt(5000, null, true, done)).toEqual({ cat: 'boxes', boxesOpen: false });
+    expect(characterStateAt(420, 'hero', false, done)).toEqual({ cat: 'boxes', boxesOpen: false });
+  });
+
+  it('jumps down when leaving skills backward and up again at skills, without opening the boxes', () => {
+    const sit = { cat: 'roof-sit', boxesOpen: false } as const;
+    const boxes = { cat: 'boxes', boxesOpen: false } as const;
+    expect(planChange(sit, boxes, true, false)).toEqual({ animate: true, steps: ['jump-down'] });
+    expect(planChange(boxes, sit, false, true)).toEqual({ animate: true, steps: ['jump-up'] });
   });
   it('still lets it jump down to sleep on the boxes at the finale', () => {
     expect(characterStateAt(11250, 'contact', false, done)).toEqual({ cat: 'sleep', boxesOpen: false });
