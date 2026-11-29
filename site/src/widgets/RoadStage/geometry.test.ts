@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { layout } from '../../world/layout';
+import { ROOF_SEAT } from '../../features/truck/roof';
 import { HEADLIGHT, headlightBox, stageGeometry, trackShiftPx, truckScreenBox, worldRectToScreen } from './geometry';
 
 const body = layout.truck.parts['truck-body'];
@@ -48,7 +49,7 @@ describe('screen helpers', () => {
     const plain = truckScreenBox(6200, 1440, 900);
     const roof = truckScreenBox(6200, 1440, 900, 'sitting');
     const s = stageGeometry(6200, 1440, 900).s;
-    expect(plain.top - roof.top).toBeCloseTo((layout.truck.parts['truck-body'].y - (layout.truck.cat.idle.y - 76)) * s, 3);
+    expect(plain.top - roof.top).toBeCloseTo((layout.truck.parts['truck-body'].y - (layout.truck.cat.idle.y + ROOF_SEAT.dy)) * s, 3);
   });
   it('finds the truck box on screen at the hero stop', () => {
     const b = truckScreenBox(420, 1440, 900);

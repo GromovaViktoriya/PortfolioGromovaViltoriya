@@ -117,15 +117,14 @@ describe('SkillsStop', () => {
       expect(host().dataset.chips).toBeUndefined();
     });
 
-    it('releases the chips box by box, in the order the lids open, over about two seconds', () => {
+    it('all open boxes spurt at once, and the fountain runs for about two seconds', () => {
       renderSkills();
       act(() => emitScene({ type: 'skills-open', boxes, delayMs: 0 }));
       const startOf = (name: string) => gsap.getTweensOf(chip(name))[0].startTime();
-      // the first chip of each box: Git box (FSD), CSS, React, HTML, JavaScript — in the order the lids open
-      const firsts = ['FSD', 'CSS / SCSS', 'React', 'HTML', 'JavaScript'].map(startOf);
-      expect([...firsts].sort((a, b) => a - b)).toEqual(firsts);
-      expect(new Set(firsts).size).toBe(5);
-      const ends = ['Git', 'Zod', 'AI agents', 'React', 'HTML'].map((n) => gsap.getTweensOf(chip(n)).at(-1)!.endTime());
+      // the first chip of each open box: Git (FSD), CSS (HTML), React, JavaScript (TypeScript) — together
+      const firsts = ['FSD', 'HTML', 'React', 'TypeScript'].map(startOf);
+      expect(new Set(firsts).size).toBe(1);
+      const ends = ['AI agents', 'SSR', 'Zod', 'Figma'].map((n) => gsap.getTweensOf(chip(n)).at(-1)!.endTime());
       expect(Math.max(...ends)).toBeGreaterThan(1.5);
     });
 

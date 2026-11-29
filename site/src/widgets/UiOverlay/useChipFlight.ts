@@ -2,7 +2,6 @@ import { useEffect, type RefObject } from 'react';
 import gsap from 'gsap';
 import type { BoxId } from '../../world/characters';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
-import { BOX_OPEN_ORDER } from '../../world/characters';
 import { mulberry32 } from '../../shared/lib/random';
 
 /** If the boxes never open (the truck left, a scene was skipped), the chips show anyway after this. */
@@ -46,8 +45,7 @@ export const useChipFlight = (host: RefObject<HTMLElement | null>, active: boole
       // the panel may be scaled to fit above the truck (useFitAboveTruck): screen offsets → panel px
       const k = Number(/scale\(([\d.]+)\)/.exec(el.style.transform)?.[1] ?? 1) || 1;
       const list = chips();
-      const byBox = (c: HTMLElement) => BOX_OPEN_ORDER.indexOf(c.dataset.box as BoxId);
-      const order = into ? list : [...list].sort((a, b) => byBox(a) - byBox(b));
+      const order = list;
       const nth: Record<string, number> = {};
       order.forEach((chip, i) => {
         const id = chip.dataset.box as BoxId;
@@ -62,13 +60,19 @@ export const useChipFlight = (host: RefObject<HTMLElement | null>, active: boole
           tl!.to(chip, { x: at.x, y: at.y, scale: 0.3, opacity: 0, rotation: spin, duration: 0.4, ease: 'power2.in' }, i * 0.015);
           return;
         }
-        // out of the boxes: each box releases its chips as its lid opens, one after another; a chip pops up out
-        // of the box with a little spin, then glides to its place in the panel
+        // a fountain: the open boxes spurt their chips straight up all at once, they fan out above the panel and
+        // fall into their places along an arc, like drops
         const j = (nth[id] = (nth[id] ?? -1) + 1);
-        const start = byBox(chip) * 0.12 + j * 0.09;
-        const lift = (70 + rnd() * 50) / k;
-        tl!.fromTo(chip, { x: at.x, y: at.y, scale: 0.25, opacity: 0, rotation: spin }, { x: at.x * 0.85, y: at.y - lift, scale: 0.75, opacity: 1, rotation: spin / 2, duration: 0.38, ease: 'power2.out' }, start)
-          .to(chip, { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.65, ease: 'power3.inOut' }, '>');
+        const start = j * 0.1;
+        const apexX = at.x * 0.45 + (rnd() - 0.5) * 140 / k;
+        const apexY = -(70 + rnd() * 90) / k; // above its slot: it falls into place
+        const rise = 0.5 + rnd() * 0.1;
+        const fall = 0.55;
+        tl!.fromTo(chip, { x: at.x, y: at.y, scale: 0.3, opacity: 0, rotation: spin }, { opacity: 1, duration: 0.12, ease: 'none' }, start)
+          .to(chip, { x: apexX, duration: rise, ease: 'sine.out' }, start)
+          .to(chip, { y: apexY, scale: 0.85, rotation: spin / 2, duration: rise, ease: 'power2.out' }, start)
+          .to(chip, { x: 0, duration: fall, ease: 'sine.in' }, start + rise)
+          .to(chip, { y: 0, scale: 1, rotation: 0, duration: fall, ease: 'power2.in' }, start + rise);
       });
       const p = plaque();
       if (p) tl.fromTo(p, { opacity: into ? 1 : 0 }, { opacity: into ? 0 : 1, duration: 0.3 }, into ? 0 : '>');

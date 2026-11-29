@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { Truck } from './Truck';
 import { createDirector, FALL_ASLEEP, JUMP, leapPath, type Director } from './director';
 import { layout } from '../../world/layout';
+import { ROOF_SEAT } from './roof';
 import { mulberry32 } from '../../shared/lib/random';
 import { Headlight } from './Headlight';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
@@ -77,6 +78,8 @@ describe('director', () => {
     director.finishScene();
     expect(root.querySelector<HTMLElement>('[data-part="cat-host"]')!.dataset.place).toBe('roof');
     expect(visible(root, 'cargo-react')).toEqual(['open']);
+    // the HTML box sits under the JavaScript box: it stays shut
+    expect(visible(root, 'cargo-html')).toEqual(['closed']);
   });
 
   it('starts the skills arrival from the boxes: the cat jumps, it does not appear on the roof', () => {
@@ -251,9 +254,9 @@ describe('director', () => {
     const mid = (k: string) => c[k].x + c[k].w / 2;
     const up = leapPath(true);
     expect(up.from + mid('jump')).toBeCloseTo(mid('crouch'), 3);
-    expect(up.to + mid('jump')).toBeCloseTo(205 + mid('land-start'), 3);
+    expect(up.to + mid('jump')).toBeCloseTo(ROOF_SEAT.dx + mid('land-start'), 3);
     const down = leapPath(false); // mirrored: the offsets turn around
-    expect(down.from).toBeCloseTo(205 - (mid('crouch') - mid('jump')), 3);
+    expect(down.from).toBeCloseTo(ROOF_SEAT.dx - (mid('crouch') - mid('jump')), 3);
     expect(down.to).toBeCloseTo(-(mid('land-start') - mid('jump')), 3);
   });
 

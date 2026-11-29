@@ -34,7 +34,8 @@ describe('content data', () => {
   });
 
   it('every tag has a box to fly out of in the skills scene', () => {
-    for (const tg of skillGroups.flatMap((g) => g.tags)) expect(['html', 'css', 'js', 'react', 'git']).toContain(BOX_OF_TAG[tg.id]);
+    // the HTML box sits under the JavaScript box and stays shut: no chip comes out of it
+    for (const tg of skillGroups.flatMap((g) => g.tags)) expect(['css', 'js', 'react', 'git']).toContain(BOX_OF_TAG[tg.id]);
   });
 
   it('gives a film three shots and every other device one', () => {
