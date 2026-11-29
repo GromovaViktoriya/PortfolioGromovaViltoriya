@@ -3,29 +3,32 @@ import { gazeFrame } from './gaze';
 
 // dx, dy: cursor minus head in screen px (y grows downwards)
 describe('gazeFrame', () => {
-  it('looks ahead when the cursor is ahead of the truck', () => {
-    expect(gazeFrame('driver', 300, 20, null)).toBe('idle');
-    expect(gazeFrame('cat', 300, 20, null)).toBe('idle');
-  });
-  it('looks up-ahead, straight up, back, down — each with its own pose', () => {
-    expect(gazeFrame('driver', 200, -200, null)).toBe('look-side-up');
-    expect(gazeFrame('driver', 0, -300, null)).toBe('look-up');
-    expect(gazeFrame('cat', 0, -300, null)).toBe('look-up');
-    expect(gazeFrame('driver', -300, 0, null)).toBe('look-back');
-    expect(gazeFrame('cat', -300, 0, null)).toBe('look-back');
-    expect(gazeFrame('driver', 0, 300, null)).toBe('look-down');
-    expect(gazeFrame('cat', 0, 300, null)).toBe('look-down');
-  });
-  it('turns to the viewer when the cursor is on the character or low and ahead', () => {
-    expect(gazeFrame('driver', 10, 10, null)).toBe('turn');
-    expect(gazeFrame('cat', 10, 10, null)).toBe('turn-front');
-    expect(gazeFrame('driver', 200, 200, null)).toBe('turn');
-  });
+  for (const actor of ['driver', 'cat'] as const) {
+    it(`${actor}: looks ahead, up, back or down — only those four`, () => {
+      expect(gazeFrame(actor, 300, 20, null)).toBe('idle');
+      expect(gazeFrame(actor, 0, -300, null)).toBe('look-up');
+      expect(gazeFrame(actor, 200, -250, null)).toBe('look-up');
+      expect(gazeFrame(actor, -300, 0, null)).toBe('look-back');
+      expect(gazeFrame(actor, 0, 300, null)).toBe('look-down');
+      expect(gazeFrame(actor, 200, 250, null)).toBe('look-down');
+    });
+
+    it(`${actor}: never turns to the viewer, even with the cursor right on it`, () => {
+      const seen = new Set<string>();
+      for (let deg = 0; deg < 360; deg += 5) {
+        for (const r of [10, 50, 300]) {
+          const a = (deg * Math.PI) / 180;
+          seen.add(gazeFrame(actor, Math.cos(a) * r, -Math.sin(a) * r, null));
+        }
+      }
+      expect([...seen].sort()).toEqual(['idle', 'look-back', 'look-down', 'look-up']);
+    });
+  }
+
   it('keeps the current pose near a sector edge, so the head does not flicker', () => {
-    // 25° is the edge between ahead and up-ahead for the driver: 28° would switch, but not from 'idle' with the margin
     const a = (deg: number) => [Math.cos((deg * Math.PI) / 180) * 300, -Math.sin((deg * Math.PI) / 180) * 300] as const;
-    expect(gazeFrame('driver', ...a(28), null)).toBe('look-side-up');
-    expect(gazeFrame('driver', ...a(28), 'idle')).toBe('idle');
-    expect(gazeFrame('driver', ...a(40), 'idle')).toBe('look-side-up');
+    expect(gazeFrame('driver', ...a(48), null)).toBe('look-up');
+    expect(gazeFrame('driver', ...a(48), 'idle')).toBe('idle');
+    expect(gazeFrame('driver', ...a(60), 'idle')).toBe('look-up');
   });
 });
