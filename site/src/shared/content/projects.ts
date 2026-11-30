@@ -8,7 +8,7 @@ export type DeviceKind = 'laptop' | 'phone' | 'film';
  * `videos`: a screen recording per window (path without extension: .webm, .mp4 and -poster.webp next to it), played
  * in place of the screenshot.
  */
-export interface Device { kind: DeviceKind; shots: string[]; videos?: string[]; l: number; t: number; w: number; r?: number; z?: number }
+export interface Device { kind: DeviceKind; shots: string[]; videos?: string[]; l: number; t: number; w: number; r?: number; z?: number; /** false: keep the mock's own left-facing view (phones and laptops face right by default) */ faceRight?: boolean }
 /** A decorative sticker in the same media box. */
 /** `edge`: on wide frames it may sit left of the media box, but never closer than 12px to the window's edge. */
 export interface Decor { src: string; l: number; t: number; w: number; coin?: boolean; edge?: boolean }
@@ -64,7 +64,8 @@ export const projects: Project[] = [
     plateWidth: 84,
     devices: [
       { kind: 'laptop', shots: [s.tmdb1], videos: [v('tmdb/tmdb-laptop')], l: 0, t: 30, w: 480 },
-      { kind: 'phone', shots: [s.tmdb2], videos: [v('tmdb/tmdb-phone')], l: 438, t: 24, w: 172, z: 2 },
+      // turned toward the viewer and tucked behind the laptop
+      { kind: 'phone', shots: [s.tmdb2], videos: [v('tmdb/tmdb-phone')], l: 438, t: 24, w: 172, z: 0, faceRight: false },
       { kind: 'film', shots: [s.tmdb3, s.tmdb4, s.tmdb5], l: 0, t: 392, w: 630, z: 3 },
     ],
     extras: [],

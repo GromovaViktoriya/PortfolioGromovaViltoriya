@@ -45,7 +45,7 @@ export const DeviceMock = ({ device }: { device: Device }) => {
   const reduced = useReduced();
   const m = MOCKS[device.kind];
   const H = device.w * m.ar;
-  const flip = device.kind !== 'film';
+  const flip = device.kind !== 'film' && device.faceRight !== false;
   const windows = flip ? m.windows.map(mirrorQuad) : m.windows;
   return (
     <div
