@@ -40,23 +40,19 @@ export const CityLights = ({ innerRef }: { innerRef: Ref<SVGSVGElement> }) => {
     <svg ref={innerRef} className={css.city} aria-hidden="true" viewBox={`${x0} ${y0} ${w} ${h}`} style={{ left: x0, top: y0, width: w, height: h }}>
       <defs>
         <radialGradient id="city-glow">
-          <stop offset="0" stopColor="#fff1cc" stopOpacity="1" />
-          <stop offset="0.3" stopColor="#ffd27a" stopOpacity="0.85" />
-          <stop offset="1" stopColor="#ffa24a" stopOpacity="0" />
+          <stop offset="0" stopColor="#ffe9b0" stopOpacity="0.9" />
+          <stop offset="0.45" stopColor="#ffc461" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#ff9a3c" stopOpacity="0" />
         </radialGradient>
       </defs>
       {bands.map((band, b) => (
         <g key={b} data-band={b} style={{ opacity: `var(--on-${b}, 0)` }}>
           {band.map(({ l, i }) => (
-            <circle
-              key={i}
-              cx={l.x}
-              cy={l.y}
-              r={Math.max(2.6, l.r * 2.2)}
-              fill="url(#city-glow)"
-              className={reduced ? undefined : `${css.twinkle} ${css[`t${look[i].group}`]} ${look[i].sparkle ? css.sparkle : ''}`}
-              style={reduced ? undefined : { animationDelay: `${look[i].delay}s` }}
-            />
+            <g key={i} className={reduced ? undefined : `${css.twinkle} ${css[`t${look[i].group}`]} ${look[i].sparkle ? css.sparkle : ''}`} style={reduced ? undefined : { animationDelay: `${look[i].delay}s` }}>
+              {/* a soft warm halo and a crisp bright point in the middle */}
+              <circle cx={l.x} cy={l.y} r={Math.max(1.6, l.r * 1.15)} fill="url(#city-glow)" />
+              <circle cx={l.x} cy={l.y} r={0.55} fill="#fffbea" />
+            </g>
           ))}
         </g>
       ))}

@@ -41,6 +41,14 @@ describe('characterStateAt after the skills scene has played', () => {
   });
 });
 
+describe('arriving at skills from the finale side', () => {
+  it('keeps the cat on the roof at the stop until the truck settles (no teleport to the boxes)', () => {
+    expect(characterStateAt(6200, null, false, { skillsDone: true, onRoof: true })).toEqual({ cat: 'roof-sit', boxesOpen: false });
+    expect(characterStateAt(6200, null, false, { onRoof: false })).toEqual({ cat: 'boxes', boxesOpen: false });
+    expect(characterStateAt(6100, null, true, { onRoof: true })).toEqual({ cat: 'boxes', boxesOpen: false });
+  });
+});
+
 describe('planChange', () => {
   const boxes = { cat: 'boxes', boxesOpen: false } as const;
   const skills = { cat: 'roof-sit', boxesOpen: true } as const;

@@ -434,4 +434,25 @@ describe('director', () => {
     expect(boxFrames.has('open')).toBe(false);
   });
 
+
+  it('driving back from the finale to skills, the cat stays on the roof — no teleport to the boxes and back up', () => {
+    setup();
+    park(420, 'hero');
+    park(6200, 'skills');
+    director.finishScene();
+    park(11250, 'contact');
+    director.finishScene();
+    park(9000, null);
+    director.finishScene();
+    const seen = new Set<string>();
+    const host = root.querySelector<HTMLElement>('[data-part="cat-host"]')!;
+    const mo = new MutationObserver(() => seen.add(host.dataset.place!));
+    mo.observe(host, { attributes: true });
+    director.tick(6200, 'skills', now); // arrives, not settled yet
+    park(6200, 'skills');
+    director.finishScene();
+    mo.disconnect();
+    expect(host.dataset.place).toBe('roof');
+    expect(seen.has('boxes')).toBe(false);
+  });
 });

@@ -293,7 +293,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     else if (settledStop !== prevSettled && (settledStop === 'contact' || prevSettled === 'contact') && !reversing) pose('driver', restFrame('driver'));
     if (settledStop === null) releaseGaze();
     // open boxes mean the scene has played; while the truck still stands at skills they stay open
-    const target = state.boxesOpen && settledStop === 'skills' ? state : characterStateAt(lastX, settledStop, moving, { skillsDone: skillsDone || state.boxesOpen });
+    const target = state.boxesOpen && settledStop === 'skills' ? state : characterStateAt(lastX, settledStop, moving, { skillsDone: skillsDone || state.boxesOpen, onRoof: state.cat === 'roof-ride' || state.cat === 'roof-sit' });
     const toSettled = settledStop !== null;
     if (target.cat === state.cat && target.boxesOpen === state.boxesOpen) {
       queue.length = 0;

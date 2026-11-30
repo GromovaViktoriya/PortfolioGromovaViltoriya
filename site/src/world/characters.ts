@@ -22,10 +22,12 @@ const skillsX = STOPS.find((s) => s.id === 'skills')!.truckX;
  * plays once per visit: after it (`skillsDone`) the boxes stay shut. The cat still rides the roof only from the
  * skills stop on — before it, it has to be back on the boxes to fit under the tunnel arch.
  */
-export const characterStateAt = (truckX: number, settledStop: StopId | null, moving: boolean, { skillsDone = false } = {}): CharacterState => {
+export const characterStateAt = (truckX: number, settledStop: StopId | null, moving: boolean, { skillsDone = false, onRoof = false } = {}): CharacterState => {
   if (settledStop === 'contact') return { cat: 'sleep', boxesOpen: false };
   if (settledStop === 'skills') return { cat: 'roof-sit', boxesOpen: !skillsDone };
-  // at the skills stop itself the cat waits on the boxes until the truck has settled there
+  // at the skills stop itself the cat keeps its place until the truck has settled there (from the tunnel it waits
+  // on the boxes, coming back from the finale it stays on the roof)
+  if (truckX === skillsX && onRoof) return { cat: moving ? 'roof-ride' : 'roof-sit', boxesOpen: false };
   if (truckX <= skillsX) return { cat: 'boxes', boxesOpen: false };
   return { cat: moving ? 'roof-ride' : 'roof-sit', boxesOpen: false };
 };

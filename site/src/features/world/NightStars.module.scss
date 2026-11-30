@@ -36,5 +36,37 @@
     border-radius: 50%;
     background: var(--night-ink);
     opacity: 0.6;
+    box-shadow: 0 0 4px rgb(255 244 214 / 0.6);
+    animation: twinkle 4.6s ease-in-out infinite alternate;
   }
+}
+
+/* the dust of tiny stars: most barely there, each breathing at its own pace (NightStars.tsx) */
+.dust {
+  position: absolute;
+  inset: 0;
+
+  span {
+    --dim: 0.4;
+    position: absolute;
+    border-radius: 50%;
+    background: #fff6df;
+    animation: twinkle-dust 4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes twinkle {
+  from { opacity: 0.35; }
+  to { opacity: 0.85; }
+}
+
+@keyframes twinkle-dust {
+  from { opacity: calc(var(--dim) * 0.25); }
+  to { opacity: calc(var(--dim) + 0.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stars span,
+  .dust span { animation: none; }
+  .dust span { opacity: var(--dim); }
 }
