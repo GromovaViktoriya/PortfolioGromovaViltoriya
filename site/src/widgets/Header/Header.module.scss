@@ -75,25 +75,20 @@
   &[aria-current] { font-weight: 750; }
   cursor: pointer;
 
-  > span:last-child {
-    text-decoration: underline 1.5px transparent;
-    text-underline-offset: 5px;
-    transition: text-decoration-color 150ms ease;
-  }
   &:active .dot { transform: scale(0.9); }
 }
 
-/* hovering a stop on the route: its dot grows and fills with lavender, the name gets an underline */
+/* hovering a stop on the route: its dot grows a little and gets a soft ring */
 @media (hover: hover) and (pointer: fine) {
-  .route button:hover .dot { transform: scale(1.25); background: var(--lavender); }
-  .route button:hover > span:last-child { text-decoration-color: currentColor; }
+  .route button:hover .dot { transform: scale(1.2); box-shadow: 0 0 0 4px rgb(118 86 158 / 0.22); }
+  [data-theme='night'] .route button:hover .dot { box-shadow: 0 0 0 4px rgb(197 170 235 / 0.28); }
   .brand:hover .logo { transform: rotate(-8deg) scale(1.06); }
 }
 
 .dot {
   position: relative;
   z-index: 1;
-  transition: transform 150ms var(--ease-ui), background-color 150ms ease;
+  transition: transform 160ms var(--ease-ui), box-shadow 160ms ease;
   width: 15px;
   height: 15px;
   border: 1.5px solid currentColor;
@@ -195,7 +190,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dot, .logo, .route button > span:last-child { transition: none; }
+  .dot, .logo { transition: none; }
   .route button:hover .dot, .brand:hover .logo { transform: none; }
   .quick, .cv, .locale button { transition: none; }
   .quick:active, .cv:active, .locale button:active { transform: none; }

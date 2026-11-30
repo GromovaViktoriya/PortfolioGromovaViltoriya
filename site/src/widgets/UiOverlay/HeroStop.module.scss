@@ -101,3 +101,8 @@
 @media (max-width: 359px) {
   .flow .star { top: -40px; right: 3%; }
 }
+
+/* narrow ride windows: the floating star stays clear of the scroll hint above it */
+@media (max-width: 1200px) and (min-width: 1024px) and (min-height: 701px) {
+  .content:not(.flow) .star { top: -16px; }
+}

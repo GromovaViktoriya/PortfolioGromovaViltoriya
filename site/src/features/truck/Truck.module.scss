@@ -41,3 +41,16 @@
   background: linear-gradient(90deg, rgb(255 244 205 / 1), rgb(255 226 140 / 0.6) 55%, rgb(255 226 140 / 0));
   clip-path: inherit;
 }
+
+/* the sleeping cat breathes: its back rises and falls a little, anchored on the boxes */
+[data-actor='cat'] > [data-frame='sleeping'] {
+  transform-origin: 50% 100%;
+  animation: cat-breathe 3.2s ease-in-out infinite;
+}
+@keyframes cat-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  45% { transform: scale(1.012, 1.045); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-actor='cat'] > [data-frame='sleeping'] { animation: none; }
+}
