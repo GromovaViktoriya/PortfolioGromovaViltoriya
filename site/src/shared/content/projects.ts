@@ -4,7 +4,11 @@ export type ProjectId = 'ritm' | 'tmdb' | 'catch';
 export type DeviceKind = 'laptop' | 'phone' | 'film';
 
 /** A device mock in the presentation media box (640×560 at 1440×900), px. */
-export interface Device { kind: DeviceKind; shots: string[]; l: number; t: number; w: number; r?: number; z?: number }
+/**
+ * `videos`: a screen recording per window (path without extension: .webm, .mp4 and -poster.webp next to it), played
+ * in place of the screenshot.
+ */
+export interface Device { kind: DeviceKind; shots: string[]; videos?: string[]; l: number; t: number; w: number; r?: number; z?: number }
 /** A decorative sticker in the same media box. */
 /** `edge`: on wide frames it may sit left of the media box, but never closer than 12px to the window's edge. */
 export interface Decor { src: string; l: number; t: number; w: number; coin?: boolean; edge?: boolean }
@@ -30,6 +34,9 @@ const s = ui.projects.shot;
 const c = ui.projects.catch;
 
 /** Values from `P` in docs/superpowers/specs/2026-11-26-stage-b/mockup-kit2.html. */
+/** A screen recording in assets-build/videos (synced to /assets/videos). */
+const v = (name: string): string => `/assets/videos/${name}`;
+
 export const projects: Project[] = [
   {
     id: 'ritm',
@@ -38,9 +45,9 @@ export const projects: Project[] = [
     plate: ui.gallery.plate.ritm,
     plateWidth: 84,
     devices: [
-      { kind: 'phone', shots: [s.ritm1], l: 10, t: 110, w: 225, r: -6 },
-      { kind: 'phone', shots: [s.ritm3], l: 400, t: 110, w: 225, r: 6 },
-      { kind: 'phone', shots: [s.ritm2], l: 182, t: 8, w: 272, z: 2 },
+      { kind: 'phone', shots: [s.ritm1], videos: [v('ritm/ritm-workout')], l: 10, t: 110, w: 225, r: -6 },
+      { kind: 'phone', shots: [s.ritm3], videos: [v('ritm/ritm-progress')], l: 400, t: 110, w: 225, r: 6 },
+      { kind: 'phone', shots: [s.ritm2], videos: [v('ritm/ritm-home')], l: 182, t: 8, w: 272, z: 2 },
     ],
     extras: [],
     decor: ui.projects.decor.ritm,
@@ -56,8 +63,8 @@ export const projects: Project[] = [
     plate: ui.gallery.plate.tmdb,
     plateWidth: 84,
     devices: [
-      { kind: 'laptop', shots: [s.tmdb1], l: 0, t: 30, w: 480 },
-      { kind: 'phone', shots: [s.tmdb2], l: 438, t: 24, w: 172, z: 2 },
+      { kind: 'laptop', shots: [s.tmdb1], videos: [v('tmdb/tmdb-laptop')], l: 0, t: 30, w: 480 },
+      { kind: 'phone', shots: [s.tmdb2], videos: [v('tmdb/tmdb-phone')], l: 438, t: 24, w: 172, z: 2 },
       { kind: 'film', shots: [s.tmdb3, s.tmdb4, s.tmdb5], l: 0, t: 392, w: 630, z: 3 },
     ],
     extras: [],
@@ -75,7 +82,7 @@ export const projects: Project[] = [
     plateWidth: 121,
     // the laptop faces right (DeviceMock flips it): the runners race along the top of its lid to the flag at the
     // lid's far corner; it sits a little left, so the Google coin keeps a small gap from its base
-    devices: [{ kind: 'laptop', shots: [s.catch1], l: -30, t: 50, w: 600 }],
+    devices: [{ kind: 'laptop', shots: [s.catch1], videos: [v('catch/catch-laptop')], l: -30, t: 50, w: 600 }],
     extras: [
       { src: c.dust, l: 38, t: 30, w: 70 },
       { src: c.boy, l: 102, t: -26, w: 72 },
