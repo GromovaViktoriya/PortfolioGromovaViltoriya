@@ -1,3 +1,20 @@
+/** How far around a stop (world px) a dragged truck stays put, and where it catches up with the pointer again. */
+const HOLD = 110;
+const RELEASE = 330;
+
+/**
+ * Maps where the pointer drags the truck to where it goes: within HOLD of a stop it stays at the stop (easy to
+ * land on, hard to overshoot), then it catches up gradually and from RELEASE on follows the pointer exactly.
+ */
+export const stickyStops = (stops: number[]) => (x: number): number => {
+  for (const s of stops) {
+    const d = x - s;
+    const a = Math.abs(d);
+    if (a < RELEASE) return s + Math.sign(d) * Math.max(0, a - HOLD) * (RELEASE / (RELEASE - HOLD));
+  }
+  return x;
+};
+
 /** A press that moves less than this is a click (the finale's headlight button), not a drag. */
 const DRAG_PX = 6;
 

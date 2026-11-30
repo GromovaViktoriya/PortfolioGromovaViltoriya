@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOCKS, quadMatrix, type Quad } from './mockGeometry';
+import { MOCKS, mirrorQuad, quadMatrix, type Quad } from './mockGeometry';
 
 const apply = (m: string, u: number, v: number) => {
   const n = m.slice('matrix3d('.length, -1).split(',').map(Number);
@@ -25,5 +25,12 @@ describe('quadMatrix', () => {
     const [tx, ty] = apply(mat, m.sw, 0);
     expect(tx).toBeCloseTo(q[1][0], 0);
     expect(ty).toBeCloseTo(q[1][1], 0);
+  });
+});
+
+describe('mirrorQuad', () => {
+  it('mirrors a screen window left-right and keeps the corners in TL, TR, BR, BL order (the screenshot stays readable)', () => {
+    const q: Quad = [[0.2, 0.1], [0.9, 0.05], [0.8, 0.9], [0.1, 0.95]];
+    expect(mirrorQuad(q)).toEqual([[0.1, 0.05], [0.8, 0.1], [0.9, 0.95], [0.2, 0.9]].map(([x, y]) => [+x.toFixed(6), y]));
   });
 });

@@ -455,4 +455,15 @@ describe('director', () => {
     expect(host.dataset.place).toBe('roof');
     expect(seen.has('boxes')).toBe(false);
   });
+
+  it('the cat on the boxes also faces back while the truck reverses', () => {
+    setup();
+    park(2000, null);
+    const cat = root.querySelector<HTMLElement>('[data-actor="cat"]')!;
+    for (let i = 1; i <= 5; i++) { now += 16; director.tick(2000 - i * 20, null, now); }
+    expect(gsap.getProperty(cat, 'scaleX')).toBe(-1);
+    now += 400;
+    vi.advanceTimersByTime(400);
+    expect(gsap.getProperty(cat, 'scaleX')).toBe(1);
+  });
 });

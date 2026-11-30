@@ -11,13 +11,16 @@ import { nightAmount, nightFilter, skyAt, skyGradient } from '../../world/sky';
 import { GALLERY_SLOTS, POSTER, litPoster } from '../../world/gallery';
 import { applyGeometry, type StageRefs } from './applyGeometry';
 import { rideStore } from '../../shared/ride/rideStore';
-import { notifyRideRefresh, registerRide } from '../../shared/ride/rideControl';
+import { notifyRideRefresh, registerRide, rideStatus } from '../../shared/ride/rideControl';
+import { createArrowDrive } from '../../features/truck/arrowDrive';
 import { createDirector } from '../../features/truck/director';
 import { CITY_BANDS, cityBandLevel } from '../../world/city';
 import { createCloudDrift } from '../../features/world/cloudDrift';
-import { createTruckDrag } from '../../features/truck/truckDrag';
+import { createTruckDrag, stickyStops } from '../../features/truck/truckDrag';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+// every visit starts the ride at the beginning: ScrollTrigger must not restore a remembered scroll position
+ScrollTrigger.clearScrollMemory('manual');
 
 /** The truck drives in only on the first ride of a page load (not after switching back from Quick view). */
 let introPlayed = false;
@@ -57,6 +60,8 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
       const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       const director = refs.truck.current ? createDirector(refs.truck.current, { reduced: reducedMotion }) : null;
       const clouds = refs.clouds.current ? createCloudDrift(refs.clouds.current, { reduced: reducedMotion }) : null;
+      const stopArrows = createArrowDrive({ scrollBy: (px) => window.scrollBy({ top: px, behavior: 'instant' }), enabled: () => !rideStatus().locked });
+      const sticky = stickyStops(STOPS.map((st) => st.truckX));
       const truckBody = refs.truck.current?.querySelector<HTMLElement>('[data-part="truck-body"]') ?? null;
       const drag = createTruckDrag({
         hit: () => truckBody?.getBoundingClientRect() ?? null,
@@ -65,7 +70,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         moveTo: (x) => {
           const st = tween.scrollTrigger;
           if (!st) return;
-          const clamped = Math.min(STOPS[STOPS.length - 1].truckX, Math.max(STOPS[0].truckX, x));
+          const clamped = Math.min(STOPS[STOPS.length - 1].truckX, Math.max(STOPS[0].truckX, sticky(x)));
           window.scrollTo({ top: st.start + progressAtTruckX(route, clamped) * (st.end - st.start), behavior: 'instant' });
         },
       });
@@ -171,6 +176,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         director?.destroy();
         clouds?.destroy();
         drag.destroy();
+        stopArrows();
         registerRide(null);
         tween.kill();
       };

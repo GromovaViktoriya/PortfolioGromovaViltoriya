@@ -53,3 +53,12 @@ export const quadMatrix = (q: Quad, sw: number, sh: number, grow = 0.012): strin
   const e = y3 - y0 + h * y3;
   return `matrix3d(${[a / sw, d / sw, 0, g / sw, b / sh, e / sh, 0, h / sh, 0, 0, 1, 0, x0, y0, 0, 1].map(num).join(',')})`;
 };
+
+/**
+ * The same screen window on the mock flipped left-right: its corners mirror and swap sides, so they stay in
+ * TL, TR, BR, BL order and the screenshot warped onto them is not mirrored.
+ */
+export const mirrorQuad = ([tl, tr, br, bl]: Quad): Quad => {
+  const m = ([x, y]: [number, number]): [number, number] => [+(1 - x).toFixed(6), y];
+  return [m(tr), m(tl), m(bl), m(br)];
+};

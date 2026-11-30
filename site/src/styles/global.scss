@@ -27,3 +27,13 @@ button { font: inherit; }
 html[data-truck-hover] { cursor: grab; }
 html[data-truck-drag],
 html[data-truck-drag] * { cursor: grabbing !important; user-select: none; }
+
+/* star stickers float a little in the air (shared/ui/Sticker.tsx); `translate` leaves their own rotation alone */
+img[data-float] { animation: star-float 3.2s ease-in-out infinite alternate; }
+@keyframes star-float {
+  from { translate: 0 0; }
+  to { translate: 0 -5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  img[data-float] { animation: none; }
+}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createTruckDrag } from './truckDrag';
+import { createTruckDrag, stickyStops } from './truckDrag';
 
 const down = (x: number, y: number) => document.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, bubbles: true, button: 0 }));
 const move = (x: number, y: number) => document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true }));
@@ -50,5 +50,16 @@ describe('dragging the truck', () => {
     down(800, 100);
     move(900, 100);
     expect(moveTo).not.toHaveBeenCalled();
+  });
+
+  it('a stop holds a dragged truck for a while, then lets it go smoothly', () => {
+    const at = stickyStops([6200]);
+    expect(at(6200)).toBe(6200);
+    expect(at(6290)).toBe(6200); // still held
+    expect(at(6100)).toBe(6200);
+    expect(at(6600)).toBeCloseTo(6600, 5); // far away: follows the pointer
+    expect(at(5800)).toBeCloseTo(5800, 5);
+    let prev = at(5800);
+    for (let x = 5801; x <= 6600; x++) { const v = at(x); expect(v).toBeGreaterThanOrEqual(prev); expect(v - prev).toBeLessThan(2); prev = v; }
   });
 });

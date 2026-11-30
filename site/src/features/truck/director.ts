@@ -125,14 +125,16 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   /** the truck drives backwards: Viktoriya looks back over her shoulder */
   let reversing = false;
   /**
-   * Holding on to the roof, the cat faces the way the truck drives: mirrored about the middle of its paws while
+   * Holding on to the roof or sitting on the boxes, the cat faces the way the truck drives: mirrored about the middle of its paws while
    * reversing, so the paws stay on the same bit of roof.
    */
   const catStack = root.querySelector<HTMLElement>('[data-actor="cat"]')!;
   const MIRROR_X = (HOLD_PAWS.hind.x + HOLD_PAWS.front.x) / 2;
   const syncCatFacing = () => {
-    const left = reversing && state.cat === 'roof-ride' && !scene;
-    gsap.set(catStack, { scaleX: left ? -1 : 1, transformOrigin: `${MIRROR_X}px 0px` });
+    const onBoxes = state.cat === 'boxes';
+    const left = reversing && (state.cat === 'roof-ride' || onBoxes) && !scene;
+    // holding on: mirrored about the paws; sitting on the boxes: about the middle of the sitting cat
+    gsap.set(catStack, { scaleX: left ? -1 : 1, transformOrigin: onBoxes ? CAT_AXIS : `${MIRROR_X}px 0px` });
   };
   const setReversing = (on: boolean) => {
     if (on === reversing) return;
