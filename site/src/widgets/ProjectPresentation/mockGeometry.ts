@@ -11,6 +11,7 @@ export type Quad = [[number, number], [number, number], [number, number], [numbe
 export const MOCKS: Record<DeviceKind, { img: string; ar: number; sw: number; sh: number; windows: Quad[] }> = {
   laptop: { img: ui.projects.mock.laptop, ar: 0.7, sw: 1000, sh: 625, windows: [[[0.2047, 0.0728], [0.9622, 0.065], [0.9239, 0.7601], [0.1665, 0.7494]]] },
   phone: { img: ui.projects.mock.phone, ar: 1024 / 520, sw: 400, sh: 867, windows: [[[0.1999, 0.04], [0.9031, 0.0337], [0.7414, 0.9559], [0.0482, 0.9345]]] },
+  phoneFront: { img: ui.projects.mock['phone-front'], ar: 884 / 465, sw: 400, sh: 867, windows: [[[0.0705, 0.0353], [0.8757, 0.0353], [0.8757, 0.9533], [0.0705, 0.9533]]] },
   film: {
     img: ui.projects.mock.film,
     ar: 0.284,

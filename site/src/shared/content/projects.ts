@@ -1,7 +1,8 @@
 import { ui } from '../assets/ui';
 
 export type ProjectId = 'ritm' | 'tmdb' | 'catch';
-export type DeviceKind = 'laptop' | 'phone' | 'film';
+/** `phoneFront`: the phone turned straight to the viewer (scripts/build-phone-front.py). */
+export type DeviceKind = 'laptop' | 'phone' | 'phoneFront' | 'film';
 
 /** A device mock in the presentation media box (640×560 at 1440×900), px. */
 /**
@@ -64,8 +65,8 @@ export const projects: Project[] = [
     plateWidth: 84,
     devices: [
       { kind: 'laptop', shots: [s.tmdb1], videos: [v('tmdb/tmdb-laptop')], l: 0, t: 30, w: 480 },
-      // turned toward the viewer and tucked behind the laptop
-      { kind: 'phone', shots: [s.tmdb2], videos: [v('tmdb/tmdb-phone')], l: 438, t: 24, w: 172, z: 0, faceRight: false },
+      // straight to the viewer, tucked behind the laptop
+      { kind: 'phoneFront', shots: [s.tmdb2], videos: [v('tmdb/tmdb-phone')], l: 442, t: 30, w: 160, z: 0 },
       { kind: 'film', shots: [s.tmdb3, s.tmdb4, s.tmdb5], l: 0, t: 392, w: 630, z: 3 },
     ],
     extras: [],

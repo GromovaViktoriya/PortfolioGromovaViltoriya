@@ -23,7 +23,7 @@ export const ui = {
     frame: uiUrl('gallery/frame.webp'),
   },
   projects: {
-    mock: each(['laptop', 'phone', 'film'] as const, (k) => `projects/mock-${k}.webp`),
+    mock: each(['laptop', 'phone', 'phone-front', 'film'] as const, (k) => `projects/mock-${k}.webp`),
     shot: each(
       ['ritm1', 'ritm2', 'ritm3', 'tmdb1', 'tmdb2', 'tmdb3', 'tmdb4', 'tmdb5', 'catch1'] as const,
       (k) => `projects/shot-${k}.webp`,
