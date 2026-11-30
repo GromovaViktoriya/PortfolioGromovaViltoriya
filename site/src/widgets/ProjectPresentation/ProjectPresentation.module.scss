@@ -74,7 +74,7 @@
   width: 640px;
   height: 560px;
   z-index: 1;
-  animation: rise 420ms var(--ease-ui) both;
+  animation: rise 320ms var(--ease-ui) both;
 }
 
 .coinShadow {
@@ -96,7 +96,8 @@
   top: 190px;
   width: 600px;
   z-index: 2;
-  animation: rise 420ms 80ms var(--ease-ui) both;
+  /* the copy (title, text) only fades in: a rising title reads as a jump */
+  animation: fadeIn 260ms 60ms var(--ease-ui) both;
 
   &::before {
     content: '';
@@ -344,7 +345,7 @@
 
 @keyframes fadeIn { from { opacity: 0; } }
 @keyframes fadeOut { to { opacity: 0; } }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
 
 @media (prefers-reduced-motion: reduce) {
   .dialog[open], .dialog[data-closing], .stage, .body > *, .media, .copy { animation: none; }

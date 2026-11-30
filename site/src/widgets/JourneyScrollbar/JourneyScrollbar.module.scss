@@ -33,7 +33,7 @@
   border-radius: 999px;
   background: var(--journey-rail);
   pointer-events: none;
-  transition: background-color 400ms ease;
+  transition: background-color 250ms ease;
 }
 
 .fill {
@@ -41,7 +41,7 @@
   height: var(--journey-progress);
   border-radius: inherit;
   background: var(--journey-fill);
-  transition: background-color 400ms ease;
+  transition: background-color 250ms ease;
 }
 
 .input {

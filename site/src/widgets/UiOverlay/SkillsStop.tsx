@@ -52,8 +52,10 @@ const SkillsContent = ({ embedded }: { embedded: boolean }) => {
           <h3>{t.skills.practice}</h3>
         </div>
         <div className={css.note}>
-          {tag && <strong>{tag.label}: </strong>}
-          {(tag && t.skills.notes[tag.id]) ?? t.skills.groups[group.id].desc}
+          <span key={selected} className={css.noteIn}>
+            {tag && <strong>{tag.label}: </strong>}
+            {(tag && t.skills.notes[tag.id]) ?? t.skills.groups[group.id].desc}
+          </span>
         </div>
       </aside>
       <Burst anchor={plaque} corner="tr" dx={6} dy={2} angle={-40} className={css.plaqueBurst} />

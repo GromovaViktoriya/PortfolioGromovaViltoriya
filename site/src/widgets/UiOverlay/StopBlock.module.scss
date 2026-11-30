@@ -5,9 +5,9 @@
 
   :global([data-appear]) {
     opacity: 0;
-    transform: translateY(18px);
-    transition: opacity 450ms var(--ease-ui), transform 450ms var(--ease-ui);
-    transition-delay: calc(var(--i, 0) * 80ms);
+    transform: translateY(12px);
+    transition: opacity 320ms var(--ease-ui), transform 320ms var(--ease-ui);
+    transition-delay: calc(var(--i, 0) * 55ms);
   }
 
   a, button { pointer-events: auto; }
@@ -16,7 +16,7 @@
 .block:not([data-active]) {
   /* after the fade-out, hide everything (decor outside [data-appear] too) */
   visibility: hidden;
-  transition: visibility 0s 450ms;
+  transition: visibility 0s 320ms;
 }
 
 .block[data-active] :global([data-appear]) {

@@ -103,7 +103,12 @@
   color: var(--ink);
   font: 700 15px/1.2 var(--font-ui);
   cursor: pointer;
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 120ms var(--ease-ui);
 
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not([aria-pressed='true']) { background: var(--lavender-soft); }
+  }
+  &:active { transform: scale(0.96); }
   &[aria-pressed='true'] { background: var(--lavender); box-shadow: 0 2px 0 var(--ink); }
   /* a 44px tall hit area around the 36px chip */
   &::after { content: ''; position: absolute; inset: -4px 0; }
@@ -215,3 +220,13 @@
 /* ride: the chips and «Практика» wait inside the closed boxes until the skills scene opens them (useChipFlight) */
 .host[data-chips='waiting'] .tag,
 .host[data-chips='waiting'] .practice { opacity: 0; }
+
+/* the «Практика» text swaps with a short fade when another chip is picked */
+.noteIn { animation: noteIn 180ms var(--ease-ui); }
+@keyframes noteIn { from { opacity: 0; transform: translateY(3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tag { transition: none; }
+  .tag:active { transform: none; }
+  .noteIn { animation: none; }
+}
