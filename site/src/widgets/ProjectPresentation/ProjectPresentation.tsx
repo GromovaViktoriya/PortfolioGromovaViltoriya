@@ -61,7 +61,14 @@ const Body = ({ project, embedded }: { project: Project; embedded: boolean }) =>
       <div className={css.media}>
         {project.devices.map((d, i) => <DeviceMock key={i} device={d} />)}
         {project.extras.map((e, i) => (
-          <Sticker key={i} src={e.src} width={e.w} style={{ left: e.l, top: e.t, zIndex: 4 }} />
+          <Sticker
+            key={i}
+            src={e.src}
+            width={e.w}
+            className={e.edge ? css.edgeDecor : undefined}
+            // the 1440 frame is centred and scaled by --k; the media box starts 70px into it: stay 12px inside the window
+            style={{ left: e.edge ? `max(${e.l}px, calc((12px - 50vw) / var(--k) + 650px))` : e.l, top: e.t, zIndex: 4, ...(e.edge ? { '--l': `${e.l}px` } : {}) } as CSSProperties}
+          />
         ))}
         {hasCoin && <i className={css.coinShadow} aria-hidden="true" />}
         {project.coinBars && (

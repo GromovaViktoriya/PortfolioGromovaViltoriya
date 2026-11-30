@@ -350,3 +350,6 @@
 @media (prefers-reduced-motion: reduce) {
   .dialog[open], .dialog[data-closing], .stage, .body > *, .media, .copy { animation: none; }
 }
+
+/* one column: the media box is laid out in the flow, so the decor keeps its own spot */
+.narrow .edgeDecor { left: var(--l) !important; }

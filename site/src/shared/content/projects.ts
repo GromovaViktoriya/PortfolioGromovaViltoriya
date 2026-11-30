@@ -6,7 +6,8 @@ export type DeviceKind = 'laptop' | 'phone' | 'film';
 /** A device mock in the presentation media box (640×560 at 1440×900), px. */
 export interface Device { kind: DeviceKind; shots: string[]; l: number; t: number; w: number; r?: number; z?: number }
 /** A decorative sticker in the same media box. */
-export interface Decor { src: string; l: number; t: number; w: number; coin?: boolean }
+/** `edge`: on wide frames it may sit left of the media box, but never closer than 12px to the window's edge. */
+export interface Decor { src: string; l: number; t: number; w: number; coin?: boolean; edge?: boolean }
 
 export interface Project {
   id: ProjectId;
@@ -82,7 +83,7 @@ export const projects: Project[] = [
       { src: c.girl, l: 253, t: -26, w: 74 },
       { src: c.flag, l: 401, t: -38, w: 97 },
       { src: c.google, l: 586, t: 372, w: 83, coin: true },
-      { src: ui.sticker.starGoldLarge, l: -58, t: 92, w: 46 },
+      { src: ui.sticker.starGoldLarge, l: -80, t: 92, w: 46, edge: true },
       { src: ui.sticker.starGoldLarge, l: 486, t: 128, w: 44 },
       { src: ui.sticker.starGoldSmall, l: 524, t: 178, w: 26 },
     ],
