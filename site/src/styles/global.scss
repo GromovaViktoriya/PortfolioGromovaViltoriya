@@ -47,7 +47,9 @@ button { font: inherit; }
 /* the ride's truck can be dragged along the road (features/truck/truckDrag.ts) */
 html[data-truck-hover] { cursor: var(--paw-grab, grab); }
 html[data-truck-drag],
-html[data-truck-drag] * { cursor: var(--paw-drop, grabbing) !important; user-select: none; }
+html[data-truck-drag] *,
+html[data-scroll-drag],
+html[data-scroll-drag] * { cursor: var(--paw-drop, grabbing) !important; user-select: none; }
 
 /* star stickers float a little in the air (shared/ui/Sticker.tsx); `translate` leaves their own rotation alone */
 img[data-float] { animation: star-float 3.2s ease-in-out infinite alternate; }

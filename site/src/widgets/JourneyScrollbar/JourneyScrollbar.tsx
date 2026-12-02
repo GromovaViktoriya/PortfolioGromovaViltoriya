@@ -5,6 +5,23 @@ import { rideStatus, subscribeRideStatus, isRideHeld } from '../../shared/ride/r
 import { ui } from '../../shared/assets/ui';
 import css from './JourneyScrollbar.module.scss';
 
+/**
+ * While the scrollbar's truck is held, the cursor is the paw's fist everywhere (global.scss, data-scroll-drag): a
+ * cursor set on the slider's thumb itself isn't kept by the browser during the drag.
+ */
+const grabTruck = (e: { pointerType: string }) => {
+  if (e.pointerType !== 'mouse') return;
+  const root = document.documentElement;
+  root.dataset.scrollDrag = '';
+  const release = () => {
+    delete root.dataset.scrollDrag;
+    window.removeEventListener('pointerup', release);
+    window.removeEventListener('pointercancel', release);
+  };
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+};
+
 /** Slider resolution: 1000 steps over the whole range. */
 const MAX = 1000;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -97,6 +114,7 @@ const ScrollbarView = ({ range, version = 0, theme, hidden = false, label, value
       </div>
       <input
         className={css.input}
+        onPointerDown={grabTruck}
         type="range"
         min={0}
         max={MAX}
