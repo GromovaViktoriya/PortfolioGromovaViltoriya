@@ -1,3 +1,4 @@
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { useLocale } from '../../shared/i18n/LocaleProvider';
 import { useViewMode } from '../../app/ViewModeProvider';
 import { useRide, type Region } from '../../shared/ride/rideStore';
@@ -30,7 +31,33 @@ export const Header = ({ variant, onNavigate, region: quickRegion = null, theme:
   const region = variant === 'dialog' ? 'projects' : variant === 'quick' ? quickRegion : ride.region;
   const theme = variant === 'ride' ? ride.theme : variant === 'quick' ? quickTheme : 'day';
 
+  // phones and tablets: the route lives in a burger menu (a card under the header)
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuId = useId();
+  const burger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    menu.current?.querySelector<HTMLButtonElement>('[aria-current]')?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      burger.current?.focus();
+    };
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!menu.current?.contains(t) && !burger.current?.contains(t)) setMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [menuOpen]);
+
   const go = (r: Region) => {
+    setMenuOpen(false);
     if (onNavigate) onNavigate(r);
     else if (variant === 'quick') document.getElementById(`quick-${r}`)?.scrollIntoView({ behavior: 'smooth' });
     else driveTo(r);
@@ -70,7 +97,38 @@ export const Header = ({ variant, onNavigate, region: quickRegion = null, theme:
           <span aria-hidden="true">/</span>
           <button type="button" aria-pressed={locale === 'en'} onClick={() => setLocale('en')}>EN</button>
         </div>
+        {variant !== 'dialog' && (
+          <button
+            ref={burger}
+            type="button"
+            className={css.burger}
+            aria-label={t.header.menu}
+            aria-expanded={menuOpen}
+            aria-controls={menuId}
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            <span aria-hidden="true" />
+          </button>
+        )}
       </div>
+
+      {variant !== 'dialog' && menuOpen && <div className={css.scrim} aria-hidden="true" />}
+      {variant !== 'dialog' && (
+        <div ref={menu} id={menuId} className={css.menu} hidden={!menuOpen}>
+          <nav aria-label={t.header.navLabel}>
+            <ol>
+              {REGIONS.map((r, i) => (
+                <li key={r} style={{ '--i': i } as CSSProperties}>
+                  <button type="button" aria-current={r === region ? 'step' : undefined} onClick={() => go(r)}>
+                    <span className={`${css.dot} ${r === region ? css.current : ''}`} aria-hidden="true" />
+                    <span>{t.header.nav[r]}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+      )}
     </header>
   );
 };

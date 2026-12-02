@@ -169,7 +169,10 @@
 @media (max-width: 900px) {
   /* the title wraps here and its burst collapses into a stray line */
   .titleBurst { display: none; }
-  .sk { grid-template-columns: 1fr; padding: 0 16px; }
+  /* one column: the cards follow the intro closely (the stars keep just their own height) */
+  .sk { grid-template-columns: 1fr; gap: 20px; padding: 0 16px; }
+  .text { margin-top: 24px; }
+  .stars { height: 34px; margin-top: 0; }
   .panel .practiceWrap { width: 100%; }
 }
 

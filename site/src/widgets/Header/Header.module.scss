@@ -144,9 +144,136 @@
   button[aria-pressed='true'] { font-weight: 800; text-decoration: underline; text-underline-offset: 5px; }
 }
 
+/* the burger and its menu exist for phones and tablets only (the route takes their place on wide screens) */
+.burger, .menu, .scrim { display: none; }
+
+/*
+ * Phones and tablets (Quick view): name, language and a burger; the route opens as a card under the header —
+ * cream, an ink edge and a lavender depth like the site's other cards. The header stays at the top while the page
+ * scrolls (QuickView.module.scss, .bar).
+ */
 @media (max-width: 1023px) {
-  .header { grid-template-columns: 1fr auto; }
+  .header { grid-template-columns: 1fr auto; padding-block: 10px; }
   .route { display: none; }
+
+  .burger {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--route-line);
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+
+    /* three bars that fold into a cross */
+    span,
+    span::before,
+    span::after {
+      display: block;
+      width: 18px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform 200ms var(--ease-ui), background-color 150ms ease;
+    }
+    span { position: relative; }
+    span::before,
+    span::after { content: ''; position: absolute; left: 0; }
+    span::before { transform: translateY(-6px); }
+    span::after { transform: translateY(6px); }
+    &[aria-expanded='true'] span { background-color: transparent; }
+    &[aria-expanded='true'] span::before { transform: rotate(45deg); }
+    &[aria-expanded='true'] span::after { transform: rotate(-45deg); }
+    &:active { transform: scale(0.95); }
+  }
+
+  /*
+   * The open menu: a full-width panel under the header in the header's own colour (as if the header unfolds),
+   * the route laid out top to bottom — dots on a dashed line, the chapter names in the text face — and the page
+   * under it dimmed (the scrim closes the menu on a tap).
+   */
+  .menu:not([hidden]) {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    padding: 6px 24px 22px;
+    border-radius: 0 0 22px 22px;
+    background: #cbb8e8;
+    box-shadow: 0 16px 28px rgb(37 29 54 / 0.18);
+    color: var(--ink);
+    animation: menu-in 220ms var(--ease-ui);
+
+    ol {
+      position: relative;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      /* the route: a dashed line through the dots, top to bottom */
+      &::before {
+        content: '';
+        position: absolute;
+        top: 25px;
+        bottom: 25px;
+        left: 6px;
+        border-left: 1.5px dashed var(--route-line);
+      }
+    }
+    li { animation: menu-item-in 260ms var(--ease-ui) both; animation-delay: calc(var(--i) * 40ms + 60ms); }
+    button {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      min-height: 50px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      /* the site's text face, a touch bolder: in scale with the phone's text and buttons */
+      font: 650 18px/1.2 var(--font-ui);
+      text-align: left;
+    }
+    button:not([aria-current]) span:last-child { opacity: 0.62; }
+    button:focus-visible { outline-offset: 2px; border-radius: 12px; }
+    button:active span:last-child { opacity: 1; }
+    button[aria-current] { font-weight: 800; }
+    .dot { width: 14px; height: 14px; background: #cbb8e8; }
+  }
+  [data-theme='night'] .menu:not([hidden]) { background: #202039; color: var(--night-ink); }
+  [data-theme='night'] .menu:not([hidden]) .dot { background: #202039; }
+
+  /* the page under the open menu, dimmed (below the header's own row) */
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 70px 0 0; /* starts under the panel (the header row is ~65 px): no seam between them */
+    z-index: 0;
+    background: rgb(37 29 54 / 0.32);
+    animation: scrim-in 220ms ease;
+  }
+}
+@keyframes menu-item-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu:not([hidden]), .menu li, .scrim { animation: none; }
+  .burger span, .burger span::before, .burger span::after { transition: none; }
 }
 
 @media (max-width: 650px) {

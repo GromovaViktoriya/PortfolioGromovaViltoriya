@@ -16,6 +16,22 @@
 
 /* the header: in the flow on phones, pinned over the page on wide screens */
 .bar { position: relative; z-index: 20; background: #cbb8e8; }
+/* phones and tablets: the compact header (name, language, burger) stays at the top */
+@media (max-width: 1023px) {
+  .bar {
+    position: sticky;
+    top: 0;
+    transition: background-color var(--duration-ui) ease;
+  }
+  .bar:has(> header[data-theme='night']) { background: #202039; }
+  /* the first screen fills the phone: text up top, the landscape at the bottom edge */
+  .heroChapter { display: flex; flex-direction: column; min-height: calc(100svh - var(--bar-h, 65px)); }
+  /* the greeting sits in the middle of the sky between the header and the landscape */
+  .heroChapter > .text { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: 24px; }
+  .heroChapter > .strip { margin-top: auto; }
+  /* a chapter reached from the route starts below the stuck route row */
+  [id^='quick-'] { scroll-margin-top: 65px; }
+}
 
 .text { position: relative; z-index: 2; }
 

@@ -8,6 +8,7 @@ export const en: Dict = {
     role: 'FRONTEND DEVELOPER',
     nav: { start: 'Start', projects: 'Projects', skills: 'Skills', contacts: 'Contacts' },
     navLabel: 'Site route',
+    menu: 'Menu',
     quickView: 'Quick view',
     rideView: 'The ride',
     langLabel: 'Language',

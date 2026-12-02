@@ -8,10 +8,17 @@
 
   img {
     position: absolute;
+    left: var(--l);
+    top: var(--t);
     height: auto;
     max-width: none;
     animation: cloud-drift 50s ease-in-out infinite alternate;
   }
+}
+
+/* phones: the greeting fills the top of the sky, so the clouds float lower, between it and the landscape */
+@media (max-width: 1023px) {
+  .clouds img { left: var(--pl, var(--l)); top: var(--pt, var(--t)); }
 }
 
 @keyframes cloud-drift {

@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DeviceMock } from './DeviceMock';
 
@@ -7,19 +7,19 @@ const phone = { kind: 'phone' as const, shots: ['/assets/ui/projects/shot-ritm2.
 describe('DeviceMock', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('shows the device only once its frame is in, and only then loads the recording', () => {
+  it('shows the device only once its frame is in (loaded and decoded), and only then loads the recording', async () => {
     const { container } = render(<DeviceMock device={phone} />);
     const dev = container.firstElementChild as HTMLElement;
     expect(dev).not.toHaveAttribute('data-ready');
     expect(container.querySelector('video')).toBeNull();
-    fireEvent.load(dev.querySelector(':scope > img')!);
+    await act(async () => { fireEvent.load(dev.querySelector(':scope > img')!); });
     expect(dev).toHaveAttribute('data-ready');
     expect(container.querySelector('video')).not.toBeNull();
   });
 
-  it('plays the screen recording in the mock (WebM, then MP4), muted and looping, with its poster', () => {
+  it('plays the screen recording in the mock (WebM, then MP4), muted and looping, with its poster', async () => {
     const { container } = render(<DeviceMock device={phone} />);
-    fireEvent.load(container.querySelector('div > img')!);
+    await act(async () => { fireEvent.load(container.querySelector('div > img')!); });
     const video = container.querySelector('video')!;
     expect(video).toHaveAttribute('poster', '/assets/videos/ritm/ritm-home-poster.webp');
     expect(video.muted).toBe(true);

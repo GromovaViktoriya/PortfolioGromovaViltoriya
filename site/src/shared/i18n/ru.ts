@@ -10,6 +10,7 @@ export const ru = {
     quickView: 'Быстрый просмотр',
     rideView: 'Поездка',
     langLabel: 'Язык',
+    menu: 'Меню',
   },
   scrollbar: {
     label: 'Прогресс путешествия',

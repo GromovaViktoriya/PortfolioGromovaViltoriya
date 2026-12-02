@@ -149,18 +149,56 @@ const PAGE_RANGE: Range = {
   end: () => document.documentElement.scrollHeight - window.innerHeight,
 };
 
+/**
+ * Touch screens: no truck to drag, just a thin violet bar at the right edge that shows where you are while the page
+ * moves and fades out a moment after it stops (the system scrollbar there is grey and can't be styled everywhere).
+ */
+const TouchScrollbar = ({ theme }: { theme: Theme }) => {
+  const [state, setState] = useState({ top: 0, size: 0, shown: false });
+  useEffect(() => {
+    let hide = 0;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const doc = document.documentElement;
+      const span = doc.scrollHeight - window.innerHeight;
+      const track = window.innerHeight - 16;
+      const size = span > 0 ? Math.max(36, (window.innerHeight / doc.scrollHeight) * track) : 0;
+      setState({ top: span > 0 ? (window.scrollY / span) * (track - size) : 0, size, shown: true });
+      window.clearTimeout(hide);
+      hide = window.setTimeout(() => setState((s) => ({ ...s, shown: false })), 900);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(hide);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+  if (!state.size) return null;
+  return (
+    <div className={css.touch} data-theme={theme} data-shown={state.shown ? '' : undefined} aria-hidden="true">
+      <span style={{ height: state.size, transform: `translateY(${state.top}px)` }} />
+    </div>
+  );
+};
+
 /** Quick view: the same truck over the whole page; night colours in the contacts chapter. */
 export const PageScrollbar = ({ theme }: { theme: Theme }) => {
   const { t } = useLocale();
   // hidden under a dialog (a presentation opened from Quick view locks the page too)
   const { locked } = useSyncExternalStore(subscribeRideStatus, rideStatus, rideStatus);
   return (
-    <ScrollbarView
-      range={PAGE_RANGE}
-      theme={theme}
-      hidden={locked}
-      label={t.scrollbar.pageLabel}
-      valueText={(n) => t.scrollbar.pageValue.replace('{n}', String(n))}
-    />
+    <>
+      <ScrollbarView
+        range={PAGE_RANGE}
+        theme={theme}
+        hidden={locked}
+        label={t.scrollbar.pageLabel}
+        valueText={(n) => t.scrollbar.pageValue.replace('{n}', String(n))}
+      />
+      <TouchScrollbar theme={theme} />
+    </>
   );
 };

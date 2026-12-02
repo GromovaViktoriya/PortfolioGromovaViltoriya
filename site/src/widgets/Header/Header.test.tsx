@@ -27,6 +27,24 @@ describe('Header', () => {
     act(() => rideStore.publish(420, 'hero'));
   });
 
+  it('on phones the route opens from a burger: the current chapter gets focus, a choice drives there and closes it, Escape closes it', () => {
+    renderHeader();
+    const burger = screen.getByRole('button', { name: 'Меню' });
+    expect(burger).toHaveAttribute('aria-expanded', 'false');
+    act(() => burger.click());
+    expect(burger).toHaveAttribute('aria-expanded', 'true');
+    const menu = document.getElementById(burger.getAttribute('aria-controls')!)!;
+    expect(menu).not.toHaveAttribute('hidden');
+    expect(document.activeElement).toHaveTextContent('Начало');
+    act(() => (menu.querySelectorAll('button')[2] as HTMLButtonElement).click());
+    expect(scrollToStop).toHaveBeenCalledWith('skills');
+    expect(menu).toHaveAttribute('hidden');
+    act(() => burger.click());
+    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+    expect(menu).toHaveAttribute('hidden');
+    expect(document.activeElement).toBe(burger);
+  });
+
   it('marks the current chapter of the road', () => {
     renderHeader();
     act(() => rideStore.publish(6200, 'skills'));

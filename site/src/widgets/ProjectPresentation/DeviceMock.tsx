@@ -45,10 +45,17 @@ export const DeviceMock = ({ device }: { device: Device }) => {
   const reduced = useReduced();
   // the frame first: the device (frame and screens together) shows once its frame image is in, and only then does
   // a screen recording start loading — never a bare screen floating before its phone or laptop
+  // «in» means decoded, not just downloaded: a big frame paints a beat after its load event, while the small screen
+  // under it is already drawn — so the device waits for decode() before it fades in
   const frame = useRef<HTMLImageElement>(null);
   const [ready, setReady] = useState(false);
+  const show = () => {
+    const img = frame.current;
+    const decoded = img && typeof img.decode === 'function' ? img.decode() : Promise.resolve();
+    void decoded.catch(() => {}).then(() => setReady(true));
+  };
   useEffect(() => {
-    if (frame.current?.complete) setReady(true);
+    if (frame.current?.complete) show();
   }, []);
   const m = MOCKS[device.kind];
   const H = device.w * m.ar;
@@ -78,7 +85,7 @@ export const DeviceMock = ({ device }: { device: Device }) => {
           </div>
         );
       })}
-      <img ref={frame} src={m.img} alt="" draggable={false} onLoad={() => setReady(true)} onError={() => setReady(true)} style={flip ? { transform: 'scaleX(-1)' } : undefined} />
+      <img ref={frame} src={m.img} alt="" draggable={false} onLoad={show} onError={() => setReady(true)} style={flip ? { transform: 'scaleX(-1)' } : undefined} />
     </div>
   );
 };
