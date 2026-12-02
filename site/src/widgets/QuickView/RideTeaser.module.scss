@@ -8,6 +8,10 @@
   translate: -50% 0;
   animation: teaser-in 420ms var(--ease-ui) both;
 }
+/* tablets and small windows: wider, so the note reads in two or three lines instead of a tall narrow card */
+@media (min-width: 600px) {
+  .teaser { width: min(480px, calc(100vw - 48px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+}
 
 .card {
   position: relative;
