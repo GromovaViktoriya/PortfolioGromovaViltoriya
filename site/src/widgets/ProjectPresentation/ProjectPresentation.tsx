@@ -186,6 +186,13 @@ interface Props {
 }
 
 /** A project's fullscreen presentation, opened from its poster (spec §6.8); `embedded` for Quick view. */
+/** The pager's arrow: a bold ink arrow with round ends, pointing the way it pages. */
+const Arrow = ({ back = false }: { back?: boolean }) => (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style={back ? { transform: 'scaleX(-1)' } : undefined}>
+    <path d="M4.5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 export const ProjectPresentation = ({ index, onChange, onClose, returnFocusTo, embedded = false }: Props) => {
   const { t } = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -243,12 +250,12 @@ export const ProjectPresentation = ({ index, onChange, onClose, returnFocusTo, e
       {index !== null && (
         <Scene index={index} embedded={false}>
           <nav className={css.pager} aria-label={t.projects.pager}>
-            <button type="button" disabled={index === 0} onClick={() => onChange(index - 1)}>{t.projects.prev}</button>
+            <button type="button" className={css.back} aria-label={t.projects.prev} disabled={index === 0} onClick={() => onChange(index - 1)}><Arrow back /></button>
             <span className={css.dots} aria-hidden="true">
               {projects.map((p, i) => <i key={p.id} className={i === index ? css.on : ''} />)}
             </span>
             <span className={css.srOnly}>{t.projects.dot.replace('{n}', String(index + 1))}</span>
-            <button type="button" disabled={index === projects.length - 1} onClick={() => onChange(index + 1)}>{t.projects.next}</button>
+            <button type="button" aria-label={t.projects.next} disabled={index === projects.length - 1} onClick={() => onChange(index + 1)}><Arrow /></button>
           </nav>
         </Scene>
       )}

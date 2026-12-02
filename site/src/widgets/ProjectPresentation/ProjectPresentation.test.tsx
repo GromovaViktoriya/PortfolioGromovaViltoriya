@@ -65,15 +65,15 @@ describe('ProjectPresentation', () => {
   it('pages between projects and disables the ends', () => {
     const onChange = vi.fn();
     render(<Harness start={0} onChange={onChange} />);
-    expect(screen.getByRole('button', { name: '← Предыдущий' })).toBeDisabled();
-    act(() => screen.getByRole('button', { name: 'Следующий →' }).click());
+    expect(screen.getByRole('button', { name: 'Предыдущий проект' })).toBeDisabled();
+    act(() => screen.getByRole('button', { name: 'Следующий проект' }).click());
     expect(onChange).toHaveBeenCalledWith(1);
   });
 
   it('links Catch the Google to the live game', () => {
     render(<Harness start={2} />);
     expect(screen.getByRole('link', { name: 'Играть ↗' })).toHaveAttribute('href', 'https://gromovaviktoriya.github.io/CatchTheGoogle/');
-    expect(screen.getByRole('button', { name: 'Следующий →' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Следующий проект' })).toBeDisabled();
   });
 
   it('closes on Escape, unlocks the ride and returns focus to the poster', async () => {
@@ -96,11 +96,11 @@ describe('ProjectPresentation', () => {
 
   it('keeps keyboard focus on the pager when switching project', () => {
     render(<Harness start={0} />);
-    const next = screen.getByRole('button', { name: 'Следующий →' });
+    const next = screen.getByRole('button', { name: 'Следующий проект' });
     next.focus();
     act(() => next.click());
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Следующий →' }));
-    expect(screen.getByRole('button', { name: 'Следующий →' }).isConnected).toBe(true);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Следующий проект' }));
+    expect(screen.getByRole('button', { name: 'Следующий проект' }).isConnected).toBe(true);
   });
 
   it('names the dialog after the project', () => {

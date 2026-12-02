@@ -93,7 +93,6 @@ const ContactContent = ({ embedded }: { embedded: boolean }) => {
         {socials.map((s) => (
           <SoftButton key={s.label} variant="light" href={s.href} external className={css.socialButton}>{s.label}</SoftButton>
         ))}
-        <SoftButton variant="dark" href={contacts.cv} download="Viktoriya-Gromova-CV.pdf" className={css.socialButton}>{t.contact.downloadCv}</SoftButton>
       </div>
       <button type="button" className={css.home} data-appear="" style={i(4)} onClick={() => (embedded ? window.scrollTo({ top: 0, behavior: 'smooth' }) : scrollToStop('hero'))}>
         {t.contact.backToStart}

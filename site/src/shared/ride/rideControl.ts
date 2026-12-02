@@ -1,4 +1,6 @@
-import { GALLERY_TRUCK_X, progressAtTruckX, type Route, type StopId } from '../../world/route';
+import gsap from 'gsap';
+import { GALLERY_TRUCK_X, STOPS, progressAtTruckX, routeAt, type Route, type StopId } from '../../world/route';
+import { ROOF_CLEAR_X } from '../../world/tunnel';
 
 /** What the ride (useRoadScroll) exposes to the UI. */
 export interface RideHandle {
@@ -6,6 +8,8 @@ export interface RideHandle {
   scrollEnd(): number;
   /** Stop the scrub and move the scroll to where the truck is now, so nothing keeps rolling. */
   finishScrub(): void;
+  /** Show the truck where the scroll is right now, skipping the scrub's catch-up (the menu drive is smooth itself). */
+  followNow?(): void;
   route: Route;
 }
 
@@ -34,10 +38,82 @@ export const registerRide = (h: RideHandle | null): void => {
 
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
+/**
+ * A jump from the menu is a real drive: the truck itself moves along the road (power2.inOut — it pulls away and
+ * brakes) at an unhurried pace, 2.5 s for a short hop up to 11 s for the whole ride, and the scroll follows it. The
+ * stops on the way are driven past without standing at them, and the visitor can follow the road while the cat
+ * jumps between the boxes and the roof. Any wheel, touch, key or press hands control back at once.
+ */
+const GLIDE_INPUTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+let glide: gsap.core.Tween | null = null;
+const stopGlide = () => {
+  glide?.kill();
+  glide = null;
+  GLIDE_INPUTS.forEach((e) => window.removeEventListener(e, stopGlide));
+};
+export const glideSeconds = (share: number): number => 2.5 + 8.5 * Math.min(1, Math.abs(share));
+
+const SKILLS_X = STOPS.find((s) => s.id === 'skills')!.truckX;
+/**
+ * Driving back from skills toward the tunnel the cat jumps down from the roof onto the boxes: the menu drive takes
+ * that stretch at under half its speed so the jump plays in full, well before the arch.
+ */
+export const BACK_SLOW = { from: ROOF_CLEAR_X - 150, to: SKILLS_X + 250, k: 2.2 } as const;
+
+/**
+ * The truck's x at a share `u` (0..1) of the way from `a` to `b`, with a stretch of road that costs `k` times
+ * its length (the drive crosses it k times slower); `cost` is the whole way's length in those terms.
+ */
+export const warpedDrive = (a: number, b: number, slow: { from: number; to: number; k: number } | null) => {
+  const dir = Math.sign(b - a) || 1;
+  const s0 = slow ? Math.max(Math.min(a, b), slow.from) : 0;
+  const s1 = slow ? Math.min(Math.max(a, b), slow.to) : 0;
+  const len = Math.max(0, s1 - s0);
+  const k = slow?.k ?? 1;
+  const before = dir > 0 ? Math.max(0, s0 - a) : Math.max(0, a - s1);
+  const cost = Math.abs(b - a) + len * (k - 1);
+  const xAt = (u: number): number => {
+    const c = Math.min(1, Math.max(0, u)) * cost;
+    if (len === 0 || c <= before) return a + dir * c;
+    if (c <= before + len * k) return a + dir * (before + (c - before) / k);
+    return a + dir * (before + len + (c - before - len * k));
+  };
+  return { cost, xAt };
+};
+
 export const scrollToProgress = (p: number): void => {
   if (!ride) return;
-  const top = ride.scrollStart() + p * (ride.scrollEnd() - ride.scrollStart());
-  window.scrollTo({ top, behavior: reduced() ? 'instant' : 'smooth' });
+  const span = ride.scrollEnd() - ride.scrollStart();
+  const top = ride.scrollStart() + p * span;
+  stopGlide();
+  if (reduced() || span <= 0) {
+    window.scrollTo({ top, behavior: 'instant' });
+    return;
+  }
+  const h = ride;
+  const route = h.route;
+  const fromX = routeAt(route, (window.scrollY - h.scrollStart()) / span).truckX;
+  const toX = routeAt(route, p).truckX;
+  const length = STOPS[STOPS.length - 1].truckX - STOPS[0].truckX;
+  const drive = warpedDrive(fromX, toX, toX < fromX ? BACK_SLOW : null);
+  const pos = { u: 0 };
+  const at = (y: number) => {
+    window.scrollTo({ top: y, behavior: 'instant' });
+    h.followNow?.();
+  };
+  glide = gsap.to(pos, {
+    u: 1,
+    duration: glideSeconds(drive.cost / length),
+    ease: 'power2.inOut',
+    // between stops the scroll follows the truck; a stop's standing range is crossed in one step
+    onUpdate: () => at(h.scrollStart() + progressAtTruckX(route, drive.xAt(pos.u)) * span),
+    onComplete: () => {
+      at(top); // exactly on the stop
+      stopGlide();
+    },
+  });
+  // the menu click itself is a pointerdown that has already happened: listen from the next input on
+  GLIDE_INPUTS.forEach((e) => window.addEventListener(e, stopGlide, { passive: true }));
 };
 
 export const scrollToStop = (id: StopId): void => {
@@ -56,7 +132,8 @@ let savedY = 0;
 /** Freeze the ride under a dialog (nestable). */
 export const lockRide = (): void => {
   if (locks++ > 0) return;
-  // overflow:hidden doesn't cancel a smooth scroll in flight: stop it first
+  // overflow:hidden doesn't cancel a glide in flight: stop it first
+  stopGlide();
   window.scrollTo({ top: window.scrollY, behavior: 'instant' });
   ride?.finishScrub();
   savedY = window.scrollY;

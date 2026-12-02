@@ -3,12 +3,13 @@ import { render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import gsap from 'gsap';
 import { Truck } from './Truck';
-import { createDirector, FALL_ASLEEP, JUMP, leapPath, type Director } from './director';
+import { createDirector, FALL_ASLEEP, GRIP, JUMP, WAVE, leapPath, type Director } from './director';
 import { layout } from '../../world/layout';
 import { ROOF_SEAT } from './roof';
 import { mulberry32 } from '../../shared/lib/random';
 import { Headlight } from './Headlight';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
+import { forgetSkillsPlayed, markSkillsPlayed } from '../../shared/ride/skillsMemory';
 
 const visible = (root: Element, actor: string) =>
   [...root.querySelectorAll<HTMLElement>(`[data-actor="${actor}"] > [data-frame]`)].filter((i) => i.style.opacity !== '0').map((i) => i.dataset.frame);
@@ -33,6 +34,7 @@ const park = (x: number, stop: 'hero' | 'skills' | 'contact' | null) => {
 beforeEach(() => {
   vi.useFakeTimers();
   now = 0;
+  forgetSkillsPlayed();
 });
 afterEach(() => {
   director?.destroy();
@@ -211,13 +213,15 @@ describe('director', () => {
   it('leaves no timers behind after destroy', () => {
     setup();
     park(420, 'hero');
-    park(11250, 'contact'); // the driver smiles for 1.5 s
+    park(11250, 'contact'); // the driver waves for ~2 s
     director.finishScene();
-    expect(visible(root, 'driver')).toEqual(['smile']);
+    vi.advanceTimersByTime(500);
+    const mid = visible(root, 'driver');
+    expect(mid[0]).toMatch(/^wave-/);
     director.destroy();
     now += 3000;
     vi.advanceTimersByTime(3000);
-    expect(visible(root, 'driver')).toEqual(['smile']);
+    expect(visible(root, 'driver')).toEqual(mid);
   });
 
   it('after driving in, Viktoriya and the cat look at the viewer, then go back to their rest pose', () => {
@@ -386,8 +390,8 @@ describe('director', () => {
     park(420, 'hero');
     park(11250, 'contact');
     director.finishScene();
-    now += 2000;
-    vi.advanceTimersByTime(2000);
+    now += 3000;
+    vi.advanceTimersByTime(3000);
     expect(visible(root, 'driver')).toEqual(['turn']);
     const seen = new Set<string>();
     for (let t = 0; t < 40000; t += 50) {
@@ -456,14 +460,108 @@ describe('director', () => {
     expect(seen.has('boxes')).toBe(false);
   });
 
-  it('the cat on the boxes also faces back while the truck reverses', () => {
+  it('the cat on the boxes turns only its head back while the truck reverses (the body keeps facing ahead)', () => {
     setup();
     park(2000, null);
     const cat = root.querySelector<HTMLElement>('[data-actor="cat"]')!;
     for (let i = 1; i <= 5; i++) { now += 16; director.tick(2000 - i * 20, null, now); }
-    expect(gsap.getProperty(cat, 'scaleX')).toBe(-1);
+    expect(gsap.getProperty(cat, 'scaleX')).toBe(1);
+    expect(visible(root, 'cat')).toEqual(['look-back']);
     now += 400;
     vi.advanceTimersByTime(400);
-    expect(gsap.getProperty(cat, 'scaleX')).toBe(1);
+    expect(visible(root, 'cat')).toEqual(['idle']);
+  });
+
+  /** Let time pass: the director's timers and the GSAP scenes (driven by hand: jsdom has no frames), sampling poses. */
+  let gt = 0;
+  const pass = (ms: number, sample?: () => void) => {
+    gt = Math.max(gt, gsap.ticker.time);
+    for (let t = 0; t < ms; t += 20) {
+      now += 20;
+      vi.advanceTimersByTime(20);
+      gt += 0.02;
+      gsap.updateRoot(gt);
+      sample?.();
+    }
+  };
+  /** The run of distinct frames an actor shows. */
+  const track = (actor: string) => {
+    const seen: string[] = [];
+    return { seen, sample: () => { const f = visible(root, actor)[0]!; if (seen[seen.length - 1] !== f) seen.push(f); } };
+  };
+
+  it('at the finale Viktoriya turns and waves three times while the headlights blink twice, then stays turned', () => {
+    expect(WAVE.map(([f]) => f)).toEqual(['turn', 'wave-right', 'wave-left', 'wave-right', 'wave-left', 'wave-right', 'wave-left']);
+    const flash = document.createElement('div');
+    flash.dataset.part = 'flash';
+    document.body.appendChild(flash);
+    setup();
+    park(420, 'hero');
+    const driver = track('driver');
+    let flashed = false;
+    park(11250, 'contact');
+    pass(2600, () => { driver.sample(); if (Number(gsap.getProperty(flash, 'opacity')) > 0) flashed = true; });
+    flash.remove();
+    expect(driver.seen.join(' ')).toContain('wave-right wave-left wave-right wave-left wave-right wave-left turn');
+    expect(flashed).toBe(true);
+  });
+
+  it('on the roof the cat crouches into its grip as the truck sets off, and sits up through the crouch when it stops', () => {
+    expect(GRIP.map(([f]) => f)).toEqual(['pre-crouch', 'crouch']);
+    setup();
+    park(420, 'hero');
+    park(6200, 'skills');
+    director.finishScene();
+    park(9000, null);
+    director.finishScene();
+    pass(400);
+    const cat = track('cat');
+    for (let i = 1; i <= 40; i++) { director.tick(9000 + i * 10, null, now); pass(20, cat.sample); }
+    expect(cat.seen.filter((f) => f !== 'holding-on-roof-eyes-closed').slice(0, 3)).toEqual(['pre-crouch', 'crouch', 'holding-on-roof']);
+    cat.seen.length = 0;
+    pass(1500, cat.sample);
+    expect(cat.seen.slice(0, 4)).toEqual(['holding-on-roof', 'crouch', 'pre-crouch', 'idle']);
+  });
+
+  it('opening the boxes the cat watches the chips (back, then up), and afterwards faces the viewer at skills', () => {
+    setup();
+    park(420, 'hero');
+    const cat = track('cat');
+    park(6200, 'skills');
+    pass(6000, cat.sample);
+    const at = cat.seen.lastIndexOf('look-back');
+    expect(at).toBeGreaterThan(-1);
+    expect(cat.seen.indexOf('look-up', at)).toBeGreaterThan(at);
+    expect(visible(root, 'cat')[0]).toMatch(/^(turn-front|look-front-closed-eyes)$/);
+  });
+
+  it('reversing fast toward the tunnel, the cat is down on the boxes before the roof reaches the arch', () => {
+    setup();
+    park(420, 'hero');
+    park(6200, 'skills');
+    director.finishScene();
+    park(8000, null);
+    director.finishScene();
+    pass(1500);
+    const host = root.querySelector<HTMLElement>('[data-part="cat-host"]')!;
+    const clearX = 4565 - 334 + 120; // tunnel exit arch − the roof's back edge + margin (director.ts)
+    let placeAtArch = '';
+    for (let x = 8000; x > 3800; x -= 80) { // ~4000 world px/s
+      director.tick(x, null, now);
+      pass(20);
+      if (!placeAtArch && x < clearX) placeAtArch = host.dataset.place!;
+    }
+    expect(placeAtArch).toBe('boxes');
+  });
+
+  it('when the chips are already in the cards (the truck only passed by), the boxes stay shut at skills', () => {
+    setup();
+    park(420, 'hero');
+    markSkillsPlayed();
+    const box = track('cargo-react');
+    park(6200, 'skills');
+    pass(5000, box.sample);
+    expect(box.seen).not.toContain('open');
+    expect(root.querySelector<HTMLElement>('[data-part="cat-host"]')!.dataset.place).toBe('roof');
   });
 });

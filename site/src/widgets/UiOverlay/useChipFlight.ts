@@ -3,11 +3,10 @@ import gsap from 'gsap';
 import type { BoxId } from '../../world/characters';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
 import { mulberry32 } from '../../shared/lib/random';
+import { forgetSkillsPlayed, markSkillsPlayed, skillsPlayed } from '../../shared/ride/skillsMemory';
 
-/** The chips flew out once this visit: from then on they simply stay in the cards. */
-let landed = false;
-/** Tests start every visit afresh. */
-export const forgetChipFlight = (): void => { landed = false; };
+/** Tests start every visit afresh (the chips flew out once a visit: from then on they simply stay in the cards). */
+export const forgetChipFlight = (): void => forgetSkillsPlayed();
 
 /** If the boxes never open (the truck left, a scene was skipped), the chips show anyway after this. */
 const FALLBACK_MS = 4000;
@@ -24,7 +23,7 @@ export const useChipFlight = (host: RefObject<HTMLElement | null>, active: boole
   useEffect(() => {
     const el = host.current;
     if (!el || !enabled || reduced()) return;
-    if (landed) {
+    if (skillsPlayed()) {
       el.dataset.chips = 'done';
       return;
     }
@@ -35,7 +34,7 @@ export const useChipFlight = (host: RefObject<HTMLElement | null>, active: boole
     let tl: gsap.core.Timeline | null = null;
     const set = (v: 'waiting' | 'flying' | 'done') => {
       el.dataset.chips = v;
-      if (v === 'flying' || v === 'done') landed = true;
+      if (v === 'flying' || v === 'done') markSkillsPlayed();
     };
     const chips = () => [...el.querySelectorAll<HTMLElement>('[data-box]')];
     const plaque = () => el.querySelector<HTMLElement>('[role="note"]');

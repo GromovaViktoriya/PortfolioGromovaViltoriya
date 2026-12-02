@@ -31,6 +31,15 @@ describe('planIdle', () => {
     const frames = new Set(draws(2000, () => planIdle('cat', { stopped: true, cat: 'roof-sit', hasRideBlink: false }, rng)!.frame));
     expect([...frames].sort()).toEqual(['blink', 'ear-move', 'tail-twist', 'tongue-out', 'turn']);
   });
+  it('flicks the sitting cat’s tail in about half its beats, every 2–4 s', () => {
+    const rng = mulberry32(13);
+    const beats = draws(10000, () => JSON.stringify(planIdle('cat', { stopped: true, cat: 'boxes', hasRideBlink: false }, rng))).map((b) => JSON.parse(b ?? 'null') as { frame: string; waitMs: number });
+    const share = beats.filter((b) => b.frame === 'tail-twist').length / 10000;
+    expect(share).toBeGreaterThan(0.4);
+    expect(share).toBeLessThan(0.56);
+    expect(Math.min(...beats.map((b) => b.waitMs))).toBeGreaterThanOrEqual(2000);
+    expect(Math.max(...beats.map((b) => b.waitMs))).toBeLessThanOrEqual(4000);
+  });
   it('keeps a sleeping cat still', () => {
     expect(planIdle('cat', { stopped: true, cat: 'sleep', hasRideBlink: true }, mulberry32(5))).toBeNull();
   });
@@ -57,6 +66,6 @@ describe('planIdle', () => {
     const d = draws(10000, () => planIdle('driver', { stopped: true, cat: 'boxes', hasRideBlink: false }, rng)!.frame);
     const c = draws(10000, () => planIdle('cat', { stopped: true, cat: 'boxes', hasRideBlink: false }, rng)!.frame);
     expect(d.filter((f) => f === 'blink').length / 10000).toBeGreaterThan(0.7);
-    expect(c.filter((f) => f === 'blink').length / 10000).toBeGreaterThan(0.7);
+    expect(c.filter((f) => f === 'blink').length / 10000).toBeGreaterThan(0.3);
   });
 });

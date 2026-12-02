@@ -12,6 +12,8 @@ const x0 = Math.min(...lights.map((l) => l.x)) - PAD;
 const y0 = Math.min(...lights.map((l) => l.y)) - PAD;
 const w = Math.max(...lights.map((l) => l.x)) + PAD - x0;
 const h = Math.max(...lights.map((l) => l.y)) + PAD - y0;
+/** the lights' box in world px (the quick view lays it over its landscape strip) */
+export const CITY_BOX = { x: x0, y: y0, w, h } as const;
 
 const rng = mulberry32(7);
 /** stable per light: twinkle group, phase, and ~4 % that now and then flare up */
@@ -33,11 +35,11 @@ const useReduced = () =>
  * A warm glow on each painted light of the night city (positions found by scripts/find-city-lights.py). The ride
  * sets `--on-<band>` (world/city.ts) so the city switches on in waves; each light then twinkles on its own.
  */
-export const CityLights = ({ innerRef }: { innerRef: Ref<SVGSVGElement> }) => {
+export const CityLights = ({ innerRef, fill = false }: { innerRef?: Ref<SVGSVGElement>; fill?: boolean }) => {
   const reduced = useReduced();
   const bands = Array.from({ length: CITY_BANDS }, (_, b) => lights.map((l, i) => ({ l, i })).filter(({ i }) => cityBandOf(i, lights.length) === b));
   return (
-    <svg ref={innerRef} className={css.city} aria-hidden="true" viewBox={`${x0} ${y0} ${w} ${h}`} style={{ left: x0, top: y0, width: w, height: h }}>
+    <svg ref={innerRef} className={css.city} aria-hidden="true" viewBox={`${x0} ${y0} ${w} ${h}`} style={fill ? { left: 0, top: 0, width: '100%', height: '100%' } : { left: x0, top: y0, width: w, height: h }}>
       <defs>
         <radialGradient id="city-glow">
           <stop offset="0" stopColor="#ffe9b0" stopOpacity="0.9" />

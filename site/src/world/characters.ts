@@ -12,7 +12,7 @@ export interface CharacterState { cat: CatPlace; boxesOpen: boolean }
 export const OPENING_BOXES: BoxId[] = ['git', 'css', 'react', 'js'];
 
 /** What a change between two states plays; `animate: false` means apply the new state at once. */
-export type Step = 'jump-up' | 'jump-down' | 'open-boxes' | 'close-boxes' | 'fall-asleep' | 'wake-up' | 'ride' | 'sit';
+export type Step = 'jump-up' | 'jump-down' | 'open-boxes' | 'close-boxes' | 'fall-asleep' | 'wake-up' | 'grip' | 'ungrip' | 'ride' | 'sit';
 
 const skillsX = STOPS.find((s) => s.id === 'skills')!.truckX;
 
@@ -33,7 +33,8 @@ export const characterStateAt = (truckX: number, settledStop: StopId | null, mov
 };
 
 const same = (a: CharacterState, b: CharacterState) => a.cat === b.cat && a.boxesOpen === b.boxesOpen;
-const settle = (to: CharacterState): Step => (to.cat === 'roof-ride' ? 'ride' : 'sit');
+/** on the roof the cat crouches and grips it as the truck sets off (and sits up again once it stops) */
+const settle = (to: CharacterState): Step => (to.cat === 'roof-ride' ? 'grip' : 'sit');
 
 /**
  * Scenes play only when leaving or arriving at a stop the truck stands at; anything else (fast scroll,
@@ -51,5 +52,12 @@ export const planChange = (from: CharacterState, to: CharacterState, fromSettled
   if (toSettled && to.boxesOpen) return { animate: true, steps: from.cat === 'boxes' ? ['jump-up', 'open-boxes'] : ['open-boxes'] };
   // the finale: the cat jumps down from the roof onto the boxes and falls asleep there
   if (toSettled && to.cat === 'sleep') return { animate: true, steps: from.cat === 'boxes' ? ['fall-asleep'] : ['jump-down', 'fall-asleep'] };
+  // driving past skills without stopping (a menu drive, a long scroll): the cat still jumps between the roof and the
+  // boxes on the way rather than popping from one to the other
+  if (!toSettled && from.boxesOpen === to.boxesOpen && from.cat.startsWith('roof') && to.cat === 'boxes') return { animate: true, steps: ['jump-down'] };
+  if (!toSettled && from.boxesOpen === to.boxesOpen && from.cat === 'boxes' && to.cat === 'roof-ride') return { animate: true, steps: ['jump-up', 'grip'] };
+  // on the roof between stops too: the truck sets off — the cat crouches and grips; it stops — the cat sits up
+  if (from.boxesOpen === to.boxesOpen && from.cat === 'roof-sit' && to.cat === 'roof-ride') return { animate: true, steps: ['grip'] };
+  if (from.boxesOpen === to.boxesOpen && from.cat === 'roof-ride' && to.cat === 'roof-sit') return { animate: true, steps: ['ungrip'] };
   return { animate: false, steps: [] };
 };

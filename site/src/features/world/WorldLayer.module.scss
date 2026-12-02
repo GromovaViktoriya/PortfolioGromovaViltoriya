@@ -5,3 +5,34 @@
   transform-origin: 0 100%;
   pointer-events: none;
 }
+
+/* a breeze: the tops lean a little and come back, the roots stay put (skew about the bottom edge, transform only) */
+.world [data-sway] {
+  transform-origin: 50% 100%;
+  animation: sway-bush 3.8s ease-in-out var(--sway-delay, 0s) infinite alternate;
+}
+.world [data-sway='tree'] { animation: sway-tree 5.6s ease-in-out var(--sway-delay, 0s) infinite alternate; }
+
+@keyframes sway-bush {
+  from { transform: skewX(-1.4deg); }
+  to { transform: skewX(1.4deg); }
+}
+@keyframes sway-tree {
+  from { transform: skewX(-0.45deg); }
+  to { transform: skewX(0.55deg); }
+}
+
+/* the apple tree's parts (WorldLayer.tsx): the crown fills the wrapper, the branch tips bob about their joint */
+.fill { position: absolute; inset: 0; width: 100%; height: 100%; }
+.branch {
+  position: absolute;
+  animation: branch-bob var(--period, 3.5s) ease-in-out var(--phase, 0s) infinite alternate;
+}
+@keyframes branch-bob {
+  from { transform: rotate(calc(var(--swing, 3deg) * -1)); }
+  to { transform: rotate(var(--swing, 3deg)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world [data-sway], .branch { animation: none; }
+}

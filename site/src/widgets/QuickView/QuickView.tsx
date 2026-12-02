@@ -10,8 +10,13 @@ import { AboutCard } from '../AboutDialog/AboutDialog';
 import { ProjectPresentation } from '../ProjectPresentation/ProjectPresentation';
 import { SkillsStop } from '../UiOverlay/SkillsStop';
 import { ContactStop } from '../UiOverlay/ContactStop';
-import { STRIP_VERSION, STRIP_WIDTH, overlayStyle, posterBoxes, signBox, stripFont, stripHeight } from './strips';
+import { STRIP_VERSION, STRIP_WIDTH, overlayStyle, posterBoxes, signBox, stripBox, stripFont, stripHeight } from './strips';
+import { QuickClouds } from './QuickSky';
+import { NightStars } from '../../features/world/NightStars';
+import { CITY_BOX, CityLights } from '../../features/world/CityLights';
+import { CITY_BANDS } from '../../world/city';
 import { PageScrollbar } from '../JourneyScrollbar/JourneyScrollbar';
+import { RideTeaser } from './RideTeaser';
 import css from './QuickView.module.scss';
 
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -146,11 +151,20 @@ const GalleryStrip = () => {
   );
 };
 
-/** The contact strip's wooden sign with its lettering, as in the ride. */
+/** the night city's lights over the contact strip, every band switched on */
+const cityStyle = {
+  ...overlayStyle(stripBox('contact', CITY_BOX.x, CITY_BOX.y, CITY_BOX.w, CITY_BOX.h)),
+  ...Object.fromEntries(Array.from({ length: CITY_BANDS }, (_, b) => [`--on-${b}`, 1])),
+} as CSSProperties;
+
+/** The contact strip's wooden sign with its lettering and the city's lights twinkling, as in the ride. */
 const ContactStrip = () => {
   const { t } = useLocale();
   return (
     <Strip kind="contact">
+      <div className={css.city} style={cityStyle}>
+        <CityLights fill />
+      </div>
       <span className={css.sign} style={{ ...overlayStyle(signBox), fontSize: stripFont(24) }}>
         <span>{t.contact.sign[0]}</span>
         <span>{t.contact.sign[1]}</span>
@@ -176,12 +190,10 @@ export const QuickView = () => {
         <Header variant="quick" region={region} theme={region === 'contacts' ? 'night' : 'day'} />
       </div>
       <PageScrollbar theme={region === 'contacts' ? 'night' : 'day'} />
+      {/* phones and small windows: a hello about the ride they get on a computer */}
+      {forced && <RideTeaser />}
       <section id="quick-start" className={`${css.chapter} ${css.sunset} ${css.heroChapter}`} aria-label={t.quick.start}>
-        {forced && (
-          <div className={css.top}>
-            <p className={css.note}>{t.quick.note}</p>
-          </div>
-        )}
+        <QuickClouds scene="hero" />
         <div className={css.text}>
           <HeroContent flow onAbout={() => goTo('quick-about')} onViewProjects={() => goTo('quick-projects')} aboutButtonRef={aboutButton} />
         </div>
@@ -191,6 +203,7 @@ export const QuickView = () => {
       {/* «Проекты» opens one screen: About in the sky, the tunnel with the posters below it */}
       <section id="quick-projects" aria-label={t.quick.projects} style={{ '--gal-ratio': stripHeight('gallery') / STRIP_WIDTH } as CSSProperties}>
         <div id="quick-about" className={css.about}>
+          <QuickClouds scene="about" />
           <div className={css.aboutPlace} style={{ top: about.top }}>
             <div ref={about.box} style={{ zoom: about.zoom }}>
               <AboutCard inline onViewProjects={() => goTo(`quick-${projects[0].id}`)} />
@@ -206,6 +219,7 @@ export const QuickView = () => {
       </section>
 
       <section id="quick-skills" className={`${css.chapter} ${css.skillsSky}`} aria-label={t.quick.skills}>
+        <QuickClouds scene="skills" />
         <div className={css.text}>
           <SkillsStop embedded />
         </div>
@@ -213,6 +227,7 @@ export const QuickView = () => {
       </section>
 
       <section id="quick-contacts" className={`${css.chapter} ${css.nightSky}`} aria-label={t.quick.contacts} data-theme="night">
+        <NightStars still />
         <div className={css.text}>
           <ContactStop embedded />
         </div>

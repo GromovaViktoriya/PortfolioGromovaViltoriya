@@ -23,10 +23,31 @@ body {
 
 button { font: inherit; }
 
+/*
+ * The cat's paw is the mouse cursor (scripts/build-cursors-stars.py; hotspots in assets-build/ui/cursor/cursors.json):
+ * pointing at the claw tip everywhere, the claw straight up over anything clickable (`var(--paw-click, pointer)` in
+ * the components), an open paw over the truck that can be dragged and a fist while dragging it. Text fields keep the
+ * text cursor; touch screens (no fine pointer) keep the system ones.
+ */
+@function paw($kind, $x, $y, $fallback) {
+  @return image-set(url('/assets/ui/cursor/paw-#{$kind}.png') 1x, url('/assets/ui/cursor/paw-#{$kind}@2x.png') 2x) $x $y, $fallback;
+}
+@media (pointer: fine) {
+  :root {
+    --paw-default: #{paw('default', 5, 0, auto)};
+    --paw-click: #{paw('click', 11, 0, pointer)};
+    --paw-grab: #{paw('grab', 16, 16, grab)};
+    --paw-drop: #{paw('drop', 14, 14, grabbing)};
+  }
+  html { cursor: var(--paw-default); }
+  a[href], button:not(:disabled), [role='button'], label[for], select, summary, input[type='checkbox'], input[type='radio'] { cursor: var(--paw-click); }
+  input:not([type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='range']), textarea, [contenteditable='true'] { cursor: text; }
+}
+
 /* the ride's truck can be dragged along the road (features/truck/truckDrag.ts) */
-html[data-truck-hover] { cursor: grab; }
+html[data-truck-hover] { cursor: var(--paw-grab, grab); }
 html[data-truck-drag],
-html[data-truck-drag] * { cursor: grabbing !important; user-select: none; }
+html[data-truck-drag] * { cursor: var(--paw-drop, grabbing) !important; user-select: none; }
 
 /* star stickers float a little in the air (shared/ui/Sticker.tsx); `translate` leaves their own rotation alone */
 img[data-float] { animation: star-float 3.2s ease-in-out infinite alternate; }

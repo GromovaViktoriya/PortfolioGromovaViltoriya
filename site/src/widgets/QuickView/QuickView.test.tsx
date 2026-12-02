@@ -30,14 +30,17 @@ describe('Quick view', () => {
     expect(screen.queryByRole('button', { name: 'Поездка' })).toBeNull();
   });
 
-  it('on a phone: no hero buttons (About follows right away), posters on the tunnel strip, a note about the ride', () => {
+  it('on a phone: no hero buttons (About follows right away), posters on the tunnel strip, a hello about the ride', async () => {
     setViewport(390, 844);
     const { container } = render(<App />);
     expect(screen.queryByRole('button', { name: 'Обо мне' })).toBeNull();
     const posters = [...container.querySelectorAll<HTMLAnchorElement>('#quick-projects a[href^="#quick-"]')];
     expect(posters.map((a) => a.getAttribute('href'))).toEqual(['#quick-ritm', '#quick-tmdb', '#quick-catch']);
     for (const id of ['quick-ritm', 'quick-tmdb', 'quick-catch']) expect(container.querySelector(`#${id}`)).not.toBeNull();
-    expect(screen.getByText(/анимированная поездка/)).toBeInTheDocument();
+    const teaser = await screen.findByRole('dialog', { name: 'Псс, тут можно прокатиться!' });
+    expect(teaser).toHaveTextContent('поездка на грузовичке');
+    act(() => screen.getByRole('button', { name: 'Понятно, смотрю тут' }).click());
+    expect(screen.queryByRole('dialog', { name: 'Псс, тут можно прокатиться!' })).toBeNull();
   });
 
   it('lets a desktop visitor switch back to the ride', () => {

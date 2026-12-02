@@ -15,7 +15,7 @@
   transition: color var(--duration-ui) ease;
 
   > * { pointer-events: auto; }
-  button { cursor: pointer; }
+  button { cursor: var(--paw-click, pointer); }
 }
 
 .inFlow { position: relative; }
@@ -73,7 +73,7 @@
   line-height: 1.15;
 
   &[aria-current] { font-weight: 750; }
-  cursor: pointer;
+  cursor: var(--paw-click, pointer);
 
   &:active .dot { transform: scale(0.9); }
 }
@@ -144,27 +144,6 @@
   button[aria-pressed='true'] { font-weight: 800; text-decoration: underline; text-underline-offset: 5px; }
 }
 
-.cv {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: 999px;
-  background: var(--violet);
-  color: var(--paper-light);
-  font-weight: 750;
-  text-decoration: none;
-  white-space: nowrap;
-
-  &:hover { background: var(--violet-dark); }
-}
-
-/* the route and the right-hand buttons meet below ~1360px: the CV pill gives way (the CV stays in Contacts) */
-@media (min-width: 1024px) and (max-width: 1359px) {
-  .cv { display: none; }
-}
-
 @media (max-width: 1023px) {
   .header { grid-template-columns: 1fr auto; }
   .route { display: none; }
@@ -179,20 +158,20 @@
   .actions { gap: 4px; }
 }
 
-/* press feedback on the header's buttons (Quick view, language, CV) */
-.quick, .cv, .locale button {
-  cursor: pointer;
+/* press feedback on the header's buttons (Quick view, language) */
+.quick, .locale button {
+  cursor: var(--paw-click, pointer);
   transition: transform 120ms var(--ease-ui), background-color 150ms ease, filter 150ms ease;
   &:active { transform: scale(0.96); }
 }
 @media (hover: hover) and (pointer: fine) {
-  .quick:hover, .cv:hover { filter: brightness(1.06); }
+  .quick:hover { filter: brightness(1.06); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .dot, .logo { transition: none; }
   .route button:hover .dot, .brand:hover .logo { transform: none; }
-  .quick, .cv, .locale button { transition: none; }
-  .quick:active, .cv:active, .locale button:active { transform: none; }
+  .quick, .locale button { transition: none; }
+  .quick:active, .locale button:active { transform: none; }
   .header { transition: none; }
 }

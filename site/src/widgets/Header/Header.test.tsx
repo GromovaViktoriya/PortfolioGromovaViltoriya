@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../../shared/i18n/LocaleProvider';
 import { ViewModeProvider } from '../../app/ViewModeProvider';
 import { rideStore } from '../../shared/ride/rideStore';
-import { contacts } from '../../shared/content/contacts';
 import { Header } from './Header';
 
 vi.mock('../../shared/ride/rideControl', () => ({
@@ -43,15 +42,9 @@ describe('Header', () => {
     expect(scrollToStop).toHaveBeenCalledWith('skills');
   });
 
-  it('links the CV, and hides the link when there is none', () => {
-    const { unmount } = renderHeader();
-    expect(screen.getByRole('link', { name: /CV/ })).toHaveAttribute('href', '/cv/Viktoriya-Gromova-CV.pdf');
-    unmount();
-    const saved = contacts.cv;
-    contacts.cv = null;
+  it('has no CV link (it holds personal data)', () => {
     renderHeader();
-    expect(screen.queryByRole('link', { name: /CV/ })).toBeNull();
-    contacts.cv = saved;
+    expect(screen.queryByRole('link', { name: /CV|резюме/i })).toBeNull();
   });
 
   it('switches the language', () => {

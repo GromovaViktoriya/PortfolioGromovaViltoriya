@@ -4,6 +4,13 @@ export const ENTRY_X = 2188;
 export const EXIT_FRONT_X = 4140;
 /** Right edge of the exit arch (world x): the truck rear passes it when fully outside. */
 export const EXIT_X = 4565;
+/** The cab roof's back edge, truck-local world px (features/truck/roof.ts ROOF.back). */
+export const CAB_ROOF_BACK = 334;
+/**
+ * Reversing toward the tunnel, the cat has to be down on the boxes before the cab roof reaches the exit arch:
+ * the truck's left x by which it must have landed (a little margin past where the roof meets the arch).
+ */
+export const ROOF_CLEAR_X = EXIT_X - CAB_ROOF_BACK + 120;
 /** World px over which the hill fades out / back in. */
 export const FADE = 200;
 /** Night: headlights come on through the forest. */

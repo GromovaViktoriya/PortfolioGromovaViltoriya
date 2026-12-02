@@ -8,7 +8,9 @@ import { wheelRotationDeg } from '../../world/wheel';
 import { layout } from '../../world/layout';
 import { showFrame } from './FrameStack';
 import { HOLD_PAWS, ROOF_HOLD, ROOF_SEAT } from './roof';
+import { ROOF_CLEAR_X } from '../../world/tunnel';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
+import { markSkillsPlayed, skillsPlayed } from '../../shared/ride/skillsMemory';
 
 export interface Director {
   /** Called on every ride frame (and by the director itself once the truck stops). */
@@ -78,6 +80,21 @@ export const FALL_ASLEEP: Array<[frame: string, hold: number]> = [
 ];
 
 /**
+ * On the roof, between sitting and holding on: the cat crouches low (the jump's crouch frames) and slides into its
+ * grip as the truck sets off; stopping, it goes the other way. [frame, seconds it holds]
+ */
+export const GRIP: Array<[frame: string, hold: number]> = [
+  ['pre-crouch', 0.14],
+  ['crouch', 0.2],
+];
+
+/** The finale: Viktoriya turns to the viewer and waves (the headlights blink twice with it), then stays turned. */
+export const WAVE: Array<[frame: string, hold: number]> = [
+  ['turn', 0.3],
+  ...[1, 2, 3].flatMap((): Array<[string, number]> => [['wave-right', 0.32], ['wave-left', 0.32]]),
+];
+
+/**
  * The ride's character director: from where the truck is, it decides the characters' state (world/characters),
  * plays time-based scenes on arrivals at and departures from stops, and keeps the driver and the cat alive
  * between them (world/idle). Everything is written straight to the truck's DOM (frame stacks, transforms).
@@ -117,6 +134,10 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     if (actor === 'driver') return settledStop === 'contact' ? 'turn' : 'idle';
     if (state.cat === 'sleep') return 'sleeping';
     if (state.cat === 'roof-ride' && hasFrame('holding-on-roof')) return 'holding-on-roof';
+    // on the boxes while the truck reverses the cat looks back over its shoulder (the body keeps facing ahead)
+    if (state.cat === 'boxes' && reversing && hasFrame('look-back')) return 'look-back';
+    // at skills, the chips in the cards: the cat on the roof faces the viewer
+    if (state.cat === 'roof-sit' && settledStop === 'skills' && hasFrame('turn-front')) return 'turn-front';
     return 'idle';
   };
 
@@ -125,21 +146,39 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   /** the truck drives backwards: Viktoriya looks back over her shoulder */
   let reversing = false;
   /**
-   * Holding on to the roof or sitting on the boxes, the cat faces the way the truck drives: mirrored about the middle of its paws while
-   * reversing, so the paws stay on the same bit of roof.
+   * On the roof the cat faces the way the truck last drove: once it reverses the cat holds on facing left, and when
+   * the truck stops it sits down facing left too, until the truck drives forward again. Mirrored about the middle of
+   * the paws while holding on and about the middle of the sitting cat — both fall on the same spot of the roof, so
+   * the cat stays put as it crouches in and out of its grip. On the boxes it only turns its head (restFrame).
    */
   const catStack = root.querySelector<HTMLElement>('[data-actor="cat"]')!;
   const MIRROR_X = (HOLD_PAWS.hind.x + HOLD_PAWS.front.x) / 2;
+  const SIT_AXIS_X = layout.truck.cat.idle.x + layout.truck.cat.idle.w / 2;
+  let catLeft = false;
+  /** the cat host's current kind of placement (placeCat) */
+  let catKind: 'sit' | 'hold' = 'sit';
+  /** the scene playing is only crouching into or out of the grip: it plays facing the cat's way */
+  let gripScene = false;
+  /** the scene plays at a stop the truck stands at (not on the move) */
+  let sceneAtStop = false;
+  /** the scene is the cat jumping down while the truck drives (backward past skills) */
+  let travelJumpDown = false;
+  /** the running scene's own pace (departures play faster); a scene hurried by a change of course returns to it */
+  let sceneSpeed = 1;
+  const catMirrored = () => catLeft && (state.cat === 'roof-ride' || state.cat === 'roof-sit') && (!scene || gripScene);
   const syncCatFacing = () => {
-    const onBoxes = state.cat === 'boxes';
-    const left = reversing && (state.cat === 'roof-ride' || onBoxes) && !scene;
-    // holding on: mirrored about the paws; sitting on the boxes: about the middle of the sitting cat
-    gsap.set(catStack, { scaleX: left ? -1 : 1, transformOrigin: onBoxes ? CAT_AXIS : `${MIRROR_X}px 0px` });
+    gsap.set(catStack, { scaleX: catMirrored() ? -1 : 1, transformOrigin: `${catKind === 'hold' ? MIRROR_X : SIT_AXIS_X}px 0px` });
+  };
+  const setCatLeft = (on: boolean) => {
+    if (on === catLeft) return;
+    catLeft = on;
+    syncCatFacing();
   };
   const setReversing = (on: boolean) => {
     if (on === reversing) return;
     reversing = on;
     if (!(on && reduced())) pose('driver', restFrame('driver'));
+    if (state.cat === 'boxes' && !scene) pose('cat', restFrame('cat'));
     syncCatFacing();
   };
 
@@ -154,6 +193,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     const o = kind === 'hold' ? ROOF_HOLD : ROOF_SEAT;
     const turn = kind === 'hold' && where === 'roof' ? ROOF_HOLD : null;
     gsap.set(catHost, where === 'roof' ? { x: o.dx, y: o.dy, rotation: turn ? turn.rotate : 0, transformOrigin: turn ? `${turn.pivot.x}px ${turn.pivot.y}px` : CAT_AXIS } : { x: 0, y: 0, rotation: 0 });
+    catKind = turn ? 'hold' : 'sit';
+    syncCatFacing();
   };
 
   /** the visible frame of each box (the actor wrapper itself is a 0×0 anchor at the truck origin) */
@@ -171,6 +212,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   const apply = (s: CharacterState) => {
     // the boxes close as the truck leaves skills: from now on the scene doesn't play again
     if (state.boxesOpen && !s.boxesOpen) skillsDone = true;
+    if (s.boxesOpen) markSkillsPlayed();
     state = s;
     if (s.boxesOpen !== boxesShown) {
       boxesShown = s.boxesOpen;
@@ -193,7 +235,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
         const leap = leapPath(up);
         const apex = Math.min(y0, y1) - 40;
         const hold = (i: number) => `+=${JUMP[i - 1][1]}`;
-        const driver = (f: string) => () => pose('driver', f);
+        // Viktoriya glances at the jump only at a stop; on the move she watches the road
+        const driver = (f: string) => () => { if (sceneAtStop) pose('driver', f); };
         if (up) {
           // the cat eyes the roof; Viktoriya hears it and glances back
           tl.call(frame('look-up')).call(driver('look-back')).call(frame(JUMP[0][0]), [], '+=0.45');
@@ -211,20 +254,40 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
           .call(frame(JUMP[5][0]), [], hold(5))
           .call(() => { catHost.dataset.place = up ? 'roof' : 'boxes'; gsap.set(catHost, { scaleX: 1 }); frame('idle')(); }, [], hold(6));
         // landed: Viktoriya turns to the viewer for a moment («did you see that?»), then back to the road
-        if (up) tl.call(() => { pose('driver', 'turn'); later(() => pose('driver', restFrame('driver')), 1200); });
+        if (up) tl.call(() => { if (!sceneAtStop) return; pose('driver', 'turn'); later(() => pose('driver', restFrame('driver')), 1200); });
         gsap.set(catHost, { x: x0, y: y0, scaleX: 1 });
         break;
       }
       case 'open-boxes':
         // the chips leave the boxes while the last lids are still opening
-        tl.call(() => { boxesShown = true; emitScene({ type: 'skills-open', boxes: boxRects(), delayMs: 0 }); }, [], '>+=0.2');
+        tl.call(() => { boxesShown = true; markSkillsPlayed(); emitScene({ type: 'skills-open', boxes: boxRects(), delayMs: 0 }); }, [], '>+=0.2');
         tl.addLabel('lids', '<-=0.2');
         // all the lids pop open together (the HTML box stays shut under the JavaScript one)
         OPENING_BOXES.forEach((id, i) => {
           tl.call(() => showFrame(root, `cargo-${id}`, 'open'), [], i === 0 ? 'lids' : '<')
             .fromTo(box(id), { scale: 1 }, { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.out' }, '<');
         });
+        // the cat watches the chips: back at the boxes as they spurt out, then up as they fly over into the cards;
+        // once they have landed it turns to the viewer (restFrame)
+        tl.call(frame('look-back'), [], 'lids').call(frame('look-up'), [], 'lids+=0.55').set({}, {}, 'lids+=2.2');
         break;
+      case 'grip':
+      case 'ungrip': {
+        if (!GRIP.every(([f]) => hasFrame(f)) || !hasFrame('holding-on-roof')) break;
+        // the crouch frames are drawn with the front paws where the sitting cat's are: they stay on the seat, nothing
+        // slides; only the grip itself stretches out along the roof
+        const [pre, low] = GRIP;
+        if (step === 'grip') {
+          tl.call(() => { placeCat('roof'); frame(pre[0])(); })
+            .call(frame(low[0]), [], `+=${pre[1]}`)
+            .call(() => { placeCat('roof', 'hold'); frame('holding-on-roof')(); }, [], `+=${low[1]}`);
+        } else {
+          tl.call(() => { placeCat('roof'); frame(low[0])(); })
+            .call(frame(pre[0]), [], `+=${low[1]}`)
+            .call(frame('idle'), [], `+=${pre[1]}`);
+        }
+        break;
+      }
       case 'close-boxes':
         // the lids shut at once; the chips stay in the cards (the scene played once this visit)
         tl.call(() => {
@@ -255,6 +318,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     // a scene often starts from inside a GSAP tick (the ride's own update), where its first callbacks can be
     // skipped: the opening actions sit at 0.02 s and run right away, synchronously, before the scene plays on
     tl.set({}, {}, 0.02);
+    gripScene = steps.every((s) => s === 'grip' || s === 'ungrip');
     steps.forEach((s) => addStep(tl, s));
     tl.eventCallback('onComplete', () => {
       apply(to);
@@ -279,10 +343,14 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
       return;
     }
     const departing = !toSettled;
+    sceneAtStop = toSettled;
+    travelJumpDown = !toSettled && plan.steps.includes('jump-down');
     state = to; // the target is known now; the scene catches the DOM up
     play(to, plan.steps);
-    // the truck is already driving away: departures play at double speed so the cat isn't left mid-air
-    if (departing) scene?.timeScale(2);
+    // the truck is already driving away: departures with a jump play at double speed so the cat isn't left mid-air
+    // and a jump down on the move (backward past skills) is quicker still, so the cat is on the boxes well before the tunnel
+    sceneSpeed = departing && plan.steps.some((s) => s === 'jump-up' || s === 'jump-down' || s === 'wake-up') ? (travelJumpDown ? 2.4 : 2) : 1;
+    scene?.timeScale(sceneSpeed);
   };
 
   const evaluate = () => {
@@ -291,15 +359,15 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     if (!moving) setReversing(false);
     const prevSettled = settledStop;
     settledStop = !moving && lastStop && t - lastMoveAt >= SETTLE_MS ? lastStop : null;
-    if (settledStop === 'contact' && prevSettled !== 'contact' && !reduced()) driverBeat('smile', 1500);
+    if (settledStop === 'contact' && prevSettled !== 'contact' && !reduced()) waveHello();
     else if (settledStop !== prevSettled && (settledStop === 'contact' || prevSettled === 'contact') && !reversing) pose('driver', restFrame('driver'));
     if (settledStop === null) releaseGaze();
     // open boxes mean the scene has played; while the truck still stands at skills they stay open
-    const target = state.boxesOpen && settledStop === 'skills' ? state : characterStateAt(lastX, settledStop, moving, { skillsDone: skillsDone || state.boxesOpen, onRoof: state.cat === 'roof-ride' || state.cat === 'roof-sit' });
+    const target = state.boxesOpen && settledStop === 'skills' ? state : characterStateAt(lastX, settledStop, moving, { skillsDone: skillsDone || state.boxesOpen || skillsPlayed(), onRoof: state.cat === 'roof-ride' || state.cat === 'roof-sit' });
     const toSettled = settledStop !== null;
     if (target.cat === state.cat && target.boxesOpen === state.boxesOpen) {
       queue.length = 0;
-      scene?.timeScale(1);
+      scene?.timeScale(sceneSpeed);
       stateSettled = toSettled || stateSettled && !moving;
       return;
     }
@@ -313,10 +381,42 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     change(target, toSettled);
   };
 
+  /**
+   * A fast reverse toward the tunnel: the cat's jump down speeds up so it lands on the boxes before the roof meets
+   * the arch (and is finished at once if the truck is already there).
+   */
+  /** jump the running scene (and the queued ones it hands over to) to the end */
+  const finishScenes = () => {
+    for (let g = 0; scene && g < 8; g++) scene.progress(1);
+  };
+  const hurryTowardTunnel = () => {
+    if (!scene || !travelJumpDown || speed > -40) return;
+    const left = lastX - ROOF_CLEAR_X;
+    if (left <= 0) return finishScenes();
+    const need = (scene.duration() - scene.time()) / (left / -speed);
+    // a little quicker if needed, never a frantic blur (the menu drive slows down before the tunnel anyway)
+    scene.timeScale(Math.min(3.5, Math.max(sceneSpeed, need * 1.2)));
+  };
+
   // ---- idle life ----
   const driverBeat = (frame: string, holdMs: number) => {
     pose('driver', frame);
     later(() => pose('driver', restFrame('driver')), holdMs);
+  };
+
+  /** Arriving at the finale: Viktoriya waves to the viewer (WAVE) and the headlights blink twice. */
+  const waveHello = () => {
+    if (!WAVE.every(([f]) => f in layout.truck.driver)) return driverBeat('smile', 1500);
+    const total = WAVE.reduce((s, [, h]) => s + h, 0) * 1000;
+    greetUntil = now() + total;
+    const atFinale = () => settledStop === 'contact';
+    let at = 0;
+    WAVE.forEach(([f, hold], i) => {
+      later(() => { if (atFinale()) pose('driver', f); }, at * 1000);
+      if (i === 1) later(() => { if (atFinale()) flash(); }, at * 1000);
+      at += hold;
+    });
+    later(() => { if (atFinale()) pose('driver', restFrame('driver')); }, total);
   };
 
   /** Both look at the viewer for a moment (after the truck drives in); idle beats wait meanwhile. */
@@ -340,7 +440,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   gazeOf = (a) => (following() && canLook(a) ? gaze[a] : null);
   const headOf = (actor: Actor) => {
     const r = root.querySelector<HTMLElement>(`[data-actor="${actor}"] > [data-frame="idle"]`)!.getBoundingClientRect();
-    return actor === 'driver' ? { x: r.left + r.width * 0.62, y: r.top + r.height * 0.2 } : { x: r.left + r.width * 0.72, y: r.top + r.height * 0.18 };
+    // the cat's head is at the right of its frame, at the left when it sits facing left
+    return actor === 'driver' ? { x: r.left + r.width * 0.62, y: r.top + r.height * 0.2 } : { x: r.left + r.width * (catMirrored() ? 0.28 : 0.72), y: r.top + r.height * 0.18 };
   };
   const visibleFrame = (actor: Actor) => [...root.querySelectorAll<HTMLElement>(`[data-actor="${actor}"] > [data-frame]`)].find((i) => i.style.opacity !== '0')?.dataset.frame;
   const canLook = (actor: Actor) => actor === 'driver' || state.cat === 'boxes' || state.cat === 'roof-sit';
@@ -356,7 +457,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     (['driver', 'cat'] as Actor[]).forEach((a) => {
       if (!canLook(a)) return;
       const h = headOf(a);
-      const f = gazeFrame(a, cursor!.x - h.x, cursor!.y - h.y, gaze[a]);
+      // the cat facing left sees the world mirrored: the poses turn its head the other way
+      const f = gazeFrame(a, (cursor!.x - h.x) * (a === 'cat' && catMirrored() ? -1 : 1), cursor!.y - h.y, gaze[a]);
       if (now() < greetUntil) { gaze[a] = f; return; } // the greeting finishes first, then the head follows
       if (f !== gaze[a] || visibleFrame(a) !== f) {
         gaze[a] = f;
@@ -383,14 +485,21 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   const beat = (actor: Actor) => {
     const other: Actor = actor === 'driver' ? 'cat' : 'driver';
     if (now() < greetUntil) return schedule(actor, greetUntil - now() + POSE_GAP_MS);
-    if (following() || (actor === 'driver' && reversing)) return schedule(actor, 1000);
+    if (following() || (reversing && (actor === 'driver' || state.cat === 'boxes'))) return schedule(actor, 1000);
     if (now() - lastPoseAt[other] < POSE_GAP_MS || scene) return schedule(actor, POSE_GAP_MS);
     const stopped = now() - lastMoveAt >= MOVING_MS;
     const b = planIdle(actor, { stopped, cat: state.cat, hasRideBlink: hasFrame('holding-on-roof-eyes-closed') }, rng);
     if (!b) return schedule(actor, 1000);
     // facing the viewer at the finale, she blinks facing the viewer too
-    pose(actor, actor === 'driver' && b.frame === 'blink' && restFrame('driver') === 'turn' ? 'turn-and-blink' : b.frame);
-    later(() => { if (!(actor === 'cat' && scene)) pose(actor, restFrame(actor)); }, b.holdMs);
+    let frame = actor === 'driver' && b.frame === 'blink' && restFrame('driver') === 'turn' ? 'turn-and-blink' : b.frame;
+    // the cat facing the viewer at skills only blinks (the other gestures are drawn with the head in profile)
+    let holdMs = b.holdMs;
+    if (actor === 'cat' && restFrame('cat') === 'turn-front') {
+      frame = hasFrame('look-front-closed-eyes') ? 'look-front-closed-eyes' : 'turn-front';
+      holdMs = 150;
+    }
+    pose(actor, frame);
+    later(() => { if (!(actor === 'cat' && scene)) pose(actor, restFrame(actor)); }, holdMs);
     schedule(actor, b.holdMs + b.waitMs);
   };
 
@@ -473,6 +582,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
         accel = (v - speed) / dt;
         speed = v;
         if (!reduced() && !scene) setReversing(v < -40 ? true : v > 40 ? false : reversing);
+        if (!reduced()) setCatLeft(v < -40 ? true : v > 40 ? false : catLeft);
         wake();
       }
       lastTickAt = nowMs;
@@ -480,6 +590,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
       lastX = truckX;
       lastStop = stop;
       evaluate();
+      hurryTowardTunnel();
       // the ride renders only while scrolling: re-check once the truck has had time to settle
       window.clearTimeout(settleTimer);
       settleTimer = window.setTimeout(evaluate, SETTLE_MS + 20);

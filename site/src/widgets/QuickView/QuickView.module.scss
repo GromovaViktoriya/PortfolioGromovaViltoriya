@@ -18,17 +18,13 @@
 .bar { position: relative; z-index: 20; background: #cbb8e8; }
 
 .text { position: relative; z-index: 2; }
-.top { position: relative; z-index: 3; }
 
-.note {
-  margin: 0;
-  padding: 4px 24px 12px;
-  color: var(--ink-soft);
-  font-size: 14px;
-  line-height: 1.45;
-}
+.about { position: relative; padding: 56px 16px 64px; background: linear-gradient(180deg, #ffe3bc 0%, #f7c5ba 100%); }
+/* each sky its own stack: its clouds sit just above the gradient, under everything else (QuickSky.module.scss) */
+.chapter, .about { isolation: isolate; }
 
-.about { padding: 56px 16px 64px; background: linear-gradient(180deg, #ffe3bc 0%, #f7c5ba 100%); }
+/* the night city's lights over the contact strip (QuickView.tsx), placed like the posters */
+.city { position: absolute; pointer-events: none; }
 .galleryChapter { background: #f7c5ba; }
 
 /* ---- the strip ---- */

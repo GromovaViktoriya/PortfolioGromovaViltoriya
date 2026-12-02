@@ -56,19 +56,23 @@ const OVERRIDES: Record<string, Partial<WorldLayerEntry>> = {
 const data = raw as unknown as Layout;
 
 /**
- * Cat frames whose PSD export sits 1 world px right of the rest pose (and two half a px low) although the body
- * is drawn in the same place: without this the cat hops sideways each time it blinks, yawns or turns its head.
- * Offsets measured by matching each frame's body (lower half) to cat-idle.
+ * Cat frames whose export sits a little off the rest pose although the body is drawn in the same place: without
+ * this the cat hops each time it blinks, flicks its tail, yawns or turns its head. Offsets (world px, quarter-px
+ * steps) measured by matching each frame's body — the lower half, without the tail — to cat-idle at 4x.
  */
 const CAT_FIX: Record<string, { dx: number; dy?: number }> = {
   blink: { dx: -1 },
   'ear-move': { dx: -1 },
-  'yawn-start': { dx: -1 },
-  'yawn-full': { dx: -1 },
-  turn: { dx: -1, dy: -0.5 },
-  'turn-more': { dx: -1, dy: -0.5 },
-  'turn-front': { dx: -1 },
-  'look-front-closed-eyes': { dx: -1 },
+  'tail-twist': { dx: -0.75 },
+  'yawn-start': { dx: -1.25 },
+  'yawn-full': { dx: -1.25, dy: -1 },
+  turn: { dx: -1.75, dy: -1 },
+  'turn-more': { dx: -1, dy: -1 },
+  'turn-front': { dx: -1.5, dy: -1 },
+  'look-front-closed-eyes': { dx: -1.5, dy: -1 },
+  'look-up': { dx: 0, dy: -0.5 },
+  'look-back': { dx: 0, dy: -0.5 },
+  'look-down': { dx: 0, dy: -0.5 },
 };
 const fixCat = (cat: Record<string, Placed>): Record<string, Placed> =>
   Object.fromEntries(Object.entries(cat).map(([k, p]) => [k, CAT_FIX[k] ? { ...p, x: p.x + CAT_FIX[k].dx, y: p.y + (CAT_FIX[k].dy ?? 0) } : p]));
@@ -80,7 +84,7 @@ export const layout: Layout = {
   // the owner's later poses (scripts/build-character-frames.py): cat jump + head turns, Viktoriya looking around
   truck: {
     ...data.truck,
-    cat: { ...fixCat(data.truck.cat), ...(extra as unknown as { cat: Record<string, Placed> }).cat },
+    cat: fixCat({ ...data.truck.cat, ...(extra as unknown as { cat: Record<string, Placed> }).cat }),
     driver: { ...data.truck.driver, ...(extra as unknown as { driver: Record<string, Placed> }).driver },
   },
 };

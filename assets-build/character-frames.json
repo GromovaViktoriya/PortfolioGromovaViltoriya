@@ -136,6 +136,24 @@
    "file": "driver/driver-look-back.webp",
    "file2x": "driver/driver-look-back@2x.webp",
    "density2x": 2.0
+  },
+  "wave-right": {
+   "x": 359.8,
+   "y": 35.3,
+   "w": 87.0,
+   "h": 105.0,
+   "file": "driver/driver-wave-right.webp",
+   "file2x": "driver/driver-wave-right@2x.webp",
+   "density2x": 2.0
+  },
+  "wave-left": {
+   "x": 359.8,
+   "y": 35.3,
+   "w": 87.0,
+   "h": 105.0,
+   "file": "driver/driver-wave-left.webp",
+   "file2x": "driver/driver-wave-left@2x.webp",
+   "density2x": 2.0
   }
  }
 }

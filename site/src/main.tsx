@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './app/fonts'
 import './styles/global.scss'
 import App from './App.tsx'
+import { hideBootLoaderWhenLoaded } from './app/bootLoader'
 
 // every visit starts the ride from the beginning: the browser must not restore the last scroll position on reload
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
@@ -16,3 +17,6 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// the loader leaves once the first screen's art is in (two frames: the ride lays its world out after the first render)
+requestAnimationFrame(() => requestAnimationFrame(hideBootLoaderWhenLoaded))

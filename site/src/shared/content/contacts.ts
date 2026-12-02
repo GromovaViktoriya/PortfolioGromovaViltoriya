@@ -4,7 +4,6 @@ export interface Contacts {
   telegram: string | null;
   linkedin: string | null;
   github: string | null;
-  cv: string | null;
 }
 
 export const contacts: Contacts = {
@@ -12,6 +11,4 @@ export const contacts: Contacts = {
   telegram: 'https://t.me/nyawcatmeow',
   linkedin: null,
   github: 'https://github.com/GromovaViktoriya',
-  /** the owner's CV, served from public/cv */
-  cv: '/cv/Viktoriya-Gromova-CV.pdf',
 };

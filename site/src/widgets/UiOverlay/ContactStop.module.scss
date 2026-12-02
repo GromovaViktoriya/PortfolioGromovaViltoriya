@@ -36,7 +36,7 @@
 
   a { color: var(--night-ink); font: 650 20px var(--font-ui); text-decoration: none; overflow-wrap: anywhere; }
   i { width: 1.5px; height: 26px; background: var(--lavender); opacity: 0.7; }
-  button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--lavender); color: var(--ink); font: 750 16px var(--font-ui); cursor: pointer; transition: transform 120ms var(--ease-ui), background-color 150ms ease; }
+  button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--lavender); color: var(--ink); font: 750 16px var(--font-ui); cursor: var(--paw-click, pointer); transition: transform 120ms var(--ease-ui), background-color 150ms ease; }
   button:active { transform: scale(0.96); }
   @media (prefers-reduced-motion: reduce) { button { transition: none; } button:active { transform: none; } }
 }
@@ -54,7 +54,7 @@
   font: 600 16px var(--font-ui);
   text-decoration: underline;
   text-underline-offset: 5px;
-  cursor: pointer;
+  cursor: var(--paw-click, pointer);
 }
 
 /* phones: the title fills the width, so the decor moves inside the screen and off the letters */
@@ -77,7 +77,7 @@
   border: 0;
   border-radius: 18px;
   background: transparent;
-  cursor: pointer;
+  cursor: var(--paw-click, pointer);
 
   &:focus-visible { outline: 3px solid var(--night-ink); outline-offset: 6px; }
 }

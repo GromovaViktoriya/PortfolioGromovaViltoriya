@@ -24,7 +24,7 @@
   padding: 0;
   border: 0;
   background: none;
-  cursor: pointer;
+  cursor: var(--paw-click, pointer);
   pointer-events: auto;
   filter: brightness(0.7) saturate(0.78);
   transition: filter 300ms ease;

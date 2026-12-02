@@ -42,15 +42,33 @@
   clip-path: inherit;
 }
 
-/* the sleeping cat breathes: its back rises and falls a little, anchored on the boxes */
-[data-actor='cat'] > [data-frame='sleeping'] {
+/*
+ * Breathing. Every pose of Viktoriya and the cat rises and falls a little from where it sits (the `scale` property,
+ * so the director's transforms — the cat's mirroring — stay untouched); all the frames of an actor breathe in step,
+ * so a pose change never skips a breath. The sleeping cat breathes deeper and slower: its back clearly rises.
+ */
+[data-actor='driver'] > [data-frame],
+[data-actor='cat'] > [data-frame] {
   transform-origin: 50% 100%;
-  animation: cat-breathe 3.2s ease-in-out infinite;
 }
-@keyframes cat-breathe {
-  0%, 100% { transform: scale(1, 1); }
-  45% { transform: scale(1.012, 1.045); }
+[data-actor='driver'] > [data-frame] { animation: breathe-driver 3.6s ease-in-out infinite; }
+[data-actor='cat'] > [data-frame] { animation: breathe-cat 2.8s ease-in-out infinite; }
+[data-actor='cat'] > [data-frame='sleeping'] { animation: breathe-sleep 3.4s ease-in-out infinite; }
+
+@keyframes breathe-driver {
+  0%, 100% { scale: 1 1; }
+  45% { scale: 1.006 1.022; }
+}
+@keyframes breathe-cat {
+  0%, 100% { scale: 1 1; }
+  45% { scale: 1.01 1.03; }
+}
+@keyframes breathe-sleep {
+  0%, 100% { scale: 1 1; }
+  40% { scale: 1.025 1.085; }
+  55% { scale: 1.025 1.085; }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-actor='cat'] > [data-frame='sleeping'] { animation: none; }
+  [data-actor='driver'] > [data-frame],
+  [data-actor='cat'] > [data-frame] { animation: none; }
 }

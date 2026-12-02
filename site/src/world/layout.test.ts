@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { layout, srcSetOf } from './layout';
+import raw from '../../../assets-build/layout.json';
+import extra from '../../../assets-build/character-frames.json';
 
 describe('layout', () => {
   it('describes a 12552px world with 8 panorama tiles, all with 2x', () => {
@@ -34,14 +36,16 @@ describe('srcSetOf', () => {
 });
 
 describe('cat frames', () => {
-  it('sit exactly where the rest pose sits, so blinking or yawning never nudges the cat sideways', () => {
+  it('nudge the exports that sit off the rest pose back onto its body, so a tail flick or a head turn never makes the cat hop', () => {
     const cat = layout.truck.cat;
-    for (const name of ['blink', 'ear-move', 'yawn-start', 'yawn-full', 'turn', 'turn-more', 'turn-front', 'look-front-closed-eyes', 'tongue-out']) {
-      expect(cat[name].x, name).toBeCloseTo(cat.idle.x, 2);
-    }
-    // turning the head: the body lines up half a world px higher in these two exports
-    expect(cat.turn.y).toBeCloseTo(cat.idle.y - 0.5, 2);
-    expect(cat['turn-more'].y).toBeCloseTo(cat.idle.y - 0.5, 2);
+    const src = { ...raw.truck.cat, ...extra.cat } as Record<string, { x: number; y: number }>;
+    // measured at 4x by matching each frame's body (without the tail) to cat-idle
+    expect(cat['tail-twist'].x).toBeCloseTo(src['tail-twist'].x - 0.75, 2);
+    expect(cat.turn.x).toBeCloseTo(src.turn.x - 1.75, 2);
+    expect(cat.turn.y).toBeCloseTo(src.turn.y - 1, 2);
+    expect(cat['look-up'].y).toBeCloseTo(src['look-up'].y - 0.5, 2);
+    expect(cat.idle).toEqual(src.idle);
+    expect(cat['tongue-out']).toEqual(src['tongue-out']);
   });
 });
 

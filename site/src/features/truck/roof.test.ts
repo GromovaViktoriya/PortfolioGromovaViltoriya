@@ -1,3 +1,4 @@
+import { CAB_ROOF_BACK } from '../../world/tunnel';
 import { describe, expect, it } from 'vitest';
 import { layout } from '../../world/layout';
 import { HOLD_PAWS, ROOF, ROOF_HOLD, ROOF_SEAT, roofTopAt } from './roof';
@@ -35,5 +36,11 @@ describe('the cat on the cab roof', () => {
     }
     // the rump no longer hangs far over the back of the cab
     expect(c['holding-on-roof'].x + dx).toBeGreaterThan(ROOF.back - 40);
+  });
+});
+
+describe('the cab roof for the tunnel', () => {
+  it('is the same back edge the tunnel rules use', () => {
+    expect(CAB_ROOF_BACK).toBe(ROOF.back);
   });
 });

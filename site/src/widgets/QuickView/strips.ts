@@ -18,18 +18,19 @@ export const stripHeight = (k: keyof typeof meta.strips): number => meta.strips[
 
 export interface StripBox { x: number; y: number; w: number; h: number }
 
-const box = (k: keyof typeof meta.strips, wx: number, wy: number, ww: number, wh: number): StripBox => {
+/** A world-px rect as fractions of a strip (for overlays). */
+export const stripBox = (k: keyof typeof meta.strips, wx: number, wy: number, ww: number, wh: number): StripBox => {
   const m = meta.strips[k];
   const left = (wx - m.cameraX) * meta.s;
   const top = 900 - (layout.world.height - wy) * meta.s - m.top;
   return { x: left / meta.width, y: top / m.height, w: (ww * meta.s) / meta.width, h: (wh * meta.s) / m.height };
 };
 
-export const posterBoxes: StripBox[] = GALLERY_SLOTS.map((x) => box('gallery', x - POSTER.w / 2, POSTER.top, POSTER.w, POSTER.h));
+export const posterBoxes: StripBox[] = GALLERY_SLOTS.map((x) => stripBox('gallery', x - POSTER.w / 2, POSTER.top, POSTER.w, POSTER.h));
 
 const SIGN = layout.layers.find((l) => l.id === 'thank-you-sign-blank')!;
 /** Same lettering box as the ride's SignLabel. */
-export const signBox: StripBox = box('contact', SIGN.x + 0.04 * SIGN.w, SIGN.y + 0.14 * SIGN.h, 0.92 * SIGN.w, 0.47 * SIGN.h);
+export const signBox: StripBox = stripBox('contact', SIGN.x + 0.04 * SIGN.w, SIGN.y + 0.14 * SIGN.h, 0.92 * SIGN.w, 0.47 * SIGN.h);
 
 /**
  * CSS for an overlay at `b`. The strip sets --imgw (shown image width), --ax (image fraction at the anchor) and

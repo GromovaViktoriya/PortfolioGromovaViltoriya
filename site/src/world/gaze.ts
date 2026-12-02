@@ -15,8 +15,7 @@ const CAT: Sector[] = [
 ];
 
 /**
- * Viktoriya also has look-side-up: up and back over her shoulder, between look-up and look-back (on wide screens
- * the finale's «Скачать резюме» button is there, up-left of her head).
+ * Viktoriya also has look-side-up: up and back over her shoulder, between look-up and look-back.
  */
 const DRIVER: Sector[] = [
   ['idle', -45, 45],

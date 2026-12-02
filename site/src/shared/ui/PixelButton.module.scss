@@ -15,7 +15,7 @@
   background: none;
   color: var(--fg);
   font: 750 clamp(15px, 1.3vw, 18px)/1.2 var(--font-ui);
-  cursor: pointer;
+  cursor: var(--paw-click, pointer);
   filter: drop-shadow(4px 5px 0 var(--shadow));
   transition: transform var(--duration-ui) var(--ease-ui);
 

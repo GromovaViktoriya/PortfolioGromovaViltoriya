@@ -2,7 +2,6 @@ import { useLocale } from '../../shared/i18n/LocaleProvider';
 import { useViewMode } from '../../app/ViewModeProvider';
 import { useRide, type Region } from '../../shared/ride/rideStore';
 import { scrollToGallery, scrollToStop } from '../../shared/ride/rideControl';
-import { contacts } from '../../shared/content/contacts';
 import { ui } from '../../shared/assets/ui';
 import css from './Header.module.scss';
 
@@ -23,7 +22,7 @@ interface Props {
   theme?: 'day' | 'night';
 }
 
-/** One calm header for the whole route: name, 4-point route, quick view, RU/EN, CV (spec §6.6). */
+/** One calm header for the whole route: name, 4-point route, quick view, RU/EN (spec §6.6). */
 export const Header = ({ variant, onNavigate, region: quickRegion = null, theme: quickTheme = 'day' }: Props) => {
   const { t, locale, setLocale } = useLocale();
   const { mode, forced, setMode } = useViewMode();
@@ -71,9 +70,6 @@ export const Header = ({ variant, onNavigate, region: quickRegion = null, theme:
           <span aria-hidden="true">/</span>
           <button type="button" aria-pressed={locale === 'en'} onClick={() => setLocale('en')}>EN</button>
         </div>
-        {contacts.cv && (
-          <a className={css.cv} href={contacts.cv} target="_blank" rel="noopener noreferrer">{t.header.cv}</a>
-        )}
       </div>
     </header>
   );

@@ -23,12 +23,13 @@ const DRIVER_STOPPED: Table = [
   ['hand-rise', 4.5, 1600],
 ];
 
+/** The sitting cat keeps its tail busy: about half its beats are a tail flick (one every ~6 s with its 2–4 s wait). */
 const CAT_SITTING: Table = [
-  ['blink', 76, 150],
-  ['ear-move', 9, 600],
-  ['tail-twist', 9, 900],
-  ['tongue-out', 3, 700],
-  ['turn', 3, 1200],
+  ['blink', 40, 150],
+  ['tail-twist', 48, 700],
+  ['ear-move', 7, 600],
+  ['tongue-out', 2.5, 700],
+  ['turn', 2.5, 1200],
 ];
 
 const pick = (table: Table, rng: () => number): [string, number] => {
@@ -43,6 +44,7 @@ const pick = (table: Table, rng: () => number): [string, number] => {
 };
 
 const wait = (rng: () => number) => 5000 + Math.round(rng() * 4000);
+const catWait = (rng: () => number) => 2000 + Math.round(rng() * 2000);
 
 /** The next idle beat for an actor, or null when it should stay still (asleep, or riding with no blink frame). */
 export const planIdle = (actor: Actor, ctx: Ctx, rng: () => number): IdleBeat | null => {
@@ -53,5 +55,5 @@ export const planIdle = (actor: Actor, ctx: Ctx, rng: () => number): IdleBeat | 
   if (ctx.cat === 'sleep') return null;
   if (ctx.cat === 'roof-ride') return ctx.hasRideBlink ? { frame: 'holding-on-roof-eyes-closed', holdMs: 150, waitMs: wait(rng) } : null;
   const [frame, holdMs] = pick(CAT_SITTING, rng);
-  return { frame, holdMs, waitMs: wait(rng) };
+  return { frame, holdMs, waitMs: catWait(rng) };
 };

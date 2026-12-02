@@ -60,9 +60,7 @@ describe('ContactStop', () => {
     expect(screen.getByRole('link', { name: 'Telegram ↗' })).toHaveAttribute('href', 'https://t.me/nyawcatmeow');
     expect(screen.getByRole('link', { name: 'GitHub ↗' })).toHaveAttribute('href', 'https://github.com/GromovaViktoriya');
     expect(screen.queryByRole('link', { name: 'LinkedIn ↗' })).toBeNull();
-    const cv = screen.getByRole('link', { name: 'Скачать резюме ↓' });
-    expect(cv).toHaveAttribute('href', '/cv/Viktoriya-Gromova-CV.pdf');
-    expect(cv).toHaveAttribute('download', 'Viktoriya-Gromova-CV.pdf');
+    expect(screen.queryByRole('link', { name: /резюме|CV/i })).toBeNull();
   });
 });
 

@@ -17,6 +17,7 @@ import { createDirector } from '../../features/truck/director';
 import { CITY_BANDS, cityBandLevel } from '../../world/city';
 import { createCloudDrift } from '../../features/world/cloudDrift';
 import { createTruckDrag, stickyStops } from '../../features/truck/truckDrag';
+import { whenPageReady } from '../../shared/lib/pageReady';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 // every visit starts the ride at the beginning: ScrollTrigger must not restore a remembered scroll position
@@ -155,11 +156,18 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
           if (!st) return;
           window.scrollTo({ top: st.start + proxy.p * (st.end - st.start), behavior: 'instant' });
         },
+        followNow: () => {
+          // read the new scroll at once and finish the scrub's catch-up: the truck is exactly where the scroll is
+          ScrollTrigger.update();
+          tween.scrollTrigger?.getTween()?.progress(1);
+        },
         route,
       });
       render();
-      // first visit at the very start of the ride: the truck drives in from beyond the left edge
-      const introFrame = requestAnimationFrame(() => {
+      // first visit at the very start of the ride: the truck drives in from beyond the left edge (once the loader
+      // leaves, so the visitor sees it)
+      let introFrame = 0;
+      const cancelReady = whenPageReady(() => { introFrame = requestAnimationFrame(() => {
         const st = tween.scrollTrigger;
         if (introPlayed || !director || !st) return;
         const vw = document.documentElement.clientWidth;
@@ -167,11 +175,12 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         const g = stageGeometry(truckX, vw, window.innerHeight);
         const distance = (truckX - g.cameraX) + TRUCK_LEN + 40 / g.s;
         introPlayed = director.intro(distance, { atStart: window.scrollY <= st.start + 2 }) || introPlayed;
-      });
+      }); });
       // keep the frame correct while the window is being dragged (ScrollTrigger refresh is debounced)
       window.addEventListener('resize', render);
       return () => {
         window.removeEventListener('resize', render);
+        cancelReady();
         cancelAnimationFrame(introFrame);
         director?.destroy();
         clouds?.destroy();

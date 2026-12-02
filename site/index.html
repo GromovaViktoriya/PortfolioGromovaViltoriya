@@ -21,8 +21,64 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Грузовичок с котом едет по Алматы, заголовок «Привет, я Виктория»" />
     <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- the loader shows at once, before the scripts: the truck's wheel turns until the first screen's art is in
+         (src/app/bootLoader.ts removes it) -->
+    <style>
+      #boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: linear-gradient(180deg, #cbb8e8 0%, #dec0e7 25%, #efbbd2 50%, #f7c5ba 75%, #ffe3bc 100%);
+        color: #251d36;
+        font: 600 16px/1.3 'Onest', system-ui, sans-serif;
+        transition: opacity 400ms ease-out;
+      }
+      #boot-loader[data-leaving] { opacity: 0; pointer-events: none; }
+      #boot-loader img {
+        width: 72px;
+        height: 72px;
+        animation: boot-roll 1s linear infinite;
+        filter: drop-shadow(0 6px 8px rgba(37, 29, 54, 0.18));
+      }
+      #boot-loader .road {
+        width: 120px;
+        height: 3px;
+        margin-top: -12px;
+        border-radius: 3px;
+        background: repeating-linear-gradient(90deg, rgba(37, 29, 54, 0.35) 0 14px, transparent 14px 24px);
+        background-size: 24px 3px;
+        animation: boot-road 0.6s linear infinite;
+      }
+      @keyframes boot-roll { to { transform: rotate(360deg); } }
+      @keyframes boot-road { to { background-position: -24px 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-loader { transition: none; }
+        #boot-loader img, #boot-loader .road { animation: none; }
+      }
+    </style>
   </head>
   <body>
+    <div id="boot-loader" role="status" aria-live="polite">
+      <img src="/assets/truck/truck-wheel-front.webp" alt="" width="72" height="72" />
+      <span class="road" aria-hidden="true"></span>
+      <span id="boot-caption">Заводим грузовичок…</span>
+    </div>
+    <script>
+      // the loader speaks the visitor's language (the same rule as shared/i18n/detectLocale.ts)
+      (function () {
+        var stored = null;
+        try { stored = localStorage.getItem('vg.locale'); } catch (e) { /* blocked storage */ }
+        var lang = (navigator.language || '').slice(0, 2).toLowerCase();
+        var ru = stored ? stored === 'ru' : ['ru', 'be', 'kk', 'uk'].indexOf(lang) >= 0;
+        if (!ru) document.getElementById('boot-caption').textContent = 'Starting the truck…';
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

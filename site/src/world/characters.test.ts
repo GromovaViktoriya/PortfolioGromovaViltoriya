@@ -58,8 +58,14 @@ describe('planChange', () => {
   it('jumps up and opens the boxes on arriving at skills', () => {
     expect(planChange(boxes, skills, false, true)).toEqual({ animate: true, steps: ['jump-up', 'open-boxes'] });
   });
-  it('closes the boxes and rides on leaving skills forward', () => {
-    expect(planChange(skills, ride, true, false)).toEqual({ animate: true, steps: ['close-boxes', 'ride'] });
+  it('closes the boxes, then the cat crouches and grips the roof on leaving skills forward', () => {
+    expect(planChange(skills, ride, true, false)).toEqual({ animate: true, steps: ['close-boxes', 'grip'] });
+  });
+  it('crouches to grip the roof as the truck sets off and sits up when it stops, between stops too', () => {
+    const sit = { cat: 'roof-sit', boxesOpen: false } as const;
+    expect(planChange(sit, ride, false, false)).toEqual({ animate: true, steps: ['grip'] });
+    expect(planChange(ride, sit, false, false)).toEqual({ animate: true, steps: ['ungrip'] });
+    expect(planChange(ride, sit, false, true)).toEqual({ animate: true, steps: ['ungrip'] });
   });
   it('closes the boxes and jumps down on leaving skills backward', () => {
     expect(planChange(skills, boxes, true, false)).toEqual({ animate: true, steps: ['close-boxes', 'jump-down'] });
@@ -67,7 +73,13 @@ describe('planChange', () => {
   it('jumps down to the boxes and falls asleep at the finale; wakes and jumps back up on leaving it', () => {
     expect(planChange(ride, sleep, false, true)).toEqual({ animate: true, steps: ['jump-down', 'fall-asleep'] });
     expect(planChange(boxes, sleep, false, true)).toEqual({ animate: true, steps: ['fall-asleep'] });
-    expect(planChange(sleep, ride, true, false)).toEqual({ animate: true, steps: ['wake-up', 'jump-up', 'ride'] });
+    expect(planChange(sleep, ride, true, false)).toEqual({ animate: true, steps: ['wake-up', 'jump-up', 'grip'] });
+  });
+  it('jumps between the roof and the boxes when the truck drives past skills without stopping', () => {
+    const sit = { cat: 'roof-sit', boxesOpen: false } as const;
+    expect(planChange(ride, boxes, false, false)).toEqual({ animate: true, steps: ['jump-down'] });
+    expect(planChange(sit, boxes, false, false)).toEqual({ animate: true, steps: ['jump-down'] });
+    expect(planChange(boxes, ride, false, false)).toEqual({ animate: true, steps: ['jump-up', 'grip'] });
   });
   it('snaps when the origin stop was not settled', () => {
     expect(planChange(boxes, sleep, false, false).animate).toBe(false);

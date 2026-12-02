@@ -269,26 +269,59 @@
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: 36px;
-  padding: 10px 34px;
-  border: 1.5px solid var(--ink);
-  border-radius: 999px;
-  background: var(--paper-light);
-  box-shadow: 0 4px 0 var(--lavender);
+  gap: 40px;
   color: var(--ink);
-  font: 650 18px var(--font-ui);
   transform: translateX(-50%);
 
-  button { min-height: 44px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-  button:disabled { opacity: 0.4; cursor: default; }
+  /* a cream key with an ink edge and a lavender depth, like the site's buttons */
+  button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 34px;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    background: var(--paper-light);
+    box-shadow: 3px 4px 0 #b697d9;
+    color: inherit;
+    cursor: var(--paw-click, pointer);
+    transition: transform 120ms var(--ease-ui), box-shadow 120ms var(--ease-ui), opacity 180ms ease;
+
+    svg { transition: translate 180ms var(--ease-ui); }
+    /* the key is small; its tap target still reaches 44px */
+    &::after { content: ''; position: absolute; inset: -7px -2px; }
+  }
+  /* hover: the arrow leans 3px the way it pages */
+  @media (hover: hover) and (pointer: fine) {
+    button:not(:disabled):hover svg { translate: 3px 0; }
+    button.back:not(:disabled):hover svg { translate: -3px 0; }
+  }
+  /* press: the key sinks into its depth, the depth is gone */
+  button:not(:disabled):active { transform: translate(3px, 4px); box-shadow: 0 0 0 #b697d9; }
+  button:disabled { opacity: 0.4; box-shadow: none; cursor: var(--paw-default, default); }
 }
 
+/* which project: cream dots with an ink edge; the current one an ink bar that stretches out as the project changes */
 .dots {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 16px;
 
-  i { width: 13px; height: 13px; border: 1.5px solid var(--ink); border-radius: 50%; }
-  .on { background: var(--ink); }
+  i {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: var(--paper-light);
+    transition: width 320ms var(--ease-ui), background-color 200ms ease;
+  }
+  .on { width: 44px; background: var(--ink); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pager button, .pager button svg, .dots i { transition: none; }
+  .pager button:hover svg, .pager button:active { translate: none; transform: none; }
 }
 
 .srOnly {
@@ -328,7 +361,7 @@
   /* the landscape keeps its desktop size, centred: at 100% of a phone it shrank to a thin band under the phones */
   .mountains { left: 50%; width: max(100%, 1100px); transform: translateX(-50%); }
   .foreground { left: 50%; bottom: -24px; width: max(104%, 1150px); transform: translateX(-50%); }
-  .pager { position: relative; left: auto; bottom: auto; transform: none; align-self: center; gap: 16px; padding: 6px 18px; font-size: 15px; }
+  .pager { position: relative; left: auto; bottom: auto; transform: none; align-self: center; gap: 24px; }
   .close { top: 96px; right: 16px; }
 }
 

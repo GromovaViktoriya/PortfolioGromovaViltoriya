@@ -9,7 +9,7 @@ describe('CityLights', () => {
 
   it('draws one glow per painted light, grouped in bands, twinkling', () => {
     const { container } = render(<CityLights innerRef={createRef()} />);
-    expect(container.querySelectorAll('circle')).toHaveLength(raw.lights.length * 2); // halo + bright core
+    expect(container.querySelectorAll('g[class*="twinkle"] > circle')).toHaveLength(raw.lights.length * 2); // halo + bright core
     expect(container.querySelectorAll('g[data-band]').length).toBeGreaterThan(1);
     expect(container.querySelectorAll('g[class*="twinkle"]').length).toBe(raw.lights.length);
   });

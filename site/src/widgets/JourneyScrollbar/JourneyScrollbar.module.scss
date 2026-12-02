@@ -57,11 +57,11 @@
   -webkit-appearance: none;
   background: transparent;
   border: 0;
-  cursor: grab;
+  cursor: var(--paw-grab, grab);
   touch-action: none;
 }
 
-.input:active { cursor: grabbing; }
+.input:active { cursor: var(--paw-drop, grabbing); }
 
 .input::-webkit-slider-runnable-track {
   width: var(--journey-thumb-size);

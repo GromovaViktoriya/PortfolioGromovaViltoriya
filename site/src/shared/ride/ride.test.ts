@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildRoute, STOPS } from '../../world/route';
 import { regionAt, rideStore, themeAt, THEME_NIGHT_X } from './rideStore';
-import { lockRide, registerRide, scrollToStop, unlockRide } from './rideControl';
+import gsap from 'gsap';
+import { BACK_SLOW, glideSeconds, lockRide, registerRide, scrollToStop, unlockRide, warpedDrive } from './rideControl';
 
 describe('regionAt', () => {
   it('splits the road into the four header chapters', () => {
@@ -67,11 +68,35 @@ describe('rideControl', () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 1234, behavior: 'instant' });
   });
 
-  it('scrolls to a stop just inside its dwell', () => {
+  it('drives to a stop just inside its dwell, gliding at a followable pace', () => {
     const dwell = route.segments.find((s) => s.stop === 'skills')!;
     scrollToStop('skills');
     const p = (dwell.start + 0.05) / route.totalUnits;
-    expect(scrollTo).toHaveBeenCalledWith({ top: p * 9000, behavior: expect.any(String) });
+    gsap.globalTimeline.getChildren().forEach((t) => t.progress(1)); // jsdom has no frames: run the glide to its end
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: p * 9000, behavior: 'instant' });
+  });
+
+  it('drives back through the stretch before the tunnel at under half speed, the rest as usual', () => {
+    const d = warpedDrive(11250, 420, BACK_SLOW);
+    const slowLen = BACK_SLOW.to - BACK_SLOW.from;
+    expect(d.cost).toBeCloseTo(11250 - 420 + slowLen * (BACK_SLOW.k - 1), 5);
+    expect(d.xAt(0)).toBe(11250);
+    expect(d.xAt(1)).toBeCloseTo(420, 5);
+    // equal shares of the way cover k times less road inside the slow stretch
+    const per = 0.01;
+    const outside = d.xAt(0.1) - d.xAt(0.1 + per);
+    const mid = (11250 - BACK_SLOW.to + (slowLen * BACK_SLOW.k) / 2) / d.cost;
+    const inside = d.xAt(mid) - d.xAt(mid + per);
+    expect(outside / inside).toBeCloseTo(BACK_SLOW.k, 3);
+    // forward, or with no slow stretch, it is a plain straight line
+    const f = warpedDrive(420, 11250, null);
+    expect(f.xAt(0.5)).toBeCloseTo(5835, 5);
+  });
+
+  it('takes 2.5 s for a short hop and 11 s for the whole ride', () => {
+    expect(glideSeconds(0)).toBeCloseTo(2.5);
+    expect(glideSeconds(-1)).toBeCloseTo(11);
+    expect(glideSeconds(0.5)).toBeCloseTo(6.75);
   });
 
   it('stops an in-flight smooth scroll before freezing the ride', () => {

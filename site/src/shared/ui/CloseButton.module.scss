@@ -9,7 +9,7 @@
   background: var(--paper-light);
   color: var(--ink);
   box-shadow: 6px 6px 0 var(--lavender);
-  cursor: pointer;
+  cursor: var(--paw-click, pointer);
 
   svg { width: 16px; height: 16px; }
 }
