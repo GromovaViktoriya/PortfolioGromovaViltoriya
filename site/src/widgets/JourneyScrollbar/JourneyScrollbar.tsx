@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react';
 import { useLocale } from '../../shared/i18n/LocaleProvider';
 import { useRide, type Theme } from '../../shared/ride/rideStore';
-import { rideStatus, subscribeRideStatus } from '../../shared/ride/rideControl';
+import { rideStatus, subscribeRideStatus, isRideHeld } from '../../shared/ride/rideControl';
 import { ui } from '../../shared/assets/ui';
 import css from './JourneyScrollbar.module.scss';
 
@@ -67,7 +67,7 @@ const ScrollbarView = ({ range, version = 0, theme, hidden = false, label, value
   }, [range]);
 
   const moveTo = (next: number) => {
-    if (!range) return;
+    if (!range || isRideHeld()) return; // the skills scene holds the ride still
     const span = range.end() - range.start();
     if (span <= 0) return;
     const v = clamp(next, 0, MAX);

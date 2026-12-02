@@ -22,6 +22,8 @@
 .about { position: relative; padding: 56px 16px 64px; background: linear-gradient(180deg, #ffe3bc 0%, #f7c5ba 100%); }
 /* each sky its own stack: its clouds sit just above the gradient, under everything else (QuickSky.module.scss) */
 .chapter, .about { isolation: isolate; }
+/* the About card hangs over the tunnel hill below it (aboutPlace): its block stacks above the next chapter */
+.about { z-index: 1; }
 
 /* the night city's lights over the contact strip (QuickView.tsx), placed like the posters */
 .city { position: absolute; pointer-events: none; }

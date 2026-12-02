@@ -19,13 +19,15 @@ interface Props {
 }
 
 /**
- * The apple tree and the bushes stir in the breeze (WorldLayer.module.scss): each from its own point in the
- * cycle, picked by its place on the road, so neighbours never move in step.
+ * The apple tree, the bushes and the meadow grass stir in the breeze (WorldLayer.module.scss): each from its own
+ * point in the cycle, picked by its place on the road, so neighbours never move in step. The rocks stay still.
  */
-const swayOf = (l: { id: string; x: number }) =>
-  l.id === 'apple-tree' || l.id.startsWith('bush-')
-    ? { 'data-sway': l.id === 'apple-tree' ? 'tree' : 'bush', style: { '--sway-delay': `${(-(Math.abs(l.x) % 3700) / 1000).toFixed(2)}s` } as CSSProperties }
-    : {};
+const SWAY_KIND = (id: string): string | null =>
+  id === 'apple-tree' ? 'tree' : id.startsWith('bush-') ? 'bush' : id.startsWith('meadow-') || id === 'flowers-patch' ? 'grass' : null;
+const swayOf = (l: { id: string; x: number }) => {
+  const kind = SWAY_KIND(l.id);
+  return kind ? { 'data-sway': kind, style: { '--sway-delay': `${(-(Math.abs(l.x) % 3700) / 1000).toFixed(2)}s` } as CSSProperties } : {};
+};
 
 /**
  * The apple tree and the bushes: the whole plant sways (data-sway) and a few branch tips, cut out of it by

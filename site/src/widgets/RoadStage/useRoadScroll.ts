@@ -11,7 +11,7 @@ import { nightAmount, nightFilter, skyAt, skyGradient } from '../../world/sky';
 import { GALLERY_SLOTS, POSTER, litPoster } from '../../world/gallery';
 import { applyGeometry, type StageRefs } from './applyGeometry';
 import { rideStore } from '../../shared/ride/rideStore';
-import { notifyRideRefresh, registerRide, rideStatus } from '../../shared/ride/rideControl';
+import { isRideHeld, notifyRideRefresh, registerRide, rideStatus } from '../../shared/ride/rideControl';
 import { createArrowDrive } from '../../features/truck/arrowDrive';
 import { createDirector } from '../../features/truck/director';
 import { CITY_BANDS, cityBandLevel } from '../../world/city';
@@ -70,7 +70,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         truckX: () => state.current.truckX,
         moveTo: (x) => {
           const st = tween.scrollTrigger;
-          if (!st) return;
+          if (!st || isRideHeld()) return;
           const clamped = Math.min(STOPS[STOPS.length - 1].truckX, Math.max(STOPS[0].truckX, sticky(x)));
           window.scrollTo({ top: st.start + progressAtTruckX(route, clamped) * (st.end - st.start), behavior: 'instant' });
         },

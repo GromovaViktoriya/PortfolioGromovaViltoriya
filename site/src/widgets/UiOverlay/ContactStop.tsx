@@ -81,6 +81,9 @@ const ContactContent = ({ embedded }: { embedded: boolean }) => {
         <StickerHeading text={t.contact.title} accentLast faceRef={face} />
         <Sticker src={ui.sticker.starCream} width={40} className={css.starCream} style={{ right: -46, top: -14 }} />
         <Sticker src={ui.sticker.starLavender} width={24} className={css.starLavender} style={{ left: -24, bottom: 4 }} />
+        {/* twinkling stars in the night sky (the owner's rayed star): a big one to the right of the title, a smaller one above it */}
+        <img src="/assets/ui/stars/glint-gold.webp" alt="" aria-hidden="true" draggable={false} className={`${css.twinkleStar} ${css.starBig}`} style={{ width: 96, right: -190, top: 4 }} />
+        <img src="/assets/ui/stars/glint-gold.webp" alt="" aria-hidden="true" draggable={false} className={`${css.twinkleStar} ${css.starTop}`} style={{ width: 56, left: '40%', top: -84, animationDuration: '2.6s', animationDelay: '-1.1s' }} />
         <Burst anchor={face} corner="tl" dx={-4} dy={33} angle={-155} color="#f9ebd9" className={css.titleBurst} />
       </div>
       <p className={css.intro} data-appear="" style={i(1)}>{t.contact.intro}</p>
@@ -104,7 +107,8 @@ const ContactContent = ({ embedded }: { embedded: boolean }) => {
 /** The parked truck in the finale is a button: a double flash of the headlights over the night city (easter egg). */
 const FlashButton = () => {
   const { t } = useLocale();
-  return <button type="button" className={css.flash} aria-label={t.contact.flashLights} onClick={() => emitScene({ type: 'flash' })} />;
+  // data-truck: lies right over the truck, so a drag may start here too (truckDrag.ts)
+  return <button type="button" className={css.flash} data-truck="" aria-label={t.contact.flashLights} onClick={() => emitScene({ type: 'flash' })} />;
 };
 
 /** Night contact stop (mockup-7-contact.jpg). `embedded` = Quick view. */

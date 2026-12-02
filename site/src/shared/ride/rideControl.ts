@@ -81,8 +81,54 @@ export const warpedDrive = (a: number, b: number, slow: { from: number; to: numb
   return { cost, xAt };
 };
 
+/**
+ * Holding the ride still for a scene the visitor should see whole (the skills chips flying out of the boxes):
+ * the wheel, touch, the scrolling keys, dragging the truck and the journey scrollbar do nothing meanwhile, and a
+ * menu drive asked for waits until the scene is over. Released by the scene, or after HOLD_MAX_MS whatever happens.
+ */
+const HOLD_MAX_MS = 8000;
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar']);
+let held = false;
+let holdTimer = 0;
+let pendingDrive: number | null = null;
+const block = (e: Event) => { if (e.cancelable) e.preventDefault(); };
+const blockKeys = (e: KeyboardEvent) => {
+  const t = e.target instanceof Element ? e.target : null;
+  if (!SCROLL_KEYS.has(e.key) || t?.closest('input, textarea, select, [contenteditable="true"]')) return;
+  e.preventDefault();
+  e.stopImmediatePropagation(); // the ride's own ← → drive listens on window too
+};
+export const isRideHeld = (): boolean => held;
+export const holdRide = (): void => {
+  if (held) return;
+  held = true;
+  stopGlide();
+  ride?.finishScrub();
+  window.addEventListener('wheel', block, { passive: false, capture: true });
+  window.addEventListener('touchmove', block, { passive: false, capture: true });
+  window.addEventListener('keydown', blockKeys, { capture: true });
+  holdTimer = window.setTimeout(releaseRide, HOLD_MAX_MS);
+};
+export function releaseRide(): void {
+  if (!held) return;
+  held = false;
+  window.clearTimeout(holdTimer);
+  window.removeEventListener('wheel', block, { capture: true });
+  window.removeEventListener('touchmove', block, { capture: true });
+  window.removeEventListener('keydown', blockKeys, { capture: true });
+  if (pendingDrive !== null) {
+    const p = pendingDrive;
+    pendingDrive = null;
+    scrollToProgress(p);
+  }
+}
+
 export const scrollToProgress = (p: number): void => {
   if (!ride) return;
+  if (held) {
+    pendingDrive = p; // after the scene
+    return;
+  }
   const span = ride.scrollEnd() - ride.scrollStart();
   const top = ride.scrollStart() + p * span;
   stopGlide();

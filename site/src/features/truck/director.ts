@@ -11,6 +11,7 @@ import { HOLD_PAWS, ROOF_HOLD, ROOF_SEAT } from './roof';
 import { ROOF_CLEAR_X } from '../../world/tunnel';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
 import { markSkillsPlayed, skillsPlayed } from '../../shared/ride/skillsMemory';
+import { holdRide, releaseRide } from '../../shared/ride/rideControl';
 
 export interface Director {
   /** Called on every ride frame (and by the director itself once the truck stops). */
@@ -321,6 +322,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     gripScene = steps.every((s) => s === 'grip' || s === 'ungrip');
     steps.forEach((s) => addStep(tl, s));
     tl.eventCallback('onComplete', () => {
+      releaseRide(); // the skills scene held the ride still (change)
       apply(to);
       scene = null;
       syncCatFacing();
@@ -349,6 +351,9 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     play(to, plan.steps);
     // the truck is already driving away: departures with a jump play at double speed so the cat isn't left mid-air
     // and a jump down on the move (backward past skills) is quicker still, so the cat is on the boxes well before the tunnel
+    // arriving at skills the first time: the ride holds still until the chips have landed, so no scroll, key or
+    // drag can skip the scene (the chips would sit in their cards without ever having flown)
+    if (toSettled && plan.steps.includes('open-boxes')) holdRide();
     sceneSpeed = departing && plan.steps.some((s) => s === 'jump-up' || s === 'jump-down' || s === 'wake-up') ? (travelJumpDown ? 2.4 : 2) : 1;
     scene?.timeScale(sceneSpeed);
   };
@@ -631,6 +636,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
       for (let guard = 0; scene && guard < 8; guard++) scene.progress(1);
     },
     destroy() {
+      releaseRide();
       scene?.kill();
       introTween?.kill();
       dipTween?.kill();

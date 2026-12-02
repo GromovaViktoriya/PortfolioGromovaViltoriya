@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Device } from '../../shared/content/projects';
 import { MOCKS, mirrorQuad, quadMatrix, type Quad } from './mockGeometry';
 import css from './DeviceMock.module.scss';
@@ -43,6 +43,13 @@ const ScreenVideo = ({ base }: { base: string }) => {
  */
 export const DeviceMock = ({ device }: { device: Device }) => {
   const reduced = useReduced();
+  // the frame first: the device (frame and screens together) shows once its frame image is in, and only then does
+  // a screen recording start loading — never a bare screen floating before its phone or laptop
+  const frame = useRef<HTMLImageElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (frame.current?.complete) setReady(true);
+  }, []);
   const m = MOCKS[device.kind];
   const H = device.w * m.ar;
   const flip = (device.kind === 'phone' || device.kind === 'laptop') && device.faceRight !== false;
@@ -50,6 +57,7 @@ export const DeviceMock = ({ device }: { device: Device }) => {
   return (
     <div
       className={css.dev}
+      data-ready={ready ? '' : undefined}
       style={{ left: device.l, top: device.t, width: device.w, zIndex: device.z ?? 1, transform: device.r ? `rotate(${device.r}deg)` : undefined }}
     >
       {windows.map((win, i) => {
@@ -66,11 +74,11 @@ export const DeviceMock = ({ device }: { device: Device }) => {
               transform: quadMatrix(win.map(([x, y]) => [x * device.w, y * H]) as Quad, m.sw, m.sh),
             }}
           >
-            {video && !reduced && <ScreenVideo base={video} />}
+            {video && !reduced && ready && <ScreenVideo base={video} />}
           </div>
         );
       })}
-      <img src={m.img} alt="" draggable={false} style={flip ? { transform: 'scaleX(-1)' } : undefined} />
+      <img ref={frame} src={m.img} alt="" draggable={false} onLoad={() => setReady(true)} onError={() => setReady(true)} style={flip ? { transform: 'scaleX(-1)' } : undefined} />
     </div>
   );
 };

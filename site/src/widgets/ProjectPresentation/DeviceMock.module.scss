@@ -7,6 +7,11 @@
   &:nth-child(3) { animation-duration: 3.9s; animation-delay: -2.4s; }
 
   img { position: relative; display: block; width: 100%; height: auto; pointer-events: none; }
+
+  /* hidden until its frame image is in (DeviceMock.tsx), then the whole device fades in at once */
+  opacity: 0;
+  transition: opacity 260ms var(--ease-ui);
+  &[data-ready] { opacity: 1; }
 }
 
 .scr {
@@ -23,7 +28,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dev { animation: none; }
+  .dev { animation: none; transition: none; }
 }
 
 .vid {

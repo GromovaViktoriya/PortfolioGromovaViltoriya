@@ -36,9 +36,17 @@ interface Opts {
 export const createTruckDrag = ({ hit, scale, truckX, moveTo }: Opts) => {
   let start: { x: number; truckX: number; dragging: boolean } | null = null;
 
+  /**
+   * The pointer is on the truck — and the truck is really there to grab: not under an open dialog, the header or a
+   * block of text and buttons that lies over it (the truck layer takes no pointer events, so whatever is on top at
+   * that point is what the visitor sees). The finale's headlight button lies on the truck itself (`data-truck`).
+   */
   const inside = (x: number, y: number) => {
     const r = hit();
-    return !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    if (!r || x < r.left || x > r.right || y < r.top || y > r.bottom) return false;
+    if (document.querySelector('dialog[open]')) return false;
+    const top = document.elementFromPoint?.(x, y);
+    return !top?.closest('header, [data-ui-block], a, button:not([data-truck]), input, select, textarea, [role="dialog"]');
   };
 
   const onDown = (e: PointerEvent) => {

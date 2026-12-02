@@ -10,6 +10,7 @@ import { mulberry32 } from '../../shared/lib/random';
 import { Headlight } from './Headlight';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
 import { forgetSkillsPlayed, markSkillsPlayed } from '../../shared/ride/skillsMemory';
+import { isRideHeld, releaseRide } from '../../shared/ride/rideControl';
 
 const visible = (root: Element, actor: string) =>
   [...root.querySelectorAll<HTMLElement>(`[data-actor="${actor}"] > [data-frame]`)].filter((i) => i.style.opacity !== '0').map((i) => i.dataset.frame);
@@ -552,6 +553,17 @@ describe('director', () => {
       if (!placeAtArch && x < clearX) placeAtArch = host.dataset.place!;
     }
     expect(placeAtArch).toBe('boxes');
+  });
+
+  it('holds the ride still while the skills scene plays the first time, and lets go when it ends', () => {
+    setup();
+    park(420, 'hero');
+    expect(isRideHeld()).toBe(false);
+    park(6200, 'skills');
+    expect(isRideHeld()).toBe(true);
+    pass(6000);
+    expect(isRideHeld()).toBe(false);
+    releaseRide();
   });
 
   it('when the chips are already in the cards (the truck only passed by), the boxes stay shut at skills', () => {

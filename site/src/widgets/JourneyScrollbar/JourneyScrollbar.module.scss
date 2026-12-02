@@ -57,11 +57,17 @@
   -webkit-appearance: none;
   background: transparent;
   border: 0;
-  cursor: var(--paw-grab, grab);
+  /* the open paw only over the truck that can be dragged; along the thin track (which runs over the pictures at
+     the window's right edge) the plain paw */
+  cursor: var(--paw-default, default);
   touch-action: none;
 }
 
-.input:active { cursor: var(--paw-drop, grabbing); }
+.input::-webkit-slider-thumb { cursor: var(--paw-grab, grab); }
+.input::-moz-range-thumb { cursor: var(--paw-grab, grab); }
+.input:active,
+.input:active::-webkit-slider-thumb,
+.input:active::-moz-range-thumb { cursor: var(--paw-drop, grabbing); }
 
 .input::-webkit-slider-runnable-track {
   width: var(--journey-thumb-size);

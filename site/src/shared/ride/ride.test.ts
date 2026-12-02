@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildRoute, STOPS } from '../../world/route';
 import { regionAt, rideStore, themeAt, THEME_NIGHT_X } from './rideStore';
 import gsap from 'gsap';
-import { BACK_SLOW, glideSeconds, lockRide, registerRide, scrollToStop, unlockRide, warpedDrive } from './rideControl';
+import { BACK_SLOW, glideSeconds, holdRide, isRideHeld, lockRide, releaseRide, registerRide, scrollToStop, unlockRide, warpedDrive } from './rideControl';
 
 describe('regionAt', () => {
   it('splits the road into the four header chapters', () => {
@@ -91,6 +91,28 @@ describe('rideControl', () => {
     // forward, or with no slow stretch, it is a plain straight line
     const f = warpedDrive(420, 11250, null);
     expect(f.xAt(0.5)).toBeCloseTo(5835, 5);
+  });
+
+  it('held for the skills scene: wheel and scrolling keys do nothing, a menu drive waits until the release', () => {
+    holdRide();
+    expect(isRideHeld()).toBe(true);
+    const wheel = new WheelEvent('wheel', { cancelable: true, deltaY: 100 });
+    window.dispatchEvent(wheel);
+    expect(wheel.defaultPrevented).toBe(true);
+    const key = new KeyboardEvent('keydown', { key: 'PageDown', cancelable: true });
+    window.dispatchEvent(key);
+    expect(key.defaultPrevented).toBe(true);
+    scrollTo.mockClear();
+    scrollToStop('contact');
+    gsap.globalTimeline.getChildren().forEach((t) => t.progress(1));
+    expect(scrollTo).not.toHaveBeenCalled();
+    releaseRide();
+    expect(isRideHeld()).toBe(false);
+    gsap.globalTimeline.getChildren().forEach((t) => t.progress(1));
+    expect(scrollTo).toHaveBeenCalled(); // the drive asked for during the scene
+    const after = new WheelEvent('wheel', { cancelable: true, deltaY: 100 });
+    window.dispatchEvent(after);
+    expect(after.defaultPrevented).toBe(false);
   });
 
   it('takes 2.5 s for a short hop and 11 s for the whole ride', () => {

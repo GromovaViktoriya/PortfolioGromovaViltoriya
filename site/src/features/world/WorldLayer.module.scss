@@ -12,10 +12,18 @@
   animation: sway-bush 3.8s ease-in-out var(--sway-delay, 0s) infinite alternate;
 }
 .world [data-sway='tree'] { animation: sway-tree 5.6s ease-in-out var(--sway-delay, 0s) infinite alternate; }
+/* grass and flowers: lighter, so a quicker and slightly wider lean, with an uneven settle like gusts */
+.world [data-sway='grass'] { animation: sway-grass 3.1s ease-in-out var(--sway-delay, 0s) infinite; }
 
 @keyframes sway-bush {
   from { transform: skewX(-1.4deg); }
   to { transform: skewX(1.4deg); }
+}
+@keyframes sway-grass {
+  0%, 100% { transform: skewX(-1.6deg); }
+  40% { transform: skewX(2.2deg); }
+  62% { transform: skewX(0.6deg); }
+  78% { transform: skewX(1.5deg); }
 }
 @keyframes sway-tree {
   from { transform: skewX(-0.45deg); }

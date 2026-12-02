@@ -11,7 +11,11 @@ import { Burst } from '../../shared/ui/decor/Burst';
 import { SlashBars } from '../../shared/ui/decor/SlashBars';
 import { Header, driveTo } from '../Header/Header';
 import { DeviceMock } from './DeviceMock';
+import { schedulePreload } from './preload';
 import css from './ProjectPresentation.module.scss';
+
+// the project scenes' pictures load in the background once the ride's first screen is in (preload.ts)
+if (typeof window !== 'undefined') schedulePreload();
 
 /** Layout metrics: the scene is drawn at 1440×900 (mockup-kit2.html) and scaled; narrow screens get one column. */
 const useLayout = (embedded: boolean) => {

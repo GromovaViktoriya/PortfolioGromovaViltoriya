@@ -22,6 +22,40 @@ describe('dragging the truck', () => {
     up(150, 600);
   });
 
+  it('offers no grab hand and no drag where something lies over the truck (a dialog, a text block); the headlight button is fine', () => {
+    const moveTo = vi.fn();
+    drag = createTruckDrag({ hit: box, scale: () => 1, truckX: () => 420, moveTo });
+    const block = document.createElement('div');
+    block.dataset.uiBlock = '';
+    const flash = document.createElement('button');
+    flash.dataset.truck = '';
+    document.body.append(block, flash);
+    // jsdom lays nothing out: say what is on top at the pointer
+    const at = (el: Element) => Object.defineProperty(document, 'elementFromPoint', { value: () => el, configurable: true });
+    const hover = (x: number, y: number) => {
+      const e = new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true });
+      Object.defineProperty(e, 'pointerType', { value: 'mouse' });
+      document.dispatchEvent(e);
+      return 'truckHover' in document.documentElement.dataset;
+    };
+    at(block);
+    expect(hover(200, 600)).toBe(false);
+    down(200, 600);
+    move(260, 600);
+    expect(moveTo).not.toHaveBeenCalled();
+    up(260, 600);
+    at(flash);
+    expect(hover(200, 600)).toBe(true);
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    document.body.append(dialog);
+    expect(hover(200, 600)).toBe(false);
+    block.remove();
+    flash.remove();
+    dialog.remove();
+    delete (document as { elementFromPoint?: unknown }).elementFromPoint;
+  });
+
   it('swallows the click that ends a drag', () => {
     drag = createTruckDrag({ hit: box, scale: () => 1, truckX: () => 420, moveTo: () => {} });
     down(200, 600);
