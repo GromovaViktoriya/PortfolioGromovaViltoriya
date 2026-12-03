@@ -26,6 +26,7 @@
          (src/app/bootLoader.ts removes it); its caption is in Caveat like the site's handwritten notes, so that font
          (copied from @fontsource/caveat into assets-build/fonts) is fetched right away -->
     <link rel="preload" href="/assets/fonts/caveat-cyrillic-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/truck/truck-wheel-front.webp" as="image" fetchpriority="high" />
     <style>
       @font-face {
         font-family: 'Caveat Boot';
@@ -57,32 +58,47 @@
         transition: opacity 400ms ease-out;
       }
       #boot-loader[data-leaving] { opacity: 0; pointer-events: none; }
-      #boot-loader img {
+      /* the shadow sits on a still wrapper: on the turning wheel itself it would turn too, circling round it */
+      #boot-loader .wheel {
         width: 72px;
         height: 72px;
-        animation: boot-roll 1s linear infinite;
         filter: drop-shadow(0 6px 8px rgba(37, 29, 54, 0.18));
+      }
+      /* both animations move by transform only, so they run smoothly off the main thread while the site loads */
+      #boot-loader img {
+        display: block;
+        width: 72px;
+        height: 72px;
+        will-change: transform;
+        animation: boot-roll 1s linear infinite;
       }
       #boot-loader .road {
         width: 120px;
         height: 3px;
         margin-top: -12px;
         border-radius: 3px;
+        overflow: hidden;
+      }
+      #boot-loader .road::before {
+        content: '';
+        display: block;
+        width: 144px;
+        height: 100%;
         background: repeating-linear-gradient(90deg, rgba(37, 29, 54, 0.35) 0 14px, transparent 14px 24px);
-        background-size: 24px 3px;
+        will-change: transform;
         animation: boot-road 0.6s linear infinite;
       }
-      @keyframes boot-roll { to { transform: rotate(360deg); } }
-      @keyframes boot-road { to { background-position: -24px 0; } }
+      @keyframes boot-roll { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes boot-road { from { transform: translateX(0); } to { transform: translateX(-24px); } }
       @media (prefers-reduced-motion: reduce) {
         #boot-loader { transition: none; }
-        #boot-loader img, #boot-loader .road { animation: none; }
+        #boot-loader img, #boot-loader .road::before { animation: none; }
       }
     </style>
   </head>
   <body>
     <div id="boot-loader" role="status" aria-live="polite">
-      <img src="/assets/truck/truck-wheel-front.webp" alt="" width="72" height="72" />
+      <div class="wheel"><img src="/assets/truck/truck-wheel-front.webp" alt="" width="72" height="72" fetchpriority="high" /></div>
       <span class="road" aria-hidden="true"></span>
       <span id="boot-caption">Заводим грузовичок…</span>
     </div>
