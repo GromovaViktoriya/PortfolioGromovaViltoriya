@@ -25,6 +25,17 @@ WW, WH = L['world']['width'], L['world']['height']
 OVERRIDES = {'thank-you-sign-blank': {'x': 11779}, 'tunnel-hill-cover': {'plane': 'front-of-truck'}}  # same as site/src/world/layout.ts
 s = min(1.05, max(0.68, VH / 950))
 t = L['truck']
+# the later poses (scripts/build-character-frames.py) and the cat's measured nudges, as site/src/world/layout.ts
+EXTRA = json.loads((A / 'character-frames.json').read_text(encoding='utf-8'))
+for who in ('cat', 'driver'):
+    t[who] = {**t[who], **EXTRA[who]}
+CAT_FIX = {'blink': (-1, 0), 'ear-move': (-1, 0), 'tail-twist': (-0.75, 0), 'yawn-start': (-1.25, 0), 'yawn-full': (-1.25, -1),
+           'turn': (-1.75, -1), 'turn-more': (-1, -1), 'turn-front': (-1.5, -1), 'look-front-closed-eyes': (-1.5, -1),
+           'look-up': (0, -0.5), 'look-back': (0, -0.5), 'look-down': (0, -0.5)}
+t['cat'] = {k: ({**v, 'x': v['x'] + CAT_FIX[k][0], 'y': v['y'] + CAT_FIX[k][1]} if k in CAT_FIX else v) for k, v in t['cat'].items()}
+# who looks where in each strip: at the start both turn to the viewer; at skills the cat looks up at the cards above
+# the strip; at the finale Viktoriya waves to the viewer, smiling (the cat sleeps)
+POSES = {'hero': {'driver': 'turn', 'cat': 'turn-front'}, 'skills': {'cat': 'look-up'}, 'contact': {'driver': 'wave-right', 'cat': 'sleeping'}}
 body = t['parts']['truck-body']
 TOP = {'hero': 220}  # frame y where the hero strip starts (keeps the whole tree)
 SKY = 24  # other strips start this far above their highest painted pixel: nothing is cut, little empty sky
@@ -91,10 +102,8 @@ for shot, tx, is_night in SHOTS:
         paste(frame, l, l['x'], l['y'], cam)
     ox, oy = (tx or 0) - body['x'], t['anchor']['y']
     for part in (t['order'] if tx is not None else []):
-        if part == 'driver':
-            ps = [t['driver']['idle']]
-        elif part == 'cat':
-            ps = [t['cat']['sleeping' if is_night else 'idle']]
+        if part in ('driver', 'cat'):
+            ps = [t[part][POSES.get(name, {}).get(part, 'idle')]]
         elif part == 'cargo':
             ps = [b['closed'] for _, b in sorted(t['cargo'].items(), key=lambda kv: kv[1]['z'])]
         else:

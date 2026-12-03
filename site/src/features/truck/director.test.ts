@@ -566,6 +566,21 @@ describe('director', () => {
     releaseRide();
   });
 
+  it('holds the ride the moment the truck reaches skills the first time, before it has even stopped (a held key cannot carry it past)', () => {
+    setup();
+    park(420, 'hero');
+    director.tick(6100, null, now);
+    expect(isRideHeld()).toBe(false);
+    now += 16;
+    director.tick(6200, 'skills', now); // arriving, still moving
+    expect(isRideHeld()).toBe(true);
+    releaseRide();
+    markSkillsPlayed();
+    now += 16;
+    director.tick(6200, 'skills', now); // played once: never held again
+    expect(isRideHeld()).toBe(false);
+  });
+
   it('when the chips are already in the cards (the truck only passed by), the boxes stay shut at skills', () => {
     setup();
     park(420, 'hero');

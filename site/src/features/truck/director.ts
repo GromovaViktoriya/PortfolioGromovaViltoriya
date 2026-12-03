@@ -11,7 +11,8 @@ import { HOLD_PAWS, ROOF_HOLD, ROOF_SEAT } from './roof';
 import { ROOF_CLEAR_X } from '../../world/tunnel';
 import { emitScene, onScene } from '../../shared/ride/sceneBus';
 import { markSkillsPlayed, skillsPlayed } from '../../shared/ride/skillsMemory';
-import { holdRide, releaseRide } from '../../shared/ride/rideControl';
+import { holdRide, isGliding, releaseRide } from '../../shared/ride/rideControl';
+import { STOPS } from '../../world/route';
 
 export interface Director {
   /** Called on every ride frame (and by the director itself once the truck stops). */
@@ -36,6 +37,7 @@ const POSE_GAP_MS = 600;
 const BOX_ORDER: BoxId[] = ['git', 'css', 'react', 'html', 'js'];
 const hasFrame = (name: string) => name in layout.truck.cat;
 const WHEEL_R = layout.truck.wheels.front.r;
+const SKILLS_X = STOPS.find((s) => s.id === 'skills')!.truckX;
 
 /**
  * The owner's jump, [frame, seconds it holds]: pre-crouch and crouch on the boxes, the leap (drawn while the cat
@@ -591,6 +593,9 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
         wake();
       }
       lastTickAt = nowMs;
+      // the first arrival at skills: the ride holds at the stop right away, so no held key, wheel or drag carries the
+      // truck past it before the scene starts (a menu drive passes by, as it does every stop)
+      if (truckX === SKILLS_X && !skillsPlayed() && !reduced() && !isGliding()) holdRide();
       if (Math.abs(truckX - lastX) > 0.5 || Number.isNaN(lastX)) lastMoveAt = nowMs;
       lastX = truckX;
       lastStop = stop;

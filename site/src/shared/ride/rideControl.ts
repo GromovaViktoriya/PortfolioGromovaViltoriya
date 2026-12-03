@@ -99,6 +99,8 @@ const blockKeys = (e: KeyboardEvent) => {
   e.stopImmediatePropagation(); // the ride's own ← → drive listens on window too
 };
 export const isRideHeld = (): boolean => held;
+/** A menu drive is under way (it passes the stops on its way without standing at them). */
+export const isGliding = (): boolean => glide !== null;
 export const holdRide = (): void => {
   if (held) return;
   held = true;
