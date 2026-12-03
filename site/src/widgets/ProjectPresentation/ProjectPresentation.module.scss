@@ -358,7 +358,8 @@
   /* the title is short here: the stars go to the right edge of the copy, above the title's line */
   .titleStar { right: 4px !important; top: -40px !important; }
   .titleStarSmall { right: 52px !important; top: -16px !important; }
-  .media { position: relative; left: auto; top: auto; zoom: var(--mk); }
+  /* scaled and centred to the project's own devices and stickers (ProjectPresentation.tsx, narrowFit) */
+  .media { position: relative; left: auto; top: auto; zoom: var(--mk); margin-left: var(--mx, 0px); margin-top: var(--my, 0px); }
   .decor { display: none; }
   /* the landscape keeps its desktop size, centred: at 100% of a phone it shrank to a thin band under the phones */
   .mountains { left: 50%; width: max(100%, 1100px); transform: translateX(-50%); }

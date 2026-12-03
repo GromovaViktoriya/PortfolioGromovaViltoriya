@@ -155,9 +155,36 @@ const Body = ({ project, embedded }: { project: Project; embedded: boolean }) =>
   );
 };
 
+/** What a project's media box really covers (world px): its devices, its stickers, the coin's motion lines. */
+const mediaSpan = (p: (typeof projects)[number]): [left: number, right: number] => {
+  const xs = [
+    // a tilted device reaches further out: about its height × sin(tilt) / 2 each side (devices are about twice as tall as wide)
+    ...p.devices.flatMap((d) => {
+      const out = d.r ? d.w * Math.sin((Math.abs(d.r) * Math.PI) / 180) : 0;
+      return [d.l - out, d.l + d.w + out];
+    }),
+    ...p.extras.flatMap((e) => [e.l, e.l + e.w]),
+    ...(p.coinBars ?? []).flatMap(([x]) => [x, x + 14]),
+  ];
+  return [Math.min(...xs), Math.max(...xs)];
+};
+
+/** One column: the media scaled to its own width (not the box's) and centred in the column, 16px clear of each edge. */
+const NARROW_PAD = 16;
+const narrowFit = (p: (typeof projects)[number]) => {
+  const [l, r] = mediaSpan(p);
+  const room = window.innerWidth - 2 * NARROW_PAD;
+  const mk = Math.min(1, room / (r - l));
+  // stickers drawn above the box (Catch's runners and flag) would touch the buttons over it: clear them, plus a gap
+  const top = Math.min(0, ...p.devices.map((d) => d.t), ...p.extras.map((e) => e.t));
+  // the box's own x = 0 is the world origin: move it so that `l` lands where the centred content starts
+  return { mk, mx: (room - (r - l) * mk) / (2 * mk) - l, my: top < 0 ? -top + 20 / mk : 0 };
+};
+
 const Scene = ({ index, embedded, children }: { index: number; embedded: boolean; children?: ReactNode }) => {
   const { narrow, k, mk } = useLayout(embedded);
-  const vars = { '--k': k, '--mk': mk } as CSSProperties;
+  const fit = narrow ? narrowFit(projects[index]) : null;
+  const vars = { '--k': k, '--mk': fit ? fit.mk : mk, ...(fit ? { '--mx': `${fit.mx.toFixed(1)}px`, '--my': `${fit.my.toFixed(1)}px` } : {}) } as CSSProperties;
   return (
     <div className={`${css.scene} ${narrow ? css.narrow : ''} ${embedded ? css.embedded : ''}`} style={vars}>
       <div className={css.backdrop} aria-hidden="true">
