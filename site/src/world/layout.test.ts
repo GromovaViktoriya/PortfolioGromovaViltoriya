@@ -40,12 +40,17 @@ describe('cat frames', () => {
     const cat = layout.truck.cat;
     const src = { ...raw.truck.cat, ...extra.cat } as Record<string, { x: number; y: number }>;
     // measured at 4x by matching each frame's body (without the tail) to cat-idle
-    expect(cat['tail-twist'].x).toBeCloseTo(src['tail-twist'].x - 0.75, 2);
     expect(cat.turn.x).toBeCloseTo(src.turn.x - 1.75, 2);
     expect(cat.turn.y).toBeCloseTo(src.turn.y - 1, 2);
     expect(cat['look-up'].y).toBeCloseTo(src['look-up'].y - 0.5, 2);
     expect(cat.idle).toEqual(src.idle);
     expect(cat['tongue-out']).toEqual(src['tongue-out']);
+  });
+
+  it('flick the tail on the rest pose itself (scripts/build-cat-tail.py): same box as idle, so only the tail moves', () => {
+    const cat = layout.truck.cat;
+    expect(cat['tail-twist'].file2x).toBe('cat/cat-tail-flick@2x.webp');
+    expect({ x: cat['tail-twist'].x, y: cat['tail-twist'].y, w: cat['tail-twist'].w, h: cat['tail-twist'].h }).toEqual({ x: cat.idle.x, y: cat.idle.y, w: cat.idle.w, h: cat.idle.h });
   });
 });
 

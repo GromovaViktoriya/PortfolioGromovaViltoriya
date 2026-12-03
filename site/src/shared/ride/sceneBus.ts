@@ -5,7 +5,10 @@ export type SceneEvent =
   | { type: 'skills-open'; boxes: Partial<Record<BoxId, DOMRect>>; delayMs: number }
   | { type: 'skills-close'; boxes: Partial<Record<BoxId, DOMRect>>; back: boolean }
   | { type: 'finish' }
-  | { type: 'flash' };
+  | { type: 'flash' }
+  /** something in the sky worth a look (the sunset swallow): screen px; `look-end` when it has gone */
+  | { type: 'look'; x: number; y: number }
+  | { type: 'look-end' };
 
 const listeners = new Set<(e: SceneEvent) => void>();
 

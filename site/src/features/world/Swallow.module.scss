@@ -1,0 +1,14 @@
+/* The sunset swallow (Swallow.tsx): placed and posed per frame from JS, hidden between flights. */
+.swallow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  background: url('/assets/sky/swallow.webp') 0 0 no-repeat;
+  pointer-events: none;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swallow { display: none; }
+}

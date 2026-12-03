@@ -89,3 +89,29 @@
   .glint { display: none; }
   .dust span { opacity: var(--dim); }
 }
+
+/*
+ * A falling star (NightStars.tsx): placed by its head (bottom left of the image), it slides down to the left along
+ * its own trail (about 19° below the horizon) and fades out.
+ */
+.shooting {
+  --run: clamp(120px, 14vw, 220px);
+  position: absolute;
+  width: clamp(240px, 30vw, 460px);
+  height: auto;
+  translate: -4.3% -86.8%;
+  opacity: 0;
+  pointer-events: none;
+  animation: shoot 1.5s cubic-bezier(0.25, 0.1, 0.5, 1) both;
+}
+
+@keyframes shoot {
+  0% { opacity: 0; transform: translate(calc(var(--run) * 0.35), calc(var(--run) * -0.12)); }
+  15% { opacity: 1; }
+  65% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--run) * -0.945), calc(var(--run) * 0.327)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shooting { display: none; }
+}

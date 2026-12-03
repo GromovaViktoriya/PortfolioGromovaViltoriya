@@ -18,11 +18,16 @@ export interface RideSnapshot { stop: StopId | null; region: Region; theme: Them
 
 let snap: RideSnapshot = { stop: 'hero', region: 'start', theme: 'day', truckX: 420 };
 const listeners = new Set<() => void>();
+let lastX = NaN;
+
+/** Where the truck stands now (world x), for checks made between the ride's frames. */
+export const rideTruckX = (): number => (Number.isNaN(lastX) ? snap.truckX : lastX);
 
 export const rideStore = {
   get: (): RideSnapshot => snap,
   /** Called at the end of every ride frame; React hears about it only when something visible changed. */
   publish(truckX: number, stop: StopId | null): void {
+    lastX = truckX;
     const region = regionAt(truckX);
     const theme = themeAt(truckX);
     if (stop === snap.stop && region === snap.region && theme === snap.theme) return;

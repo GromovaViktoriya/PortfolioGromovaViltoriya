@@ -57,13 +57,13 @@ const data = raw as unknown as Layout;
 
 /**
  * Cat frames whose export sits a little off the rest pose although the body is drawn in the same place: without
- * this the cat hops each time it blinks, flicks its tail, yawns or turns its head. Offsets (world px, quarter-px
- * steps) measured by matching each frame's body — the lower half, without the tail — to cat-idle at 4x.
+ * this the cat hops each time it blinks, yawns or turns its head. Offsets (world px, quarter-px steps) measured by
+ * matching each frame's body — the lower half, without the tail — to cat-idle at 4x. The tail flick needs none: it
+ * is cat-idle itself with only the tail redrawn (scripts/build-cat-tail.py).
  */
 const CAT_FIX: Record<string, { dx: number; dy?: number }> = {
   blink: { dx: -1 },
   'ear-move': { dx: -1 },
-  'tail-twist': { dx: -0.75 },
   'yawn-start': { dx: -1.25 },
   'yawn-full': { dx: -1.25, dy: -1 },
   turn: { dx: -1.75, dy: -1 },

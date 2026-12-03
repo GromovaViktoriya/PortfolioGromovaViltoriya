@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Sky } from '../../features/world/Sky';
 import { NightStars } from '../../features/world/NightStars';
+import { Swallow } from '../../features/world/Swallow';
 import { GalleryPosters } from '../../features/world/GalleryPosters';
 import { SignLabel } from '../../features/world/SignLabel';
 import { WorldLayer } from '../../features/world/WorldLayer';
@@ -43,6 +44,7 @@ export const RoadStage = ({ onOpenPoster }: Props) => {
       <Sky innerRef={refs.sky} />
       <Clouds innerRef={refs.clouds} />
       <NightStars innerRef={refs.stars} />
+      <Swallow />
       <div ref={refs.backTrack} className={css.track}>
         <WorldLayer
           plane="behind-truck"

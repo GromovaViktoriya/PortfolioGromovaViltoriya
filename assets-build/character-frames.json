@@ -98,6 +98,15 @@
    "file": "cat/cat-look-down.webp",
    "file2x": "cat/cat-look-down@2x.webp",
    "density2x": 2.0
+  },
+  "tail-twist": {
+   "x": 161.8,
+   "y": 19.8,
+   "w": 78,
+   "h": 86,
+   "file": "cat/cat-tail-flick.webp",
+   "file2x": "cat/cat-tail-flick@2x.webp",
+   "density2x": 2.0
   }
  },
  "driver": {

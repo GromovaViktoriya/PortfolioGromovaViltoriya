@@ -368,7 +368,7 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     settledStop = !moving && lastStop && t - lastMoveAt >= SETTLE_MS ? lastStop : null;
     if (settledStop === 'contact' && prevSettled !== 'contact' && !reduced()) waveHello();
     else if (settledStop !== prevSettled && (settledStop === 'contact' || prevSettled === 'contact') && !reversing) pose('driver', restFrame('driver'));
-    if (settledStop === null) releaseGaze();
+    if (settledStop === null && !(sight && !moving)) releaseGaze();
     // open boxes mean the scene has played; while the truck still stands at skills they stay open
     const target = state.boxesOpen && settledStop === 'skills' ? state : characterStateAt(lastX, settledStop, moving, { skillsDone: skillsDone || state.boxesOpen || skillsPlayed(), onRoof: state.cat === 'roof-ride' || state.cat === 'roof-sit' });
     const toSettled = settledStop !== null;
@@ -443,7 +443,11 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   let gazeTimer = 0;
   let releaseTimer = 0;
   const gaze: Record<Actor, string | null> = { driver: null, cat: null };
-  const following = () => !reduced() && !scene && settledStop !== null && now() - cursorAt < FOLLOW_MS;
+  // something in the sky they watch (the sunset swallow, SkyEvents.tsx): while it flies it wins over the cursor
+  let sight: { x: number; y: number } | null = null;
+  // the cursor is followed at a stop; the swallow wherever the truck stands (it only comes then)
+  const standing = () => now() - lastMoveAt >= SETTLE_MS;
+  const following = () => !reduced() && !scene && (sight !== null ? standing() : settledStop !== null && now() - cursorAt < FOLLOW_MS);
   gazeOf = (a) => (following() && canLook(a) ? gaze[a] : null);
   const headOf = (actor: Actor) => {
     const r = root.querySelector<HTMLElement>(`[data-actor="${actor}"] > [data-frame="idle"]`)!.getBoundingClientRect();
@@ -460,12 +464,13 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     });
   };
   const updateGaze = () => {
-    if (!cursor || !following()) return releaseGaze();
+    const target = sight ?? cursor;
+    if (!target || !following()) return releaseGaze();
     (['driver', 'cat'] as Actor[]).forEach((a) => {
       if (!canLook(a)) return;
       const h = headOf(a);
       // the cat facing left sees the world mirrored: the poses turn its head the other way
-      const f = gazeFrame(a, (cursor!.x - h.x) * (a === 'cat' && catMirrored() ? -1 : 1), cursor!.y - h.y, gaze[a]);
+      const f = gazeFrame(a, (target.x - h.x) * (a === 'cat' && catMirrored() ? -1 : 1), target.y - h.y, gaze[a]);
       if (now() < greetUntil) { gaze[a] = f; return; } // the greeting finishes first, then the head follows
       if (f !== gaze[a] || visibleFrame(a) !== f) {
         gaze[a] = f;
@@ -479,7 +484,17 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     cursorAt = now();
     if (!gazeTimer) gazeTimer = window.setTimeout(() => { gazeTimer = 0; updateGaze(); }, 120);
     window.clearTimeout(releaseTimer);
-    releaseTimer = window.setTimeout(releaseGaze, FOLLOW_MS);
+    releaseTimer = window.setTimeout(() => { if (!sight) releaseGaze(); }, FOLLOW_MS);
+  };
+  /** the swallow's flight: heads follow it; once it has gone they look a moment longer, then back to the cursor or rest */
+  const onSight = (at: { x: number; y: number } | null) => {
+    sight = at;
+    window.clearTimeout(releaseTimer);
+    if (at) {
+      if (!gazeTimer) gazeTimer = window.setTimeout(() => { gazeTimer = 0; updateGaze(); }, 120);
+      return;
+    }
+    releaseTimer = window.setTimeout(updateGaze, 700);
   };
   window.addEventListener('pointermove', onPointer, { passive: true });
 
@@ -577,6 +592,8 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
   const offScene = onScene((e) => {
     if (e.type === 'finish') for (let g = 0; scene && g < 8; g++) scene.progress(1);
     if (e.type === 'flash') flash();
+    if (e.type === 'look') onSight({ x: e.x, y: e.y });
+    if (e.type === 'look-end') onSight(null);
   });
   schedule('driver', 1500);
   schedule('cat', 2500);
