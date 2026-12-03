@@ -5,7 +5,7 @@ export const ru = {
   header: {
     name: 'Viktoriya Gromova',
     role: 'FRONTEND DEVELOPER',
-    nav: { start: 'Начало', projects: 'Проекты', skills: 'Навыки', contacts: 'Контакты' },
+    nav: { start: 'Начало', about: 'Обо мне', projects: 'Проекты', skills: 'Навыки', contacts: 'Контакты' },
     navLabel: 'Маршрут по сайту',
     quickView: 'Быстрый просмотр',
     rideView: 'Поездка',

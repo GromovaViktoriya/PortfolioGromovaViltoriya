@@ -8,6 +8,14 @@ import css from './Header.module.scss';
 
 const REGIONS: Region[] = ['start', 'projects', 'skills', 'contacts'];
 
+/**
+ * A point of the header's route: the ride's four chapters, and in the quick view's burger menu (phones and tablets)
+ * About too: there the card is a block of its own above the tunnel. On wide screens About and the tunnel share one
+ * screen, so the route keeps four points and «Проекты» leads to that screen.
+ */
+export type NavPoint = Region | 'about';
+export const QUICK_POINTS: NavPoint[] = ['start', 'about', 'projects', 'skills', 'contacts'];
+
 /** Drive the ride to a header chapter. */
 export const driveTo = (r: Region) => {
   if (r === 'projects') scrollToGallery();
@@ -19,7 +27,7 @@ interface Props {
   /** dialog variant: the dialog closes itself first, then navigates */
   onNavigate?: (region: Region) => void;
   /** quick variant: the chapter in view and its sky (Quick view tracks them itself) */
-  region?: Region | null;
+  region?: NavPoint | null;
   theme?: 'day' | 'night';
 }
 
@@ -28,7 +36,10 @@ export const Header = ({ variant, onNavigate, region: quickRegion = null, theme:
   const { t, locale, setLocale } = useLocale();
   const { mode, forced, setMode } = useViewMode();
   const ride = useRide();
-  const region = variant === 'dialog' ? 'projects' : variant === 'quick' ? quickRegion : ride.region;
+  const region: NavPoint | null = variant === 'dialog' ? 'projects' : variant === 'quick' ? quickRegion : ride.region;
+  const menuPoints = variant === 'quick' ? QUICK_POINTS : REGIONS;
+  // the wide route has no About point: the card is part of the projects' screen there
+  const routeRegion = region === 'about' ? 'projects' : region;
   const theme = variant === 'ride' ? ride.theme : variant === 'quick' ? quickTheme : 'day';
 
   // phones and tablets: the route lives in a burger menu (a card under the header)
@@ -56,10 +67,11 @@ export const Header = ({ variant, onNavigate, region: quickRegion = null, theme:
     };
   }, [menuOpen]);
 
-  const go = (r: Region) => {
+  const go = (r: NavPoint, from: 'route' | 'menu' = 'menu') => {
     setMenuOpen(false);
-    if (onNavigate) onNavigate(r);
-    else if (variant === 'quick') document.getElementById(`quick-${r}`)?.scrollIntoView({ behavior: 'smooth' });
+    if (variant === 'quick') document.getElementById(from === 'route' && r === 'projects' ? 'quick-about' : `quick-${r}`)?.scrollIntoView({ behavior: 'smooth' });
+    else if (r === 'about') return; // only the quick view has About on its route
+    else if (onNavigate) onNavigate(r);
     else driveTo(r);
   };
 
@@ -77,8 +89,8 @@ export const Header = ({ variant, onNavigate, region: quickRegion = null, theme:
         <ol>
           {REGIONS.map((r) => (
             <li key={r}>
-              <button type="button" aria-current={r === region ? 'step' : undefined} onClick={() => go(r)}>
-                <span className={`${css.dot} ${r === region ? css.current : ''}`} aria-hidden="true" />
+              <button type="button" aria-current={r === routeRegion ? 'step' : undefined} onClick={() => go(r, 'route')}>
+                <span className={`${css.dot} ${r === routeRegion ? css.current : ''}`} aria-hidden="true" />
                 <span>{t.header.nav[r]}</span>
               </button>
             </li>
@@ -117,7 +129,7 @@ export const Header = ({ variant, onNavigate, region: quickRegion = null, theme:
         <div ref={menu} id={menuId} className={css.menu} hidden={!menuOpen}>
           <nav aria-label={t.header.navLabel}>
             <ol>
-              {REGIONS.map((r, i) => (
+              {menuPoints.map((r, i) => (
                 <li key={r} style={{ '--i': i } as CSSProperties}>
                   <button type="button" aria-current={r === region ? 'step' : undefined} onClick={() => go(r)}>
                     <span className={`${css.dot} ${r === region ? css.current : ''}`} aria-hidden="true" />

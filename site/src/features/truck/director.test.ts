@@ -3,7 +3,7 @@ import { render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import gsap from 'gsap';
 import { Truck } from './Truck';
-import { createDirector, FALL_ASLEEP, GRIP, JUMP, WAVE, leapPath, type Director } from './director';
+import { createDirector, FALL_ASLEEP, GRIP, JUMP, WAVE, WAVE_AGAIN_MS, leapPath, type Director } from './director';
 import { layout } from '../../world/layout';
 import { ROOF_SEAT } from './roof';
 import { mulberry32 } from '../../shared/lib/random';
@@ -505,6 +505,22 @@ describe('director', () => {
     flash.remove();
     expect(driver.seen.join(' ')).toContain('wave-right wave-left wave-right wave-left wave-right wave-left turn');
     expect(flashed).toBe(true);
+  });
+
+  it('while the truck stays at the finale she waves again every so often, and stops once it leaves', () => {
+    setup();
+    park(420, 'hero');
+    park(11250, 'contact');
+    const waves = () => driver.seen.filter((f) => f === 'wave-right').length;
+    const driver = track('driver');
+    pass(2600 + WAVE_AGAIN_MS * 2, driver.sample);
+    expect(waves()).toBeGreaterThanOrEqual(6); // three beats a wave, at least twice more after the first
+    expect(driver.seen.at(-1)).toBe('turn');
+    // driving off: no more waves
+    director.tick(9000, null, now);
+    const before = waves();
+    pass(WAVE_AGAIN_MS * 2, driver.sample);
+    expect(waves()).toBe(before);
   });
 
   it('on the roof the cat crouches into its grip as the truck sets off, and sits up through the crouch when it stops', () => {

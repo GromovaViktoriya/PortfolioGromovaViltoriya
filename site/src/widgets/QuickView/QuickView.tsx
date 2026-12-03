@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import type { Region } from '../../shared/ride/rideStore';
 import { useLocale } from '../../shared/i18n/LocaleProvider';
 import { useViewMode } from '../../app/ViewModeProvider';
 import { projects } from '../../shared/content/projects';
 import { ui } from '../../shared/assets/ui';
-import { Header } from '../Header/Header';
+import { Header, QUICK_POINTS, type NavPoint } from '../Header/Header';
 import { HeroContent } from '../UiOverlay/HeroStop';
 import { AboutCard } from '../AboutDialog/AboutDialog';
 import { ProjectPresentation } from '../ProjectPresentation/ProjectPresentation';
@@ -24,22 +23,20 @@ const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').ma
 const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
 const noop = () => {};
 
-const REGIONS: Region[] = ['start', 'projects', 'skills', 'contacts'];
-
 /**
  * The chapter under the header's bottom edge drives its route dots; the header turns to night the moment its
  * bottom edge meets the night sky of the contacts chapter.
  */
-const useQuickRegion = (): Region => {
-  const [region, setRegion] = useState<Region>('start');
+const useQuickRegion = (): NavPoint => {
+  const [region, setRegion] = useState<NavPoint>('start');
   useEffect(() => {
     let raf = 0;
     const update = () => {
       raf = 0;
       const bar = document.querySelector('[data-quick] header');
       const line = Math.max(1, bar?.getBoundingClientRect().bottom ?? 0);
-      let current: Region = 'start';
-      for (const r of REGIONS) {
+      let current: NavPoint = 'start';
+      for (const r of QUICK_POINTS) {
         const el = document.getElementById(`quick-${r}`);
         if (el && el.getBoundingClientRect().top <= line) current = r;
       }
@@ -203,8 +200,10 @@ export const QuickView = () => {
         <Strip kind="hero" />
       </section>
 
-      {/* «Проекты» opens one screen: About in the sky, the tunnel with the posters below it */}
-      <section id="quick-projects" aria-label={t.quick.projects} style={{ '--gal-ratio': stripHeight('gallery') / STRIP_WIDTH } as CSSProperties}>
+      {/* About in the sky, the tunnel with the posters below it (one screen on wide screens), then the projects;
+          the burger menu's «Обо мне» leads to the card, its «Проекты» to the tunnel; the wide route's «Проекты» to
+          the card's screen, which shows the tunnel too */}
+      <section aria-label={t.quick.projects} style={{ '--gal-ratio': stripHeight('gallery') / STRIP_WIDTH } as CSSProperties}>
         <div id="quick-about" className={css.about}>
           <QuickClouds scene="about" />
           <div className={css.aboutPlace} style={{ top: about.top }}>
@@ -213,7 +212,7 @@ export const QuickView = () => {
             </div>
           </div>
         </div>
-        <div className={`${css.chapter} ${css.galleryChapter}`}>
+        <div id="quick-projects" className={`${css.chapter} ${css.galleryChapter}`}>
           <GalleryStrip />
         </div>
         {projects.map((p, i) => (

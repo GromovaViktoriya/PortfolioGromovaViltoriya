@@ -96,6 +96,11 @@ export const WAVE: Array<[frame: string, hold: number]> = [
   ['turn', 0.3],
   ...[1, 2, 3].flatMap((): Array<[string, number]> => [['wave-right', 0.32], ['wave-left', 0.32]]),
 ];
+/**
+ * While the truck stays at the finale she waves again after this pause, and again: a visitor watching the falling
+ * star or reading the sign shouldn't miss the goodbye (the headlights blink only the first time).
+ */
+export const WAVE_AGAIN_MS = 6000;
 
 /**
  * The ride's character director: from where the truck is, it decides the characters' state (world/characters),
@@ -411,19 +416,25 @@ export const createDirector = (root: HTMLElement, { reduced, rng = Math.random, 
     later(() => pose('driver', restFrame('driver')), holdMs);
   };
 
-  /** Arriving at the finale: Viktoriya waves to the viewer (WAVE) and the headlights blink twice. */
-  const waveHello = () => {
+  /**
+   * Arriving at the finale: Viktoriya waves to the viewer (WAVE) and the headlights blink twice; then she waves again
+   * every WAVE_AGAIN_MS while the truck stays (a new arrival starts a new run, so an old one never doubles it).
+   */
+  let waveRun = 0;
+  const waveHello = (first = true) => {
     if (!WAVE.every(([f]) => f in layout.truck.driver)) return driverBeat('smile', 1500);
+    const run = first ? ++waveRun : waveRun;
     const total = WAVE.reduce((s, [, h]) => s + h, 0) * 1000;
     greetUntil = now() + total;
-    const atFinale = () => settledStop === 'contact';
+    const atFinale = () => settledStop === 'contact' && run === waveRun;
     let at = 0;
     WAVE.forEach(([f, hold], i) => {
       later(() => { if (atFinale()) pose('driver', f); }, at * 1000);
-      if (i === 1) later(() => { if (atFinale()) flash(); }, at * 1000);
+      if (first && i === 1) later(() => { if (atFinale()) flash(); }, at * 1000);
       at += hold;
     });
     later(() => { if (atFinale()) pose('driver', restFrame('driver')); }, total);
+    later(() => { if (atFinale() && !reduced()) waveHello(false); }, total + WAVE_AGAIN_MS);
   };
 
   /** Both look at the viewer for a moment (after the truck drives in); idle beats wait meanwhile. */

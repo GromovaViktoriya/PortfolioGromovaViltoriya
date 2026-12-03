@@ -21,9 +21,12 @@ export const FACES: Array<[family: string, weight: number]> = [
 /**
  * The browser fetches a face only once some text on screen uses it, so a face first used in a dialog (About's
  * role bubble is Onest 600) arrived while it opened: the text was drawn in the fallback, then swapped and grew.
- * Fetch every face (its cyrillic and latin subsets) right after the first screen is in; they are small.
+ * Fetch every face right after the first screen is in; they are small. The text covers what the site writes:
+ * latin, cyrillic, and the arrow (→, in About's bubble and the project notes), which Onest keeps in a subset of its own.
  */
+const WARM_TEXT = 'Aa Яя →';
+
 export const warmFonts = (): void => {
   if (!document.fonts?.load) return;
-  for (const [family, weight] of FACES) void document.fonts.load(`${weight} 16px "${family}"`, 'Aa Яя').catch(() => {});
+  for (const [family, weight] of FACES) void document.fonts.load(`${weight} 16px "${family}"`, WARM_TEXT).catch(() => {});
 };

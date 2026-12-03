@@ -6,7 +6,7 @@ export const en: Dict = {
   header: {
     name: 'Viktoriya Gromova',
     role: 'FRONTEND DEVELOPER',
-    nav: { start: 'Start', projects: 'Projects', skills: 'Skills', contacts: 'Contacts' },
+    nav: { start: 'Start', about: 'About', projects: 'Projects', skills: 'Skills', contacts: 'Contacts' },
     navLabel: 'Site route',
     menu: 'Menu',
     quickView: 'Quick view',
