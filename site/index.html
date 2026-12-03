@@ -59,12 +59,6 @@
       }
       #boot-loader[data-leaving] { opacity: 0; pointer-events: none; }
       /*
-       * The site underneath isn't drawn while the loader covers it (its art still loads and decodes): painting the
-       * whole landscape behind an opaque loader kept the browser busy and made the wheel stutter. It is shown a
-       * couple of frames before the loader fades (src/app/bootLoader.ts).
-       */
-      #boot-loader:not([data-reveal]) ~ #root { visibility: hidden; }
-      /*
        * The shadow is a still soft spot under the wheel (a filter would turn with the wheel, or make the browser
        * redraw it every frame), and both animations move by transform only, with nothing clipped or filtered
        * around them: they run on the compositor, smooth even while the site's scripts and art are loading.
