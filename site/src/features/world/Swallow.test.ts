@@ -1,33 +1,41 @@
 import { describe, expect, it } from 'vitest';
-import { openDaySky, swallowFrame, swallowPath } from './Swallow';
+import { MIN_LEAN, flightAt, flightPlan, leanDeg, openDaySky } from './Swallow';
+import { mulberry32 } from '../../shared/lib/random';
 import { STOPS } from '../../world/route';
 import { ENTRY_X, EXIT_FRONT_X } from '../../world/tunnel';
 
-describe('swallowFrame', () => {
-  it('beats its wings twice through the six beat poses, then glides with a short correction', () => {
-    const beats = Array.from({ length: 12 }, (_, i) => swallowFrame(i * 70));
-    expect(beats).toEqual([0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5]);
-    expect(swallowFrame(840)).toBe(6);
-    expect(swallowFrame(840 + 300)).toBe(7);
-    expect(swallowFrame(840 + 600)).toBe(6);
-    // and again
-    expect(swallowFrame(1540)).toBe(0);
+describe('flightPlan', () => {
+  it('mixes bursts of different lengths and paces with glides of different lengths, never a fixed rhythm', () => {
+    const plan = flightPlan(mulberry32(7), 60000);
+    const flaps = plan.filter((s) => s.kind === 'flap');
+    const glides = plan.filter((s) => s.kind === 'glide');
+    expect(new Set(flaps.map((s) => s.beats)).size).toBeGreaterThanOrEqual(4);
+    expect(Math.max(...flaps.map((s) => s.beats))).toBeGreaterThanOrEqual(5);
+    expect(new Set(flaps.map((s) => Math.round(s.frameMs))).size).toBeGreaterThan(5);
+    expect(Math.max(...glides.map((s) => s.ms)) - Math.min(...glides.map((s) => s.ms))).toBeGreaterThan(400);
+    // now and then one burst follows another without a glide
+    expect(plan.some((s, i) => s.kind === 'flap' && plan[i + 1]?.kind === 'flap')).toBe(true);
   });
 });
 
-describe('swallowPath', () => {
-  it('crosses the whole screen from either side, gliding down, beak tipped down the way it flies', () => {
-    const left = swallowPath(1440, 900, 75, true, 0.5, 0.5);
-    expect(left.from).toBeGreaterThan(1440);
-    expect(left.to).toBeLessThan(0);
-    expect(left.y1).toBeGreaterThan(left.y0);
-    expect(left.tilt).toBeLessThan(-7);
+describe('flightAt', () => {
+  it('runs the beat poses through a burst, then holds the glide pose (with its short correction)', () => {
+    const plan = [
+      { kind: 'flap' as const, beats: 2, frameMs: 60 },
+      { kind: 'glide' as const, ms: 800, correctAt: 0.5 },
+    ];
+    expect(Array.from({ length: 12 }, (_, i) => flightAt(plan, i * 60).frame)).toEqual([0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5]);
+    expect(flightAt(plan, 30).flapping).toBe(true);
+    expect(flightAt(plan, 720 + 100)).toEqual({ frame: 6, flapping: false });
+    expect(flightAt(plan, 720 + 450).frame).toBe(7);
+  });
+});
 
-    const right = swallowPath(1440, 900, 75, false, 0.5, 0.5);
-    expect(right.from).toBeLessThan(0);
-    expect(right.to).toBeGreaterThan(1440);
-    expect(right.y1).toBeGreaterThan(right.y0);
-    expect(right.tilt).toBeCloseTo(-left.tilt);
+describe('leanDeg', () => {
+  it('always tips the beak down a little: more as the bird sinks, never level as it climbs', () => {
+    expect(leanDeg(0, 260)).toBeGreaterThan(MIN_LEAN);
+    expect(leanDeg(60, 260)).toBeGreaterThan(leanDeg(0, 260));
+    expect(leanDeg(-120, 260)).toBe(MIN_LEAN);
   });
 });
 

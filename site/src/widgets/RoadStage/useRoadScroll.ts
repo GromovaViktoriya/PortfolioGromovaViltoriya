@@ -10,7 +10,7 @@ import { stageGeometry } from './geometry';
 import { nightAmount, nightFilter, skyAt, skyGradient } from '../../world/sky';
 import { GALLERY_SLOTS, POSTER, litPoster } from '../../world/gallery';
 import { applyGeometry, type StageRefs } from './applyGeometry';
-import { rideStore } from '../../shared/ride/rideStore';
+import { rideStore, setRideCameraPx } from '../../shared/ride/rideStore';
 import { isRideHeld, notifyRideRefresh, registerRide, rideStatus } from '../../shared/ride/rideControl';
 import { createArrowDrive } from '../../features/truck/arrowDrive';
 import { createDirector } from '../../features/truck/director';
@@ -124,6 +124,7 @@ export const useRoadScroll = (pinRef: RefObject<HTMLElement | null>, refs: Stage
         }
         clouds?.update(g.cameraX, g.s, vw, nightAmount(truckX));
         rideStore.publish(truckX, stop);
+        setRideCameraPx(g.cameraX * g.s);
         director?.tick(truckX, stop, performance.now());
       };
 

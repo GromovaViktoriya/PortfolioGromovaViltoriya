@@ -22,6 +22,10 @@ let lastX = NaN;
 
 /** Where the truck stands now (world x), for checks made between the ride's frames. */
 export const rideTruckX = (): number => (Number.isNaN(lastX) ? snap.truckX : lastX);
+let cameraPx = 0;
+/** How far the camera has panned, in screen px (world x × scale): what moves with the world moves by it. */
+export const rideCameraPx = (): number => cameraPx;
+export const setRideCameraPx = (px: number): void => { cameraPx = px; };
 
 export const rideStore = {
   get: (): RideSnapshot => snap,
