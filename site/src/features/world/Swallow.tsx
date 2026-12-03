@@ -85,24 +85,35 @@ const AGAIN_MS: [number, number] = [11000, 18000];
  * the cat follow it with their eyes (director.ts). It flies in front of the sky and the clouds and behind the
  * panorama's trees. Its way is a wavy one: it rises a little on its wing beats and sinks as it glides, overall
  * drifting down, its body tipped along.
+ *
+ * `still`: the quick view's hero sky. There is no ride there (no camera, no night, no one to follow it with their
+ * eyes): it crosses its own chapter, sized to it, below the pinned header, while the chapter is in view.
  */
-export const Swallow = () => {
+export const Swallow = ({ still = false }: { still?: boolean }) => {
   const el = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     let flying = false;
+    // the quick view: fly only while its chapter is on screen
+    let inView = !still;
+    const seen = still && el.current?.parentElement && 'IntersectionObserver' in window
+      ? new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0.3 })
+      : null;
+    if (seen) seen.observe(el.current!.parentElement!);
+    else inView = true;
     let raf = 0;
     let nextAt = performance.now() + FIRST_MS;
     const fly = () => {
       const bird = el.current;
       if (!bird) return;
       flying = true;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      const box = bird.parentElement!;
+      const vw = still ? box.clientWidth : window.innerWidth;
+      const vh = still ? box.clientHeight : window.innerHeight;
       const w = Math.min(84, Math.max(58, vw * 0.052));
       const h = (w * CELL.h) / CELL.w;
-      const top = bird.parentElement!.getBoundingClientRect().top;
+      const top = box.getBoundingClientRect().top;
       const leftward = Math.random() < 0.5;
       const from = leftward ? vw + w : -w * 1.3;
       const to = leftward ? -w * 1.3 : vw + w;
@@ -114,8 +125,9 @@ export const Swallow = () => {
       const drift = (vh * (0.06 + Math.random() * 0.08)) / (ms / 1000);
       const lift = vh * (0.025 + Math.random() * 0.015);
       const sink = vh * (0.03 + Math.random() * 0.015);
-      const [yMin, yMax] = [vh * 0.03, vh * 0.32];
-      let y = vh * (0.05 + Math.random() * 0.07);
+      // the quick view's header is pinned over the top of its chapter
+      const [yMin, yMax] = still ? [vh * 0.12, vh * 0.3] : [vh * 0.03, vh * 0.32];
+      let y = vh * ((still ? 0.13 : 0.05) + Math.random() * 0.07);
       let vy = drift;
       let lean = leanDeg(drift, speed);
       const flip = leftward ? '' : ' scaleX(-1)';
@@ -134,7 +146,7 @@ export const Swallow = () => {
         const dt = Math.min(0.05, (t - last) / 1000);
         last = t;
         const p = (t - start) / ms;
-        const x = from + (to - from) * p - (rideCameraPx() - cam0) * PARALLAX;
+        const x = from + (to - from) * p - (still ? 0 : (rideCameraPx() - cam0) * PARALLAX);
         // done once it is off screen: past the far edge, or pushed back out behind the near one by the camera
         const gone = (leftward ? x < to || x > from + 1 : x > to || x < from - 1) || p > 3;
         const { frame, flapping } = flightAt(plan, t - start);
@@ -147,34 +159,35 @@ export const Swallow = () => {
         const tilt = leftward ? -lean : lean;
         bird.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg)${flip}`;
         bird.style.backgroundPositionX = `${-frame * w}px`;
-        if (!leaving && themeAt(rideTruckX()) === 'night') {
+        if (!still && !leaving && themeAt(rideTruckX()) === 'night') {
           leaving = t;
           emitScene({ type: 'look-end' });
         }
         const fade = leaving ? 1 - (t - leaving) / LEAVE_MS : 1;
         if (leaving) bird.style.opacity = String(Math.max(0, fade));
         if (!gone && fade > 0) {
-          if (!leaving) emitScene({ type: 'look', x: x + headX, y: top + y + h * HEAD.y });
+          if (!still && !leaving) emitScene({ type: 'look', x: x + headX, y: top + y + h * HEAD.y });
           raf = requestAnimationFrame(step);
           return;
         }
         bird.style.visibility = 'hidden';
         flying = false;
-        if (!leaving) emitScene({ type: 'look-end' });
+        if (!still && !leaving) emitScene({ type: 'look-end' });
         nextAt = performance.now() + AGAIN_MS[0] + Math.random() * (AGAIN_MS[1] - AGAIN_MS[0]);
       };
       raf = requestAnimationFrame(step);
     };
     const check = window.setInterval(() => {
-      if (flying || document.hidden || performance.now() < nextAt || !openDaySky(rideTruckX())) return;
+      if (flying || document.hidden || performance.now() < nextAt || !inView || (!still && !openDaySky(rideTruckX()))) return;
       fly();
     }, 500);
     return () => {
       window.clearInterval(check);
+      seen?.disconnect();
       cancelAnimationFrame(raf);
-      if (flying) emitScene({ type: 'look-end' });
+      if (flying && !still) emitScene({ type: 'look-end' });
     };
-  }, []);
+  }, [still]);
 
   return <div ref={el} className={css.swallow} aria-hidden="true" />;
 };

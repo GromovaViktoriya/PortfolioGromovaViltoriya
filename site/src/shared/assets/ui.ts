@@ -14,7 +14,7 @@ export const ui = {
     cursorCream: uiUrl('stickers/cursor-cream.webp'),
   },
   scrollbar: { truck: uiUrl('scrollbar/truck.webp') },
-  brand: { catDark: uiUrl('brand/cat-dark.webp'), catLight: uiUrl('brand/cat-light.webp') },
+  brand: { catDark: uiUrl('brand/cat-dark-logo.webp'), catLight: uiUrl('brand/cat-light-logo.webp') },
   about: { tape: uiUrl('about/tape.webp'), paper: uiUrl('about/paper.webp'), portrait: uiUrl('about/portrait.webp') },
   skills: each(['laptop', 'database', 'palette', 'bulb'] as const, (k) => `skills/${k}.webp`),
   gallery: {

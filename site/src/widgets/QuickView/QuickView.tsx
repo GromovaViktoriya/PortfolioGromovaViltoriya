@@ -13,6 +13,7 @@ import { ContactStop } from '../UiOverlay/ContactStop';
 import { STRIP_VERSION, STRIP_WIDTH, overlayStyle, posterBoxes, signBox, stripBox, stripFont, stripHeight } from './strips';
 import { QuickClouds } from './QuickSky';
 import { NightStars } from '../../features/world/NightStars';
+import { Swallow } from '../../features/world/Swallow';
 import { CITY_BOX, CityLights } from '../../features/world/CityLights';
 import { CITY_BANDS } from '../../world/city';
 import { PageScrollbar } from '../JourneyScrollbar/JourneyScrollbar';
@@ -194,6 +195,8 @@ export const QuickView = () => {
       {forced && <RideTeaser />}
       <section id="quick-start" className={`${css.chapter} ${css.sunset} ${css.heroChapter}`} aria-label={t.quick.start}>
         <QuickClouds scene="hero" />
+        {/* the ride's swallow crosses this sky too, as a star falls over the contacts chapter */}
+        <Swallow still />
         <div className={css.text}>
           <HeroContent flow onAbout={() => goTo('quick-about')} onViewProjects={() => goTo('quick-projects')} aboutButtonRef={aboutButton} />
         </div>

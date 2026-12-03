@@ -26,7 +26,7 @@
          (src/app/bootLoader.ts removes it); its caption is in Caveat like the site's handwritten notes, so that font
          (copied from @fontsource/caveat into assets-build/fonts) is fetched right away -->
     <link rel="preload" href="/assets/fonts/caveat-cyrillic-700-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/truck/truck-wheel-front.webp" as="image" fetchpriority="high" />
+    <link rel="preload" as="image" href="/assets/truck/truck-wheel-front.webp" imagesrcset="/assets/truck/truck-wheel-front.webp 1x, /assets/truck/truck-wheel-front@2x.webp 2x" fetchpriority="high" />
     <style>
       @font-face {
         font-family: 'Caveat Boot';
@@ -58,14 +58,34 @@
         transition: opacity 400ms ease-out;
       }
       #boot-loader[data-leaving] { opacity: 0; pointer-events: none; }
-      /* the shadow sits on a still wrapper: on the turning wheel itself it would turn too, circling round it */
+      /*
+       * The site underneath isn't drawn while the loader covers it (its art still loads and decodes): painting the
+       * whole landscape behind an opaque loader kept the browser busy and made the wheel stutter. It is shown a
+       * couple of frames before the loader fades (src/app/bootLoader.ts).
+       */
+      #boot-loader:not([data-reveal]) ~ #root { visibility: hidden; }
+      /*
+       * The shadow is a still soft spot under the wheel (a filter would turn with the wheel, or make the browser
+       * redraw it every frame), and both animations move by transform only, with nothing clipped or filtered
+       * around them: they run on the compositor, smooth even while the site's scripts and art are loading.
+       */
       #boot-loader .wheel {
+        position: relative;
         width: 72px;
         height: 72px;
-        filter: drop-shadow(0 6px 8px rgba(37, 29, 54, 0.18));
       }
-      /* both animations move by transform only, so they run smoothly off the main thread while the site loads */
+      #boot-loader .wheel::before {
+        content: '';
+        position: absolute;
+        left: 4px;
+        right: 4px;
+        top: 12px;
+        bottom: -8px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(37, 29, 54, 0.2), rgba(37, 29, 54, 0.08) 60%, rgba(37, 29, 54, 0));
+      }
       #boot-loader img {
+        position: relative;
         display: block;
         width: 72px;
         height: 72px;
@@ -76,7 +96,6 @@
         width: 120px;
         height: 3px;
         margin-top: -12px;
-        border-radius: 3px;
         overflow: hidden;
       }
       #boot-loader .road::before {
@@ -98,7 +117,7 @@
   </head>
   <body>
     <div id="boot-loader" role="status" aria-live="polite">
-      <div class="wheel"><img src="/assets/truck/truck-wheel-front.webp" alt="" width="72" height="72" fetchpriority="high" /></div>
+      <div class="wheel"><img src="/assets/truck/truck-wheel-front.webp" srcset="/assets/truck/truck-wheel-front.webp 1x, /assets/truck/truck-wheel-front@2x.webp 2x" alt="" width="72" height="72" fetchpriority="high" /></div>
       <span class="road" aria-hidden="true"></span>
       <span id="boot-caption">Заводим грузовичок…</span>
     </div>

@@ -9,6 +9,12 @@ const onScreen = (img: HTMLImageElement): boolean => {
   return r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth;
 };
 
+/** Run `fn` after `n` frames have been drawn (at once where frames aren't drawn, as in tests). */
+const afterFrames = (n: number, fn: () => void): void => {
+  if (n <= 0 || typeof window.requestAnimationFrame !== 'function') return fn();
+  window.requestAnimationFrame(() => afterFrames(n - 1, fn));
+};
+
 /** Loaded and decoded, so it paints the moment the loader leaves (a broken image counts as done). */
 const settled = (img: HTMLImageElement): Promise<void> => {
   const loaded = img.complete
@@ -31,10 +37,14 @@ export const hideBootLoaderWhenLoaded = (): void => {
   const art = Promise.all([...images.map(settled), document.fonts?.ready.then(() => {})]);
   const timeout = new Promise<void>((done) => window.setTimeout(done, MAX_WAIT_MS));
   void Promise.race([art, timeout]).then(() => {
-    loader.dataset.leaving = '';
-    loader.setAttribute('aria-hidden', 'true');
-    markPageReady();
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    window.setTimeout(() => loader.remove(), reduced ? 0 : FADE_MS);
+    // the site is drawn first, still under the loader, so the fade shows it whole and runs without a hitch
+    loader.dataset.reveal = '';
+    afterFrames(2, () => {
+      loader.dataset.leaving = '';
+      loader.setAttribute('aria-hidden', 'true');
+      markPageReady();
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      window.setTimeout(() => loader.remove(), reduced ? 0 : FADE_MS);
+    });
   });
 };
