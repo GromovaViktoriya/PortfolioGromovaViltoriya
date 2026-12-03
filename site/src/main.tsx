@@ -4,6 +4,8 @@ import './app/fonts'
 import './styles/global.scss'
 import App from './App.tsx'
 import { hideBootLoaderWhenLoaded } from './app/bootLoader'
+import { warmFonts } from './app/fonts'
+import { whenPageReady } from './shared/lib/pageReady'
 
 // every visit starts the ride from the beginning: the browser must not restore the last scroll position on reload
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
@@ -20,3 +22,5 @@ createRoot(document.getElementById('root')!).render(
 
 // the loader leaves once the first screen's art is in (two frames: the ride lays its world out after the first render)
 requestAnimationFrame(() => requestAnimationFrame(hideBootLoaderWhenLoaded))
+// then every font face, so a dialog's text never swaps fonts as it opens
+whenPageReady(warmFonts)
