@@ -174,11 +174,16 @@
   white-space: nowrap;
   transform: translateX(-50%);
 
-  /* the lettering, set larger and scaled down (PLATE_UP in QuickView.tsx) */
+  /*
+   * the lettering, set larger and scaled down (PLATE_UP in QuickView.tsx). Its box is cut to the capitals (from the
+   * cap height to the baseline), so they sit in the middle whatever the platform's font metrics (Android set «Ritm»
+   * and «TMDB» high); the middle is the light board's, a little above the image's (its shadow is at the bottom).
+   */
   > span {
     position: absolute;
     left: 50%;
-    top: 50%;
+    top: 47.6%;
+    text-box: trim-both cap alphabetic;
     transform: translate(-50%, -50%) scale(var(--down));
   }
 }
