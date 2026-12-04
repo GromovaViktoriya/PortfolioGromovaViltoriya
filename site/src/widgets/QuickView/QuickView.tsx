@@ -118,6 +118,13 @@ const Strip = ({ kind, children }: { kind: StripKind; children?: ReactNode }) =>
   </div>
 );
 
+/**
+ * The poster plates' lettering is tiny on a phone (under 5px). Android's in-app browsers (Instagram, Telegram: a
+ * WebView) never draw text under 8px, so it grew out of its plate. It is set this many times larger and scaled down:
+ * a transform isn't held to that minimum.
+ */
+const PLATE_UP = 4;
+
 /** The tunnel with her posters on the wall; each one scrolls to its project. */
 const GalleryStrip = () => {
   const { t } = useLocale();
@@ -139,8 +146,8 @@ const GalleryStrip = () => {
           >
             <img className={css.art} src={p.poster} alt="" />
             <img className={css.frame} src={ui.gallery.frame} alt="" />
-            <span className={css.plate} style={{ backgroundImage: `url(${p.plate})`, width: `${(p.plateWidth / 121) * 100}%`, fontSize: stripFont(11) }}>
-              {name}
+            <span className={css.plate} style={{ backgroundImage: `url(${p.plate})`, width: `${(p.plateWidth / 121) * 100}%` }}>
+              <span style={{ fontSize: stripFont(11 * PLATE_UP), '--down': 1 / PLATE_UP } as CSSProperties}>{name}</span>
             </span>
           </a>
         );

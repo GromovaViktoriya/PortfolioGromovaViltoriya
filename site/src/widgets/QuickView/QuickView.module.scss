@@ -173,6 +173,14 @@
   line-height: 1;
   white-space: nowrap;
   transform: translateX(-50%);
+
+  /* the lettering, set larger and scaled down (PLATE_UP in QuickView.tsx) */
+  > span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(var(--down));
+  }
 }
 
 .sign {
