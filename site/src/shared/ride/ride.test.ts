@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildRoute, STOPS } from '../../world/route';
 import { regionAt, rideStore, themeAt, THEME_NIGHT_X } from './rideStore';
 import gsap from 'gsap';
-import { BACK_SLOW, glideSeconds, holdRide, isRideHeld, lockRide, releaseRide, registerRide, scrollToStop, unlockRide, warpedDrive } from './rideControl';
+import { BACK_SLOW, glideSeconds, holdRide, isRideHeld, lockRide, releaseRide, registerRide, scrollToProgress, scrollToStop, unlockRide, warpedDrive } from './rideControl';
 
 describe('regionAt', () => {
   it('splits the road into the four header chapters', () => {
@@ -74,6 +74,32 @@ describe('rideControl', () => {
     const p = (dwell.start + 0.05) / route.totalUnits;
     gsap.globalTimeline.getChildren().forEach((t) => t.progress(1)); // jsdom has no frames: run the glide to its end
     expect(scrollTo).toHaveBeenLastCalledWith({ top: p * 9000, behavior: 'instant' });
+  });
+
+  it('arrives at a stop from its near side, never driving past it and back', () => {
+    const dwell = route.segments.find((s) => s.stop === 'skills')!;
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true }); // from the hero
+    scrollTo.mockClear();
+    scrollToStop('skills');
+    const glide = gsap.globalTimeline.getChildren().at(-1)!;
+    for (let i = 0; i <= 20; i++) glide.progress(i / 20);
+    const tops = (scrollTo.mock.calls as [ScrollToOptions][]).map(([o]) => o.top!);
+    expect(Math.max(...tops)).toBeLessThanOrEqual(((dwell.start + 0.05) / route.totalUnits) * 9000);
+  });
+
+  it('leaves a stop forward from where it stands, never stepping back out of its standing range', () => {
+    const dwell = route.segments.find((s) => s.stop === 'skills')!;
+    const y = ((dwell.start + 0.05) / route.totalUnits) * 9000; // where the menu left the truck at skills
+    Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+    scrollTo.mockClear();
+    scrollToProgress(1); // on to the contacts
+    const glide = gsap.globalTimeline.getChildren().at(-1)!;
+    for (let i = 0; i <= 20; i++) glide.progress(i / 20);
+    const tops = (scrollTo.mock.calls as [ScrollToOptions][]).map(([o]) => o.top!);
+    expect(tops.length).toBeGreaterThan(5);
+    // a forward drive never scrolls back behind where it stood: back at the stop's very edge, a rounded scroll
+    // put the truck just before skills, and the cat jumped down to its boxes before the drive
+    expect(Math.min(...tops)).toBeGreaterThanOrEqual(y);
   });
 
   it('drives back through the stretch before the tunnel at under half speed, the rest as usual', () => {

@@ -140,7 +140,8 @@ export const scrollToProgress = (p: number): void => {
   }
   const h = ride;
   const route = h.route;
-  const fromX = routeAt(route, (window.scrollY - h.scrollStart()) / span).truckX;
+  const startP = (window.scrollY - h.scrollStart()) / span;
+  const fromX = routeAt(route, startP).truckX;
   const toX = routeAt(route, p).truckX;
   const length = STOPS[STOPS.length - 1].truckX - STOPS[0].truckX;
   const drive = warpedDrive(fromX, toX, toX < fromX ? BACK_SLOW : null);
@@ -153,8 +154,13 @@ export const scrollToProgress = (p: number): void => {
     u: 1,
     duration: glideSeconds(drive.cost / length),
     ease: 'power2.inOut',
-    // between stops the scroll follows the truck; a stop's standing range is crossed in one step
-    onUpdate: () => at(h.scrollStart() + progressAtTruckX(route, drive.xAt(pos.u)) * span),
+    // between stops the scroll follows the truck, a stop's standing range crossed in one step; it never goes back
+    // behind where the drive started: from the middle of a stop the first frames would jump back to the stop's
+    // start, and a rounded scroll put the truck just before the stop it was leaving, playing that side's scene first
+    onUpdate: () => {
+      const q = progressAtTruckX(route, drive.xAt(pos.u));
+      at(h.scrollStart() + (toX >= fromX ? Math.max(startP, q) : Math.min(startP, q)) * span);
+    },
     onComplete: () => {
       at(top); // exactly on the stop
       stopGlide();
