@@ -97,4 +97,37 @@ describe('AboutDialog', () => {
     const g = stageGeometry(420, 1423, 900);
     expect(parseFloat(img.style.left)).toBeCloseTo(worldRectToScreen(tree, g.cameraX, g.s, 900).left, 1);
   });
+
+  describe('the tree in front of the card', () => {
+    /** the card and the photo where a wide or a narrow window puts them (jsdom has no layout) */
+    const place = (cardLeft: number, photoLeft: number) => {
+      const box = (left: number, width: number) => ({ left, top: 0, right: left + width, bottom: 300, width, height: 300, x: left, y: 0, toJSON: () => ({}) }) as DOMRect;
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+        if (this.tagName === 'FIGURE') return box(photoLeft, 240);
+        if (this.hasAttribute('data-ui-block')) return box(cardLeft, 900);
+        return box(0, 0);
+      });
+    };
+    let world: HTMLDivElement;
+    beforeEach(() => {
+      world = document.createElement('div');
+      world.dataset.id = 'apple-tree';
+      document.body.append(world);
+    });
+    afterEach(() => { world.remove(); vi.restoreAllMocks(); });
+
+    it('is left out on a wide screen, where the tree stays clear of the card: the swaying world tree shows alone', () => {
+      place(1100, 1150);
+      const { container } = render(<Harness />);
+      expect(container.querySelector<HTMLImageElement>('[data-about-tree]')!.style.display).toBe('none');
+      expect(world.style.visibility).toBe('');
+    });
+
+    it('replaces the world tree whenever it covers the card, moved aside or not: never two trees one over the other', () => {
+      place(300, 900); // over the card's edge, clear of the photo: not moved
+      const { container } = render(<Harness />);
+      expect(container.querySelector<HTMLImageElement>('[data-about-tree]')!.style.display).toBe('');
+      expect(world.style.visibility).toBe('hidden');
+    });
+  });
 });

@@ -100,6 +100,8 @@ export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
   const [place, setPlace] = useState<{ left: number; top: number; scale: number } | null>(null);
   /** narrow screens: how far the tree in front of the card moves left so it never covers the photo */
   const [treeShift, setTreeShift] = useState(0);
+  /** the tree reaches over the card: only then is it drawn in front (a wide screen leaves it clear) */
+  const [treeCovers, setTreeCovers] = useState(true);
   const [closing, setClosing] = useState(false);
   const closeTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
@@ -119,18 +121,21 @@ export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
     if (!open) return;
     const photo = card.current?.querySelector('figure')?.getBoundingClientRect();
     if (!photo || photo.width === 0) return; // not laid out yet
-    setTreeShift(Math.max(0, Math.round(tree.left + CANOPY_RIGHT * tree.width - photo.left + 12)));
+    const canopyRight = tree.left + CANOPY_RIGHT * tree.width;
+    setTreeCovers(canopyRight > (card.current?.getBoundingClientRect().left ?? -Infinity));
+    setTreeShift(Math.max(0, Math.round(canopyRight - photo.left + 12)));
   }, [open, place, tree]);
 
-  // the same tree is painted in the world behind the card: hide it while the front one is moved aside
+  // the same tree is painted in the world behind the card: hide it while the front one is drawn. The front one is a
+  // single still image, the world's sways branch by branch: both at once show the branches twice
   useEffect(() => {
-    if (!open || treeShift <= 0) return;
+    if (!open || !treeCovers) return;
     const world = document.querySelector<HTMLElement>('[data-id="apple-tree"]');
     if (world) world.style.visibility = 'hidden';
     return () => {
       if (world) world.style.visibility = '';
     };
-  }, [open, treeShift]);
+  }, [open, treeCovers]);
 
   useEffect(() => {
     const d = dialog.current;
@@ -196,7 +201,7 @@ export const AboutDialog = ({ open, onClose, returnFocusTo }: Props) => {
             src={assetUrl(TREE.file2x ?? TREE.file)}
             alt=""
             aria-hidden="true"
-            style={{ left: `${tree.left - treeShift}px`, top: `${tree.top}px`, width: `${tree.width}px`, height: `${tree.height}px` }}
+            style={{ left: `${tree.left - treeShift}px`, top: `${tree.top}px`, width: `${tree.width}px`, height: `${tree.height}px`, display: treeCovers ? undefined : 'none' }}
           />
         </>
       )}
