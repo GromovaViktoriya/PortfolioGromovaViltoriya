@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import css from './SoftButton.module.scss';
+import { endsWithArrow } from './arrowLabel';
 
 interface Props {
   variant: 'dark' | 'light';
@@ -18,7 +19,7 @@ interface Props {
 /** Rounded kit button with an offset flat shadow (About / presentations / contacts). */
 export const SoftButton = ({ variant, href, onClick, external = false, download, className = '', expanded, children }: Props) => {
   if (href === null) return null;
-  const cls = `${css.soft} ${css[variant]} ${className}`;
+  const cls = `${css.soft} ${css[variant]} ${endsWithArrow(children) ? css.arrow : ''} ${className}`;
   if (href !== undefined) {
     return (
       <a className={cls} href={href} onClick={onClick} download={download} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>

@@ -12,7 +12,7 @@
   > span { grid-area: 1 / 1; display: block; position: relative; }
 }
 
-.depth { z-index: 0; color: #b697d9; transform: translateY(8px); user-select: none; }
+.depth { z-index: 0; color: var(--lavender-depth); transform: translateY(8px); user-select: none; }
 .outline { z-index: 1; color: #fcebd5; user-select: none; }
 .face { z-index: 2; color: var(--ink); }
 .face b { color: #fa7967; }

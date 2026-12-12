@@ -11,7 +11,7 @@ export const ringShadow = (color: string, radii: number[]): string =>
     )
     .join(',');
 
-const DEPTH = ringShadow('#b697d9', [3, 6, 9]);
+const DEPTH = ringShadow('var(--lavender-depth)', [3, 6, 9]);
 const OUTLINE = ringShadow('#fcebd5', [3, 6, 9]);
 
 interface Props { text: string; accentLast?: boolean; faceRef?: React.Ref<HTMLSpanElement> }

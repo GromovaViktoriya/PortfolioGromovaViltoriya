@@ -281,10 +281,10 @@
     width: 46px;
     height: 34px;
     padding: 0;
-    border: 2px solid var(--ink);
+    border: 1.5px solid var(--ink);
     border-radius: 10px;
     background: var(--paper-light);
-    box-shadow: 3px 4px 0 #b697d9;
+    box-shadow: 3px 4px 0 var(--lavender-depth);
     color: inherit;
     cursor: var(--paw-click, pointer);
     transition: transform 120ms var(--ease-ui), box-shadow 120ms var(--ease-ui), opacity 180ms ease;
@@ -299,7 +299,7 @@
     button.back:not(:disabled):hover svg { translate: -3px 0; }
   }
   /* press: the key sinks into its depth, the depth is gone */
-  button:not(:disabled):active { transform: translate(3px, 4px); box-shadow: 0 0 0 #b697d9; }
+  button:not(:disabled):active { transform: translate(3px, 4px); box-shadow: 0 0 0 var(--lavender-depth); }
   button:disabled { opacity: 0.4; box-shadow: none; cursor: var(--paw-default, default); }
 }
 
@@ -312,7 +312,7 @@
   i {
     width: 16px;
     height: 16px;
-    border: 2px solid var(--ink);
+    border: 1.5px solid var(--ink);
     border-radius: 8px;
     background: var(--paper-light);
     transition: width 320ms var(--ease-ui), background-color 200ms ease;

@@ -56,7 +56,8 @@
   gap: 14px;
   padding: 7px 7px 7px 22px;
   border: 1.5px solid var(--lavender);
-  border-radius: 14px;
+  /* concentric with the Copy button inside: its 10px + the 7px inset + the 1.5px border */
+  border-radius: 18.5px;
   background: rgba(36, 36, 62, 0.35);
 
   a { color: var(--night-ink); font: 650 20px var(--font-ui); text-decoration: none; overflow-wrap: anywhere; }
@@ -69,7 +70,7 @@
 .status { min-height: 1.2em; margin: 6px 0 0; color: var(--night-muted); font-size: 14px; }
 
 .social { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 4px; }
-.socialButton { min-height: 50px; padding: 0 24px; border-radius: 12px; }
+.socialButton { --pad-x: 24px; min-height: 50px; border-radius: 12px; }
 
 .home {
   min-height: 44px;

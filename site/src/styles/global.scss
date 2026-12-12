@@ -23,6 +23,9 @@ body {
 
 button { font: inherit; }
 
+/* the kit's buttons and links draw their own press: no grey/blue flash from the phone's browser on top */
+button, a { -webkit-tap-highlight-color: transparent; }
+
 /*
  * The cat's paw is the mouse cursor (scripts/build-cursors-stars.py; hotspots in assets-build/ui/cursor/cursors.json):
  * pointing at the claw tip everywhere, the claw straight up over anything clickable (`var(--paw-click, pointer)` in
